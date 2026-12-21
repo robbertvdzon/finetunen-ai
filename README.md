@@ -154,3 +154,22 @@ for model in robbert robbert26 robbert26-retrieval; do
   PYTORCH_ENABLE_MPS_FALLBACK=1 uv run --locked --with torch==2.10.0 python robbertproef.py --model "$model" --verbeterd --meet
 done
 ```
+
+## LoRA en een drempel voor automatisch doorsturen
+
+De Qwen3.5 2B-proef gebruikt voor en na LoRA dezelfde instructie. Het model vergelijkt de zes antwoordtokens. Een tweede trainingsronde geeft een extra straf aan een verkeerde doorverwijzing naar een specialistische afdeling. Daarna wordt op de 250 validatiemails een drempel gekozen. Bij een score boven die drempel mag de mail automatisch door. Anders gaat de mail naar klantenservice. [Meetverslag en tellingen](onderzoek/finetuning-routering.md)
+
+Voer de training en metingen na elkaar uit.
+
+```sh
+uv run --locked python finetune_router.py --stappen 200
+uv run --locked python finetune_router.py --stappen 50 --risico
+uv run --locked python routeer_betrouwbaar.py meet
+uv run --locked python routeer_betrouwbaar.py meet --adapter risico-adapter
+```
+
+Een losse mail volgt dezelfde drempel als in de meting van de gekozen adapter.
+
+```sh
+uv run --locked python routeer_betrouwbaar.py routeer --adapter risico-adapter --onderwerp 'Afspraak' --mail 'Kan het bezoek naar vrijdag?'
+```

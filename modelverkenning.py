@@ -20,23 +20,24 @@ def prompt_tokens(tokenizer, dialoog):
     )
 
 
-def labelindices(netwerk, tokens, indices):
-    """Vergelijk de logits van de zes antwoordtokens op de laatste invoerpositie."""
+def labelscores(netwerk, tokens, indices):
+    """Geef de logits voor de zes antwoordtokens op de laatste invoerpositie."""
     laag = netwerk.model.embed_tokens if netwerk.args.tie_word_embeddings else netwerk.lm_head
     gewicht = laag.weight[mx.array(indices)]
-    voorspeld = []
+    scores = []
     for groep in batched(tokens, 12):
         breedte = max(map(len, groep))
         batch = mx.array([t + [0] * (breedte - len(t)) for t in groep])
         eindposities = mx.array([len(t) - 1 for t in groep])
         verborgen = netwerk.model(batch)[mx.arange(len(groep)), eindposities, :]
-        voorspeld.extend(mx.argmax(verborgen @ gewicht.T, axis=-1).tolist())
-    return voorspeld
+        scores.extend((verborgen @ gewicht.T).astype(mx.float32).tolist())
+    return scores
 
 
 def meet(netwerk, tokenizer, indices, prefix, data):
     tokens = [prompt_tokens(tokenizer, [*prefix, invoer(mail)]) for mail in data]
-    labels = [AFDELINGEN[i] for i in labelindices(netwerk, tokens, indices)]
+    labels = [AFDELINGEN[max(range(len(scores)), key=scores.__getitem__)]
+              for scores in labelscores(netwerk, tokens, indices)]
     return {
         "juist": sum(p == mail["afdeling"] for p, mail in zip(labels, data, strict=True)),
         "totaal": len(data),
