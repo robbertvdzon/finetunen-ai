@@ -86,7 +86,7 @@ def code_tokens(tokenizer):
     for code in CODES.values():
         compleet = tokenizer.apply_chat_template(
             [*PREFIX, invoer(voorbeeld), {"role": "assistant", "content": code}],
-            tokenize=True, return_dict=False, add_generation_prompt=False,
+            tokenize=True, return_dict=False, add_generation_prompt=False, enable_thinking=False,
         )
         code_ids = tokenizer.encode(code, add_special_tokens=False)
         if len(code_ids) != 1 or compleet[:len(prefix) + 1] != prefix + code_ids:
@@ -104,8 +104,9 @@ def voorspellingen(netwerk, tokenizer, records, codes, prefixes):
     lengte = max(map(len, invoertokens))
     einde = mx.array([len(tokens) - 1 for tokens in invoertokens])
     invoerbatch = mx.array([tokens + [0] * (lengte - len(tokens)) for tokens in invoertokens])
-    eindposities = netwerk.model(invoerbatch)[mx.arange(len(records)), einde, :]
-    uitvoerlaag = netwerk.model.embed_tokens if netwerk.args.tie_word_embeddings else netwerk.lm_head
+    taalmodel = netwerk.language_model if netwerk.model_type == "qwen3_5" else netwerk
+    eindposities = taalmodel.model(invoerbatch)[mx.arange(len(records)), einde, :]
+    uitvoerlaag = taalmodel.model.embed_tokens if taalmodel.args.tie_word_embeddings else taalmodel.lm_head
     scores = eindposities @ uitvoerlaag.weight[mx.array(codes)].T
     return [AFDELINGEN[index] for index in mx.argmax(scores, axis=-1).tolist()]
 
@@ -171,7 +172,7 @@ def evalueer(model, split, stap, variant, prompt, rag):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("actie", choices=("train", "basis", "adapter", "oude-prompt"))
-    parser.add_argument("--model", choices=MODELLEN, required=True)
+    parser.add_argument("--model", choices=(*MODELLEN, "qwen35"), required=True)
     parser.add_argument("--set", choices=("validatie", "hertoets"), default="validatie")
     parser.add_argument("--prompt", choices=PROMPTS, default="kort")
     parser.add_argument("--rag", choices=RAG_VARIANTEN)

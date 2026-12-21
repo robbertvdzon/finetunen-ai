@@ -17,6 +17,10 @@ MODELLEN = {
     "smol360": ("HuggingFaceTB/SmolLM2-360M-Instruct", "a10cc1512eabd3dde888204e902eca88bddb4951"),
     "qwen": ("Qwen/Qwen2.5-0.5B-Instruct", "7ae557604adf67be50417f59c2c2f167def9a775"),
 }
+MODELCATALOGUS = MODELLEN | {
+    "qwen35": ("Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778875588b17"),
+    "eurollm": ("utter-project/EuroLLM-1.7B-Instruct-2512", "e8faa77eb3c5e3a24e7de936cac9debd591e52f4"),
+}
 VARIANTEN = ("basis", "voorbeelden", "adapter")
 PROMPT = """Routeer een Nederlandstalige e-mail voor een reparatiedienst. Kies één afdeling op basis van de eerstvolgende gevraagde actie van de afzender.
 - klantenservice: algemene vragen over tarieven, werkgebied of voorwaarden, of onduidelijke mails waarvoor iemand moet doorvragen.
@@ -49,9 +53,9 @@ def uitvoer(afdeling):
 def modelpad(model):
     from huggingface_hub import snapshot_download
 
-    naam, revisie = MODELLEN[model]
+    naam, revisie = MODELCATALOGUS[model]
     return snapshot_download(
-        naam, revision=revisie, allow_patterns=["*.json", "*.safetensors", "*.txt"]
+        naam, revision=revisie, allow_patterns=["*.json", "*.safetensors", "*.txt", "*.jinja"]
     )
 
 
@@ -122,12 +126,13 @@ def adapterpad(model, variant):
 
 def tokenize(tokenizer, prefix, record):
     return tokenizer.apply_chat_template(
-        [*prefix, invoer(record)], tokenize=True, return_dict=False, add_generation_prompt=True
+        [*prefix, invoer(record)], tokenize=True, return_dict=False,
+        add_generation_prompt=True, enable_thinking=False
     )
 
 
 def bewaar(model, naam, scores):
-    modelnaam, revisie = MODELLEN[model]
+    modelnaam, revisie = MODELCATALOGUS[model]
     doel = WORK / model / f"{naam}.json"
     doel.parent.mkdir(parents=True, exist_ok=True)
     inhoud = {"model": modelnaam, "revisie": revisie, **scores}

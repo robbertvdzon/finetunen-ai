@@ -111,3 +111,24 @@ done
 ```
 
 De onderzoekersmetingen en uitkomsten per mail staan in [de vervolgproef](onderzoek/vervolgproef.md). Voor Qwen2.5 is het bewaarde checkpoint op 250 updates gebruikt nadat Metal de langere training afbrak. Ook de pilot, keuzes en ruwe voorspellingen staan bij het verslag.
+
+## Taalproef · Nederlands en Engels
+
+[De taalproef](data/taalproef.tsv) bevat 72 fictieve scenario's met telkens dezelfde klantvraag in het Nederlands en het Engels. Per afdeling zijn er twaalf paren. Deze mails worden niet gebruikt voor training, voor het zoeken van voorbeelden of voor het kiezen van een checkpoint.
+
+Qwen2.5 en Qwen3.5 gebruiken elk hun bestaande letteradapter op 250 trainingsupdates. SmolLM2 360M met zijn bestaande adapter vormt een extra controle op taaleffecten. Per model worden het basismodel en de adapter gemeten in drie condities: Nederlandse mail met Nederlandse prompt, Engelse mail met Nederlandse prompt en Engelse mail met Engelse prompt. De codes A–F en verwachte afdeling zijn in alle condities gelijk. Alle adapters zijn op Nederlandse mails getraind.
+
+Voer de opdrachten na elkaar uit op één Mac:
+
+```sh
+uv run --locked python routeverbetering.py train --model qwen35 --stappen 250
+for model in qwen35 qwen smol360; do
+  for variant in basis adapter; do
+    uv run --locked python taalproef.py --model "$model" --variant "$variant"
+  done
+done
+```
+
+Per adapter meet het script ook de wachttijd en het actieve MLX-piekgeheugen bij één mail tegelijk, na opwarming. De antwoorden bestaan intern uit één van zes tokens. Deze tijden zijn daarom een meting van de routekeuze en hebben een ander uitvoerformaat dan de eerdere JSON-metingen.
+
+De uitslagen, gematchte taalverschillen en shortlist staan in [de taalproef](onderzoek/taalproef.md). `uv run --locked python exporteer_taalproef.py` controleert de resultaten en exporteert de meetgegevens.

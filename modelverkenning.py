@@ -5,17 +5,12 @@ from itertools import batched
 import json
 
 import mlx.core as mx
-from huggingface_hub import snapshot_download
 from mlx_lm import load
 
-from proef import AFDELINGEN, MODELLEN, WORK, invoer, lees, voorbeelden
+from proef import AFDELINGEN, MODELCATALOGUS, WORK, invoer, lees, modelpad, voorbeelden
 from routeverbetering import CODES, PREFIX, prefix_met_voorbeelden
 
-KANDIDATEN = {
-    "qwen25": MODELLEN["qwen"],
-    "qwen35": ("Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778875588b17"),
-    "eurollm": ("utter-project/EuroLLM-1.7B-Instruct-2512", "e8faa77eb3c5e3a24e7de936cac9debd591e52f4"),
-}
+KANDIDATEN = {"qwen25": "qwen", "qwen35": "qwen35", "eurollm": "eurollm"}
 
 
 def prompt_tokens(tokenizer, dialoog):
@@ -28,11 +23,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=KANDIDATEN, required=True)
     args = parser.parse_args()
-    naam, revisie = KANDIDATEN[args.model]
-    pad = snapshot_download(
-        naam, revision=revisie, allow_patterns=["*.json", "*.safetensors", "*.txt", "*.jinja"]
-    )
-    netwerk, tokenizer = load(pad)
+    kandidaat = KANDIDATEN[args.model]
+    naam, revisie = MODELCATALOGUS[kandidaat]
+    netwerk, tokenizer = load(modelpad(kandidaat))
     if args.model == "qwen35":
         netwerk = netwerk.language_model
     laag = netwerk.model.embed_tokens if netwerk.args.tie_word_embeddings else netwerk.lm_head
