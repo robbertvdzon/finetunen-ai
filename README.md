@@ -35,3 +35,28 @@ De aantallen slaan op unieke gegenereerde mails. Meerdere mails delen een geschr
 ## Opnieuw genereren
 
 Draai `python3 maak_dataset.py` vanuit deze repo. Het script gebruikt een vaste seed en schrijft de vier JSONL-bestanden opnieuw. Het controleert aantallen per afdeling, unieke mailteksten en ID's en de scheiding van scenario-ID's tussen sets.
+
+## Artikel en leesbare tabellen
+
+Het artikel en de doorzoekbare dataset staan in [docs](docs/). De tabellen zijn ook beschikbaar als platte UTF-8-tekst met tabs tussen de kolommen.
+
+- [Training als TSV](docs/data/train.tsv)
+- [Validatie als TSV](docs/data/validatie.tsv)
+- [Eindtest als TSV](docs/data/eindtest.tsv)
+- [Antwoordsleutel als TSV](docs/data/eindtest-antwoorden.tsv)
+
+Eén mail per regel. In een cel staan de oorspronkelijke regeleinden als `\n`. Werk de exports bij met `python3 exporteer_tabellen.py` na het genereren van de JSONL-bestanden.
+
+## De lokale proef uitvoeren
+
+Op Apple Silicon gebruikt de proef Qwen2.5 0.5B Instruct met MLX LM. Het model is op een vaste revisie vastgezet. Vergelijk op dezelfde 300 eindmails een instructie, een instructie met zes voorbeelden en de LoRA-adapter.
+
+```sh
+uv sync --locked
+uv run --locked python proef.py train
+uv run --locked python proef.py basis --set eindtest
+uv run --locked python proef.py voorbeelden --set eindtest
+uv run --locked python proef.py adapter --set eindtest
+```
+
+Zonder `--set eindtest` meet het script op de validatieset. Per variant bewaart het de tellingen en ruwe antwoorden in `proef/`.

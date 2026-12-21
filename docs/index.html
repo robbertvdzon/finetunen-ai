@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Robbert van der Zon traint een klein taalmodel op zijn Mac en meet of LoRA reparatiemails beter routeert. Met data, code en een aparte eindtest.">
+  <meta property="og:title" content="Eén inbox, zes afdelingen · Fine-tunen op je Mac">
+  <meta property="og:image" content="https://robbertvdzon.github.io/reparatiedienst-ai/assets/mailrouter.webp">
+  <title>Eén inbox, zes afdelingen · Fine-tunen op je Mac</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="artikel.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="https://robbertvdzon.github.io/my-ai-engineering-journey/"><span aria-hidden="true">RZ</span> Robbert van der Zon</a>
+    <nav aria-label="Artikelnavigatie">
+      <a href="#data">Dataset</a>
+      <a href="#meting">Meting</a>
+      <a href="#zelf-doen">Zelf trainen</a>
+    </nav>
+  </header>
+
+  <main id="inhoud">
+    <section class="hero wrap" aria-labelledby="titel">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> AI Engineering · LoRA op Apple Silicon</p>
+        <h1 id="titel">Eén inbox,<br> zes afdelingen<span>.</span></h1>
+        <p class="intro">Kan ik een klein taalmodel op mijn Mac leren om rommelige reparatiemails naar de juiste afdeling te sturen?</p>
+        <div class="hero-links">
+          <a class="button" href="#voorbeeld">Probeer een voorbeeld <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="#meting">Bekijk de meting <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="hero-art">
+        <img src="assets/mailrouter.webp" alt="Een afspraakverzoek gaat via het lokale taalmodel naar Planning. Een twijfelgeval gaat naar Klantenservice." width="1752" height="897" fetchpriority="high">
+        <figcaption>Eén inbox voor de hele reparatiedienst. Klantenservice beoordeelt onduidelijke mails.</figcaption>
+      </figure>
+    </section>
+    <div class="metrics wrap" aria-label="Proef in cijfers">
+      <div><strong>3.000</strong><span>trainingsmails</span></div>
+      <div><strong>250</strong><span>validatiemails</span></div>
+      <div><strong>300</strong><span>aparte eindmails</span></div>
+      <div><strong>0,5B</strong><span>modelparameters</span></div>
+    </div>
+
+    <article class="wrap story">
+      <section id="voorbeeld" class="chapter">
+        <div class="section-head">
+          <p class="eyebrow">De routering</p>
+          <h2>Hetzelfde defect, een andere route</h2>
+          <p>De afdeling hangt af van wat de klant wil. Als de oven opnieuw stuk is, kan de klant vragen om herstel, een afspraak willen wijzigen of te weinig informatie geven om meteen te kiezen.</p>
+        </div>
+        <div class="example">
+          <div class="example-menu" role="group" aria-label="Kies een voorbeeldmail">
+            <button type="button" data-voorbeeld="planning" aria-pressed="true">Afspraak wijzigen</button>
+            <button type="button" data-voorbeeld="nazorg" aria-pressed="false">Reparatie opvolgen</button>
+            <button type="button" data-voorbeeld="klantenservice" aria-pressed="false">Twijfelgeval</button>
+          </div>
+          <div class="example-body">
+            <div class="mail-card">
+              <p class="eyebrow">Voorbeeldmail</p>
+              <p class="subject" id="onderwerp">Re: oven</p>
+              <blockquote id="mail">De oven doet het sinds de reparatie weer niet. De monteur komt vrijdag terug. Kan dat maandag?</blockquote>
+            </div>
+            <div class="decision" id="route" aria-live="polite">
+              <p class="eyebrow">Verwachte route</p>
+              <strong id="afdeling">Planning</strong>
+              <p id="reden">De klant wil een afspraak wijzigen die al bestaat.</p>
+            </div>
+          </div>
+        </div>
+        <details class="department-overview">
+          <summary>Bekijk alle zes afdelingen</summary>
+          <figure>
+            <img src="assets/afdelingen.webp" alt="De zes afdelingen zijn Klantenservice, Nieuwe reparaties, Planning, Nazorg, Onderdelen en Facturatie." width="1752" height="897" loading="lazy">
+          </figure>
+        </details>
+      </section>
+
+      <section id="data" class="chapter">
+        <div class="section-head">
+          <p class="eyebrow">De dataset</p>
+          <h2>Duizenden mails, drie aparte sets</h2>
+          <p>Ik combineer fictieve situaties met korte vragen, typefouten en citaten uit eerdere berichten. Voor validatie en eindtest schreef ik eigen situaties. Daar zitten ook contrastparen in waarin één zin de juiste route verandert.</p>
+        </div>
+        <div class="data-grid">
+          <div><strong>Training</strong><p>LoRA leert van de mail en de verwachte afdeling.</p><a download href="data/train.tsv">3.000 mails als TSV ↓</a></div>
+          <div><strong>Validatie</strong><p>Hiermee kun je keuzes maken tijdens het experiment.</p><a download href="data/validatie.tsv">250 mails als TSV ↓</a></div>
+          <div><strong>Eindtest</strong><p>Een aparte set voor de meting nadat alle keuzes vaststaan.</p><a download href="data/eindtest.tsv">300 mails als TSV ↓</a><a download href="data/eindtest-antwoorden.tsv">Antwoordsleutel ↓</a></div>
+        </div>
+        <p class="note">De TSV-bestanden zijn platte tekst met tabs tussen de kolommen. Elke mail staat op één regel. Een regeleinde in de oorspronkelijke mail staat als <code>\n</code> in de tabel.</p>
+        <a class="button secondary" href="dataset.html">Blader door alle mails <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <section id="lora" class="chapter method">
+        <div class="section-head">
+          <p class="eyebrow">De training</p>
+          <h2>Wat LoRA op mijn Mac leert</h2>
+          <p>Qwen2.5 0.5B Instruct krijgt het onderwerp en de tekst. Het antwoord is één JSON-veld, bijvoorbeeld <code>{"afdeling":"planning"}</code>.</p>
+        </div>
+        <div class="method-grid">
+          <div>
+            <h3>De modelgewichten blijven bevroren</h3>
+            <p>MLX LM voegt aan geselecteerde gewichten in vier lagen twee kleine trainbare matrices toe. Hun product bepaalt de aanpassing. Met rang 8 past dat in ongeveer 733.000 trainbare parameters, 0,148% van dit model.</p>
+          </div>
+          <div>
+            <h3>De loss zit op het antwoord</h3>
+            <p>De adapter ziet steeds dezelfde routeerinstructie en een mail. Met <code>--mask-prompt</code> telt de loss alleen de antwoordtokens mee. Zo leert de adapter de gewenste afdelingsnaam en het JSON-formaat.</p>
+          </div>
+        </div>
+        <p class="note">M1 Max · MLX LM 0.32.2 · rang 8 · 750 updates van 4 voorbeelden · seed 42. <a href="https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md">MLX LM-documentatie</a></p>
+      </section>
+
+      <section id="meting" class="chapter">
+        <div class="section-head">
+          <p class="eyebrow">Het experiment</p>
+          <h2>Goed JSON is pas het begin</h2>
+          <p>Ik vergelijk dezelfde Qwen-revisie met alleen een instructie, met zes gelabelde voorbeelden in de prompt en met LoRA. Voor iedere variant meet ik hoeveel antwoorden geldig zijn en hoeveel mails bij de juiste afdeling belanden.</p>
+        </div>
+        <!-- RESULTATEN -->
+        <p class="note">De eindset is evenwichtig over de afdelingen verdeeld en volledig synthetisch. De scores beschrijven deze proef. Voor gebruik met echte klantmails zou ik een nieuwe, representatieve meting doen.</p>
+      </section>
+
+      <section id="zelf-doen" class="chapter">
+        <div class="section-head">
+          <p class="eyebrow">Zelf reproduceren</p>
+          <h2>Van dataset naar adapter</h2>
+          <p>Gebruik een Mac met Apple Silicon, Python 3.12 en <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. Bij de eerste run worden de vastgezette modelbestanden opgehaald. Training en inferentie draaien daarna lokaal.</p>
+        </div>
+        <div class="command">
+          <button type="button" class="copy" hidden>Kopieer commando’s</button>
+          <pre><code>git clone https://github.com/robbertvdzon/reparatiedienst-ai.git
+cd reparatiedienst-ai
+uv sync --locked
+uv run --locked python proef.py train
+uv run --locked python proef.py basis --set eindtest
+uv run --locked python proef.py voorbeelden --set eindtest
+uv run --locked python proef.py adapter --set eindtest</code></pre>
+        </div>
+        <p>De JSON-resultaten in <code>proef/</code> bewaren de modelantwoorden per mail. Het trainingsscript leest alleen de trainings- en validatiemails. De evaluator koppelt de eindmails pas bij het meten aan de antwoordsleutel.</p>
+        <a class="text-link" href="https://github.com/robbertvdzon/reparatiedienst-ai">Bekijk de code op GitHub ↗</a>
+      </section>
+    </article>
+  </main>
+  <footer class="wrap footer">
+    <a href="https://robbertvdzon.github.io/my-ai-engineering-journey/">Robbert van der Zon · Mijn AI-leerroute</a>
+    <a href="https://robbertvdzon.github.io/fizzbuzz-ai/">Lees ook: FizzBuzz in Kotlin ↗</a>
+  </footer>
+</body>
+</html>

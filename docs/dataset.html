@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Blader door alle synthetische reparatiemails in de trainingsset, validatie en eindtest.">
+  <title>Dataset · Eén inbox, zes afdelingen</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="dataset.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="./"><span aria-hidden="true">RZ</span> Eén inbox, zes afdelingen</a>
+    <nav aria-label="Artikelnavigatie">
+      <a href="./#data">Artikel</a>
+      <a href="./#meting">Meting</a>
+      <a href="./#zelf-doen">Zelf trainen</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap dataset">
+    <p class="eyebrow">Train · validatie · eindtest</p>
+    <h1>De reparatiemails</h1>
+    <p>Zoek op onderwerp of tekst. Klik op een onderwerp voor de volledige mail. In de eindtest blijven de afdelingen verborgen tot je de antwoorden opent.</p>
+    <form role="search" aria-label="Mails zoeken en filteren">
+      <div><label for="set">Set</label>
+        <select id="set">
+          <option value="train">Training · 3.000</option>
+          <option value="validatie">Validatie · 250</option>
+          <option value="eindtest">Eindtest · 300</option>
+        </select>
+      </div>
+      <div><label for="zoeken">Zoek in tekst</label>
+        <input id="zoeken" type="search" placeholder="Bijvoorbeeld: pomp, afspraak of factuur">
+      </div>
+      <div><label for="filter">Afdeling</label>
+        <select id="filter">
+          <option value="">Alle afdelingen</option>
+          <option value="klantenservice">Klantenservice</option>
+          <option value="nieuwe_reparaties">Nieuwe reparaties</option>
+          <option value="planning">Planning</option>
+          <option value="nazorg">Nazorg</option>
+          <option value="onderdelen">Onderdelen</option>
+          <option value="facturatie">Facturatie</option>
+        </select>
+      </div>
+    </form>
+    <div class="dataset-tools">
+      <p id="aantal" role="status">Mails laden…</p>
+      <div>
+        <a id="download" href="data/train.tsv" download>Download tabel ↓</a>
+        <button id="antwoordknop" type="button" class="control-button" hidden>Toon antwoorden</button>
+      </div>
+    </div>
+    <div class="table-frame">
+      <table aria-label="Reparatiemails">
+        <thead><tr><th scope="col">Mail</th><th scope="col">Verwachte afdeling</th></tr></thead>
+        <tbody id="rijen"></tbody>
+      </table>
+    </div>
+    <div class="pagination" aria-label="Paginering">
+      <p id="paginanummer"></p>
+      <div>
+        <button type="button" class="control-button" id="vorige">← Vorige</button>
+        <button type="button" class="control-button" id="volgende">Volgende →</button>
+      </div>
+    </div>
+    <noscript><p>Je kunt de platte-tekstbestanden telkens rechtstreeks openen. <a href="data/train.tsv">Training</a> · <a href="data/validatie.tsv">Validatie</a> · <a href="data/eindtest.tsv">Eindtest</a> · <a href="data/eindtest-antwoorden.tsv">Antwoorden</a></p></noscript>
+  </main>
+  <footer class="wrap footer"><a href="./">← Terug naar het artikel</a></footer>
+</body>
+</html>
