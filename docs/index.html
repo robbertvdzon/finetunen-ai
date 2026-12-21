@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Robbert van der Zon traint een klein taalmodel op zijn Mac en meet of LoRA reparatiemails beter routeert. Met data, code en een aparte eindtest.">
+  <meta name="description" content="Robbert van der Zon vergelijkt drie lokale taalmodellen van 135M tot 0,5B parameters op routering, snelheid en geheugen. Met LoRA, data en een aparte eindtest.">
   <meta property="og:title" content="Eén inbox, zes afdelingen · Fine-tunen op je Mac">
   <meta property="og:image" content="https://robbertvdzon.github.io/reparatiedienst-ai/assets/mailrouter.webp">
   <title>Eén inbox, zes afdelingen · Fine-tunen op je Mac</title>
@@ -18,6 +18,7 @@
     <nav aria-label="Artikelnavigatie">
       <a href="#data">Dataset</a>
       <a href="#meting">Meting</a>
+      <a href="#modellen">Modellen</a>
       <a href="#zelf-doen">Zelf trainen</a>
     </nav>
   </header>
@@ -30,7 +31,7 @@
         <p class="intro">Kan ik een klein taalmodel op mijn Mac leren om rommelige reparatiemails naar de juiste afdeling te sturen?</p>
         <div class="hero-links">
           <a class="button" href="#voorbeeld">Probeer een voorbeeld <span aria-hidden="true">↓</span></a>
-          <a class="text-link" href="#meting">Bekijk de meting <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#modellen">Vergelijk de modellen <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       <figure class="hero-art">
@@ -42,7 +43,7 @@
       <div><strong>3.000</strong><span>trainingsmails</span></div>
       <div><strong>250</strong><span>validatiemails</span></div>
       <div><strong>300</strong><span>aparte eindmails</span></div>
-      <div><strong>0,5B</strong><span>modelparameters</span></div>
+      <div><strong>3</strong><span>lokale modellen</span></div>
     </div>
 
     <article class="wrap story">
@@ -165,6 +166,100 @@
         <p class="note">De eindset is evenwichtig over de afdelingen verdeeld en volledig synthetisch. De scores beschrijven deze proef. Voor gebruik met echte klantmails zou ik een nieuwe, representatieve meting doen.</p>
       </section>
 
+      <section id="modellen" class="chapter">
+        <div class="section-head">
+          <p class="eyebrow">Modelvergelijking · Apple M1 Max</p>
+          <h2>Hoe klein kan het model zijn?</h2>
+          <p>Ik begon met SmolLM2 135M en vergeleek het met SmolLM2 360M en Qwen2.5 0,5B. Per model mat ik routering met dezelfde drie varianten. Zo zie je zowel wat LoRA toevoegt als wat de keuze voor een groter model kost.</p>
+        </div>
+        <!-- MODELMETING BEGIN -->
+        <div class="model-tables">
+          <div class="table-frame" tabindex="0" role="region" aria-label="Juiste afdelingen op dezelfde 300 eindmails">
+            <table>
+              <caption>Juiste afdelingen op dezelfde 300 eindmails</caption>
+              <thead><tr><th scope="col">Model</th><th scope="col">Instructie</th><th scope="col">Zes voorbeelden</th><th scope="col">LoRA</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">SmolLM2 135M</th><td>0 / 300</td><td>49 / 300</td><td>137 / 300</td></tr>
+                <tr><th scope="row">SmolLM2 360M</th><td>0 / 300</td><td>47 / 300</td><td>139 / 300</td></tr>
+                <tr><th scope="row">Qwen2.5 0,5B</th><td>25 / 300</td><td>97 / 300</td><td>137 / 300</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-frame" tabindex="0" role="region" aria-label="Inferentie met LoRA">
+            <table>
+              <caption>Inferentie met LoRA</caption>
+              <thead><tr><th scope="col">Model</th><th scope="col">P50 per mail</th><th scope="col">P90 per mail</th><th scope="col">Mails/s in batches</th><th scope="col">Piek MLX per mail</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">SmolLM2 135M</th><td>89 ms</td><td>105 ms</td><td>22,16</td><td>0,64 GiB</td></tr>
+                <tr><th scope="row">SmolLM2 360M</th><td>162 ms</td><td>186 ms</td><td>10,32</td><td>1,34 GiB</td></tr>
+                <tr><th scope="row">Qwen2.5 0,5B</th><td>147 ms</td><td>168 ms</td><td>12,35</td><td>1,43 GiB</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <details class="department-overview model-tables">
+          <summary>Bekijk trainingskosten, geldige antwoorden en scores per afdeling</summary>
+          <div class="table-frame" tabindex="0" role="region" aria-label="Trainingsduur en actief MLX-piekgeheugen">
+            <table>
+              <caption>Trainingsduur en actief MLX-piekgeheugen</caption>
+              <thead><tr><th scope="col">Model</th><th scope="col">Trainingsduur</th><th scope="col">Piek training</th><th scope="col">Piek batchevaluatie</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">SmolLM2 135M</th><td>2 min 54 s</td><td>1,82 GiB</td><td>1,69 GiB</td></tr>
+                <tr><th scope="row">SmolLM2 360M</th><td>6 min 29 s</td><td>2,62 GiB</td><td>2,44 GiB</td></tr>
+                <tr><th scope="row">Qwen2.5 0,5B</th><td>7 min 54 s</td><td>3,27 GiB</td><td>2,07 GiB</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-frame" tabindex="0" role="region" aria-label="Antwoorden met exact één toegestaan label in JSON, uit 300">
+            <table>
+              <caption>Antwoorden met exact één toegestaan label in JSON, uit 300</caption>
+              <thead><tr><th scope="col">Model</th><th scope="col">Instructie</th><th scope="col">Zes voorbeelden</th><th scope="col">LoRA</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">SmolLM2 135M</th><td>0 / 300</td><td>294 / 300</td><td>300 / 300</td></tr>
+                <tr><th scope="row">SmolLM2 360M</th><td>0 / 300</td><td>299 / 300</td><td>300 / 300</td></tr>
+                <tr><th scope="row">Qwen2.5 0,5B</th><td>125 / 300</td><td>300 / 300</td><td>300 / 300</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-frame" tabindex="0" role="region" aria-label="Juiste routes per afdeling met LoRA">
+            <table>
+              <caption>Juiste routes per afdeling met LoRA</caption>
+              <thead><tr><th scope="col">Afdeling</th><th scope="col">SmolLM2 135M</th><th scope="col">SmolLM2 360M</th><th scope="col">Qwen2.5 0,5B</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Klantenservice</th><td>33 / 50</td><td>9 / 50</td><td>19 / 50</td></tr>
+                <tr><th scope="row">Nieuwe reparaties</th><td>8 / 50</td><td>32 / 50</td><td>37 / 50</td></tr>
+                <tr><th scope="row">Planning</th><td>33 / 50</td><td>14 / 50</td><td>28 / 50</td></tr>
+                <tr><th scope="row">Nazorg</th><td>21 / 50</td><td>23 / 50</td><td>21 / 50</td></tr>
+                <tr><th scope="row">Onderdelen</th><td>4 / 50</td><td>13 / 50</td><td>2 / 50</td></tr>
+                <tr><th scope="row">Facturatie</th><td>38 / 50</td><td>48 / 50</td><td>30 / 50</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <!-- MODELMETING EIND -->
+        <div class="readout">
+          <h3>Wat leert een model van 135 miljoen parameters?</h3>
+          <p>Met alleen een instructie herhaalde SmolLM2 135M vaak de mailtekst. Geen van de 300 antwoorden voldeed aan het gevraagde formaat. Met zes voorbeelden maakte het al 294 geldige antwoorden, maar wees het alle geldige antwoorden toe aan Planning. Dat leverde 49 juiste routes op. Een vaste router die elke mail naar Planning stuurt, haalt op deze gebalanceerde set 50.</p>
+          <p>Na LoRA gaf het 300 geldige antwoorden en koos het 137 keer de juiste afdeling. De winst zit dus ook in de afdelingskeuze. Bij losse onderdelen bleef het model zwak met 4 van de 50 juiste routes.</p>
+        </div>
+        <p>De twee SmolLM2-modellen eindigen dicht bij elkaar, met 137 en 139 juiste routes. Hun fouten verschillen: bij <strong>120 mails</strong> had precies één van de twee het juiste antwoord. Zo scoort 135M beter op Planning (33 tegen 14), terwijl 360M beter scoort op Nieuwe reparaties (32 tegen 8). Een totaalscore alleen zou die verschillen verhullen.</p>
+        <p>SmolLM2 135M evenaarde in deze run de totaalscore van Qwen2.5 met <strong>137 van de 300</strong> juiste routes. De mediaan per mail was 89 ms bij 135M en 147 ms bij Qwen. Het actieve MLX-piekgeheugen per mail was respectievelijk 0,64 en 1,43 GiB. SmolLM2 360M scoorde twee routes hoger en kostte met 162 ms de meeste tijd per losse mail. Het aantal parameters verklaart dus maar een deel van de snelheid. De modellen verschillen ook in architectuur, tokenizer en de lengte van hun antwoorden.</p>
+        <p class="note"><a href="meting/modellen.json">Download de meetgegevens per model en per mail als JSON ↓</a></p>
+        <details class="department-overview">
+          <summary>Meetopzet en modelrevisies</summary>
+          <ul class="method-list">
+            <li>Alle gewichten zijn de originele BF16-modelbestanden. MLX LM 0.32.2 draait lokaal op een M1 Max met 64 GB unified memory.</li>
+            <li>Per model gebruikte ik 750 updates, een batchgrootte van 4, LoRA met rang 8 in de laatste vier lagen, leertempo 0,0001 en seed 42. Het aantal trainbare parameters hangt af van de architectuur. De instellingen zijn vooraf gelijk gekozen voor deze proef.</li>
+            <li>Alle modellen zien dezelfde Nederlandse instructie en dezelfde 300 eindmails. De variant met voorbeelden krijgt dezelfde zes trainingsmails extra. Ieder model gebruikt zijn eigen chattemplate en tokenizer, met greedy decoding en maximaal 48 antwoordtokens.</li>
+            <li>Doorvoer telt mails per seconde bij groepen van 24, inclusief tokenisatie en generatie. Het model is al geladen als die klok start.</li>
+            <li>Voor mail-voor-mail-latentie mat ik de tijd voor 36 opeenvolgende mails na één opwarmmail, inclusief tokenisatie en generatie. P50 is de mediaan. Bij ongeveer 90% van de mails bleef de tijd onder P90.</li>
+            <li>Piekgeheugen is de hoogste hoeveelheid actief geheugen die de MLX-allocator tijdens de run meet, inclusief het laden van de modelgewichten. Dat is één onderdeel van het geheugengebruik van het systeem. Batchgrootte en contextlengte beïnvloeden de uitkomst.</li>
+            <li>De trainingstijd omvat laden, trainen, validatie en het opslaan van de adapter. De tijd om het model te downloaden telt buiten de meting.</li>
+          </ul>
+          <p class="note">Vastgezette modelkaarten. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">SmolLM2 135M</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct/tree/a10cc1512eabd3dde888204e902eca88bddb4951">SmolLM2 360M</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Qwen2.5 0,5B</a></p>
+        </details>
+      </section>
+
       <section id="zelf-doen" class="chapter">
         <div class="section-head">
           <p class="eyebrow">Zelf reproduceren</p>
@@ -179,9 +274,10 @@ uv sync --locked
 uv run --locked python proef.py train
 uv run --locked python proef.py basis --set eindtest
 uv run --locked python proef.py voorbeelden --set eindtest
-uv run --locked python proef.py adapter --set eindtest</code></pre>
+uv run --locked python proef.py adapter --set eindtest
+uv run --locked python proef.py latentie --model qwen</code></pre>
         </div>
-        <p>De JSON-resultaten in <code>proef/</code> bewaren de modelantwoorden per mail. Het trainingsscript leest alleen de trainings- en validatiemails. De evaluator koppelt de eindmails pas bij het meten aan de antwoordsleutel.</p>
+        <p>De JSON-resultaten in <code>proef/&lt;model&gt;/</code> bewaren de modelantwoorden per mail. Gebruik <code>--model smol135</code>, <code>--model smol360</code> of <code>--model qwen</code> om van model te wisselen. Het trainingsscript leest alleen de trainings- en validatiemails. De evaluator koppelt de eindmails pas bij het meten aan de antwoordsleutel.</p>
         <a class="text-link" href="https://github.com/robbertvdzon/reparatiedienst-ai">Bekijk de code op GitHub ↗</a>
       </section>
     </article>

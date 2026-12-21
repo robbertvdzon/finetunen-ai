@@ -187,3 +187,18 @@ details[open] .preview { display: none; }
 }
 .readout h3 { margin-bottom: .6rem; }
 .readout p:last-child { margin-bottom: 0; }
+.method-list {
+  color: var(--muted);
+  font-size: .88rem;
+  padding-inline-start: 1.15rem;
+}
+.method-list li + li { margin-top: .35rem; }
+.model-tables > .table-frame { margin-top: .9rem; }
+.model-tables caption {
+  padding: .58rem .82rem;
+  text-align: left;
+  color: var(--muted);
+  font-size: .8rem;
+}
+.model-tables th[scope="row"] { color: var(--ink); }
+.model-tables td { white-space: nowrap; }

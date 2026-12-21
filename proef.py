@@ -1,19 +1,22 @@
-"""Vergelijk drie lokale varianten op dezelfde reparatiemails."""
+"""Train, vergelijk en meet lokale modellen op dezelfde reparatiemails."""
 
 import argparse
 import json
 from itertools import batched
 from pathlib import Path
-import subprocess
-import sys
+from statistics import median, quantiles
 import time
+from types import SimpleNamespace
 
 from maak_dataset import AFDELINGEN, DATA
 
 ROOT = Path(__file__).parent
 WORK = ROOT / "proef"
-MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
-REVISION = "7ae557604adf67be50417f59c2c2f167def9a775"
+MODELLEN = {
+    "smol135": ("HuggingFaceTB/SmolLM2-135M-Instruct", "12fd25f77366fa6b3b4b768ec3050bf629380bac"),
+    "smol360": ("HuggingFaceTB/SmolLM2-360M-Instruct", "a10cc1512eabd3dde888204e902eca88bddb4951"),
+    "qwen": ("Qwen/Qwen2.5-0.5B-Instruct", "7ae557604adf67be50417f59c2c2f167def9a775"),
+}
 VARIANTEN = ("basis", "voorbeelden", "adapter")
 PROMPT = """Routeer een Nederlandstalige e-mail voor een reparatiedienst. Kies één afdeling op basis van de eerstvolgende gevraagde actie van de afzender.
 - klantenservice: algemene vragen over tarieven, werkgebied of voorwaarden, of onduidelijke mails waarvoor iemand moet doorvragen.
@@ -26,6 +29,9 @@ Een defect kan context zijn voor een vraag over een afspraak of rekening. Bij tw
 Geef uitsluitend een JSON-object met één veld "afdeling" en precies één van de bovenstaande waarden."""
 AANTAL_STAPPEN = 750
 BATCHGROOTTE = 4
+GROEPSGROOTTE = 24
+MAX_ANTWOORDTOKENS = 48
+AANTAL_LATENTIEMAILS = 36
 
 
 def lees(naam):
@@ -40,15 +46,19 @@ def uitvoer(afdeling):
     return {"role": "assistant", "content": json.dumps({"afdeling": afdeling})}
 
 
-def modelpad():
+def modelpad(model):
     from huggingface_hub import snapshot_download
 
+    naam, revisie = MODELLEN[model]
     return snapshot_download(
-        MODEL, revision=REVISION, allow_patterns=["*.json", "*.safetensors", "*.txt"]
+        naam, revision=revisie, allow_patterns=["*.json", "*.safetensors", "*.txt"]
     )
 
 
-def train():
+def train(model):
+    import mlx.core as mx
+    from mlx_lm.lora import CONFIG_DEFAULTS, run
+
     training = WORK / "data"
     training.mkdir(parents=True, exist_ok=True)
     for bron, doel in (("train", "train"), ("validatie", "valid")):
@@ -61,18 +71,22 @@ def train():
                 ]
                 bestand.write(json.dumps({"messages": gesprek}, ensure_ascii=False) + "\n")
 
-    subprocess.run(
-        [
-            sys.executable, "-m", "mlx_lm", "lora",
-            "--model", modelpad(),
-            "--train", "--data", str(training), "--mask-prompt",
-            "--seed", "42", "--num-layers", "4", "--batch-size", str(BATCHGROOTTE),
-            "--max-seq-length", "1024", "--learning-rate", "0.0001",
-            "--iters", str(AANTAL_STAPPEN), "--steps-per-eval", "250",
-            "--save-every", str(AANTAL_STAPPEN), "--adapter-path", str(WORK / "adapter"),
-        ],
-        check=True,
-    )
+    configuratie = CONFIG_DEFAULTS | {
+        "model": modelpad(model), "train": True, "data": str(training),
+        "mask_prompt": True, "seed": 42, "num_layers": 4,
+        "batch_size": BATCHGROOTTE, "max_seq_length": 1024, "learning_rate": 0.0001,
+        "iters": AANTAL_STAPPEN, "steps_per_eval": 250, "save_every": AANTAL_STAPPEN,
+        "adapter_path": str(WORK / model / "adapter"),
+    }
+    mx.reset_peak_memory()
+    start = time.perf_counter()
+    run(SimpleNamespace(**configuratie))
+    bewaar(model, "training", {
+        "stappen": AANTAL_STAPPEN, "batchgrootte": BATCHGROOTTE,
+        "trainbare_lagen": configuratie["num_layers"], "rang": configuratie["lora_parameters"]["rank"],
+        "trainingsduur_seconden": round(time.perf_counter() - start, 2),
+        "mlx_piek_bytes": mx.get_peak_memory(),
+    })
 
 
 def voorbeelden():
@@ -97,7 +111,32 @@ def uitkomst(antwoord):
     return None
 
 
-def evalueer(variant, split):
+def adapterpad(model, variant):
+    if variant != "adapter":
+        return None
+    pad = WORK / model / "adapter"
+    if not (pad / "adapters.safetensors").is_file():
+        raise SystemExit(f"Train eerst met: uv run --locked python proef.py train --model {model}")
+    return str(pad)
+
+
+def tokenize(tokenizer, prefix, record):
+    return tokenizer.apply_chat_template(
+        [*prefix, invoer(record)], tokenize=True, return_dict=False, add_generation_prompt=True
+    )
+
+
+def bewaar(model, naam, scores):
+    modelnaam, revisie = MODELLEN[model]
+    doel = WORK / model / f"{naam}.json"
+    doel.parent.mkdir(parents=True, exist_ok=True)
+    inhoud = {"model": modelnaam, "revisie": revisie, **scores}
+    doel.write_text(json.dumps(inhoud, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Resultaten: {doel.relative_to(ROOT)}")
+
+
+def evalueer(model, variant, split):
+    import mlx.core as mx
     from mlx_lm import batch_generate, load
     from mlx_lm.sample_utils import make_sampler
 
@@ -106,10 +145,10 @@ def evalueer(variant, split):
     for voorbeeld in gekozen:
         prefix.extend((invoer(voorbeeld), uitvoer(voorbeeld["afdeling"])))
 
-    adapter = WORK / "adapter" if variant == "adapter" else None
-    if adapter and not (adapter / "adapters.safetensors").is_file():
-        raise SystemExit("Train de adapter eerst met uv run --locked python proef.py train")
-    model, tokenizer = load(modelpad(), adapter_path=str(adapter) if adapter else None)
+    pad = modelpad(model)
+    adapter = adapterpad(model, variant)
+    mx.reset_peak_memory()
+    netwerk, tokenizer = load(pad, adapter_path=adapter)
     if split == "eindtest":
         sleutel = {record["id"]: record for record in lees("eindtest-antwoorden")}
         records = [record | sleutel[record["id"]] for record in lees(split)]
@@ -119,20 +158,16 @@ def evalueer(variant, split):
     sampler = make_sampler(temp=0)
     resultaten = []
     start = time.monotonic()
-    for groep in batched(records, 24):
-        prompts = [
-            tokenizer.apply_chat_template(
-                [*prefix, invoer(record)], tokenize=True, return_dict=False, add_generation_prompt=True
-            )
-            for record in groep
-        ]
-        batch = batch_generate(model, tokenizer, prompts, max_tokens=48, sampler=sampler)
+    for groep in batched(records, GROEPSGROOTTE):
+        prompts = [tokenize(tokenizer, prefix, record) for record in groep]
+        batch = batch_generate(netwerk, tokenizer, prompts, max_tokens=MAX_ANTWOORDTOKENS, sampler=sampler)
         resultaten.extend(
             {"id": record["id"], "voorspeld": uitkomst(antwoord), "uitvoer": antwoord}
             for record, antwoord in zip(groep, batch.texts, strict=True)
         )
         print(f"{variant} {split} {len(resultaten)}/{len(records)}", flush=True)
 
+    duur = time.monotonic() - start
     per_afdeling = {}
     for afdeling in AFDELINGEN:
         paren = [
@@ -145,28 +180,60 @@ def evalueer(variant, split):
             "geldig": sum(resultaat["voorspeld"] is not None for _, resultaat in paren),
         }
 
-    scores = {
-        "variant": variant, "set": split, "model": MODEL, "revisie": REVISION,
-        "evaluatieduur_seconden": round(time.monotonic() - start, 1),
+    bewaar(model, f"{split}-{variant}", {
+        "variant": variant, "set": split,
+        "evaluatieduur_seconden": round(duur, 2),
+        "mails_per_seconde": round(len(records) / duur, 3),
+        "groepsgrootte": GROEPSGROOTTE, "max_antwoordtokens": MAX_ANTWOORDTOKENS,
+        "mlx_piek_bytes": mx.get_peak_memory(),
         "promptvoorbeelden": [row["id"] for row in gekozen],
         "per_afdeling": per_afdeling, "resultaten": resultaten,
-    }
-    WORK.mkdir(exist_ok=True)
-    doel = WORK / f"{split}-{variant}.json"
-    doel.write_text(json.dumps(scores, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"{variant}: {sum(row['juist'] for row in per_afdeling.values())}/{len(records)} juist")
-    print(f"Resultaten: {doel.relative_to(ROOT)}")
+    })
+    print(f"{model} {variant}: {sum(row['juist'] for row in per_afdeling.values())}/{len(records)} juist")
+
+
+def meet_latentie(model):
+    import mlx.core as mx
+    from mlx_lm import generate, load
+    from mlx_lm.sample_utils import make_sampler
+
+    pad = modelpad(model)
+    adapter = adapterpad(model, "adapter")
+    mx.reset_peak_memory()
+    netwerk, tokenizer = load(pad, adapter_path=adapter)
+    sampler = make_sampler(temp=0)
+    prefix = [{"role": "system", "content": PROMPT}]
+    opwarming, *records = lees("eindtest")[: AANTAL_LATENTIEMAILS + 1]
+    generate(netwerk, tokenizer, prompt=tokenize(tokenizer, prefix, opwarming),
+             max_tokens=MAX_ANTWOORDTOKENS, sampler=sampler)
+    metingen = []
+    for record in records:
+        start = time.perf_counter()
+        prompt = tokenize(tokenizer, prefix, record)
+        generate(netwerk, tokenizer, prompt=prompt, max_tokens=MAX_ANTWOORDTOKENS, sampler=sampler)
+        metingen.append({"id": record["id"], "milliseconden": round((time.perf_counter() - start) * 1000, 2)})
+
+    tijden = [meting["milliseconden"] for meting in metingen]
+    bewaar(model, "latentie-adapter", {
+        "variant": "adapter", "set": "eindtest", "opwarming": opwarming["id"],
+        "max_antwoordtokens": MAX_ANTWOORDTOKENS,
+        "p50_ms": round(median(tijden), 2), "p90_ms": round(quantiles(tijden, n=10, method="inclusive")[8], 2),
+        "mlx_piek_bytes": mx.get_peak_memory(), "metingen": metingen,
+    })
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("actie", choices=("train", *VARIANTEN))
+    parser.add_argument("actie", choices=("train", "latentie", *VARIANTEN))
+    parser.add_argument("--model", choices=MODELLEN, default="qwen")
     parser.add_argument("--set", choices=("validatie", "eindtest"), default="validatie")
     args = parser.parse_args()
     if args.actie == "train":
-        train()
+        train(args.model)
+    elif args.actie == "latentie":
+        meet_latentie(args.model)
     else:
-        evalueer(args.actie, args.set)
+        evalueer(args.model, args.actie, args.set)
 
 
 if __name__ == "__main__":

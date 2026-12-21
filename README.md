@@ -49,14 +49,19 @@ Eén mail per regel. In een cel staan de oorspronkelijke regeleinden als `\n`. W
 
 ## De lokale proef uitvoeren
 
-Op Apple Silicon gebruikt de proef Qwen2.5 0.5B Instruct met MLX LM. Het model is op een vaste revisie vastgezet. Vergelijk op dezelfde 300 eindmails een instructie, een instructie met zes voorbeelden en de LoRA-adapter.
+Op Apple Silicon vergelijk ik SmolLM2 135M, SmolLM2 360M en Qwen2.5 0,5B met MLX LM op vastgezette modelrevisies. De drie varianten per model gebruiken dezelfde 300 eindmails. Iedere run schrijft eigen resultaten en adapters onder `proef/<model>/`.
 
 ```sh
 uv sync --locked
-uv run --locked python proef.py train
-uv run --locked python proef.py basis --set eindtest
-uv run --locked python proef.py voorbeelden --set eindtest
-uv run --locked python proef.py adapter --set eindtest
+for model in smol135 smol360 qwen; do
+  uv run --locked python proef.py train --model "$model"
+  uv run --locked python proef.py basis --model "$model" --set eindtest
+  uv run --locked python proef.py voorbeelden --model "$model" --set eindtest
+  uv run --locked python proef.py adapter --model "$model" --set eindtest
+  uv run --locked python proef.py latentie --model "$model"
+done
 ```
 
-Zonder `--set eindtest` meet het script op de validatieset. Per variant bewaart het de tellingen en ruwe antwoorden in `proef/`.
+Zonder `--set eindtest` meet de CLI de routering op de validatieset. De latentiemeting gebruikt 36 vaste eindmails en één opwarmmail. MLX registreert het piekgeheugen bij training, batchevaluatie en het verwerken van één mail tegelijk. De meting omvat de actieve buffers van MLX en geeft geen totaal voor macOS en overige applicaties.
+
+Gebruik na alle vijftien runs `python3 exporteer_modelmeting.py` om te controleren of de eindtest en latentiemails voor elk model compleet zijn. De exporter schrijft het publieke [meetbestand](docs/meting/modellen.json) en werkt de tabellen in het artikel bij.
