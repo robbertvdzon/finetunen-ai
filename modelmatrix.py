@@ -227,13 +227,38 @@ def hermeet_promptsnelheid(model):
     print(f"{model} prompt, hermeten mediaan: {resultaat['snelheid']['mediaan_ms']} ms", flush=True)
 
 
+def routeer_robbert(model, onderwerp, mail):
+    from modelmatrix_robbert import laad_router
+
+    scores, beleid = laad_router(model, MAP / model)
+    voorstel, kans = voorspellingen(scores([{"onderwerp": onderwerp, "mail": mail}]), beleid["temperatuur"])[0]
+    drempel = beleid["drempel_pct"]
+    print(json.dumps({
+        "afdeling": beslis(voorstel, kans, drempel), "modelvoorstel": voorstel,
+        "modelscore_pct": round(kans * 100, 2), "drempel_pct": drempel,
+    }, ensure_ascii=False))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=MODELLEN)
     parser.add_argument("--variant", choices=VARIANTEN)
     parser.add_argument("--hermeet-promptsnelheid", action="store_true")
+    parser.add_argument("--onderwerp", default="")
+    parser.add_argument("--mail", help="Routeer één mail met de opgeslagen RobBERT-adapter.")
     args = parser.parse_args()
-    if args.hermeet_promptsnelheid:
+    if args.onderwerp and args.mail is None:
+        parser.error("--onderwerp hoort bij --mail.")
+    if args.mail is not None:
+        if args.model not in ("robbert", "robbert26") or args.variant or args.hermeet_promptsnelheid:
+            parser.error("Kies één RobBERT-model voor --mail.")
+        if not args.mail.strip():
+            parser.error("Geef een mailtekst op.")
+        try:
+            routeer_robbert(args.model, args.onderwerp, args.mail)
+        except ValueError as fout:
+            parser.error(str(fout))
+    elif args.hermeet_promptsnelheid:
         if args.model not in QWEN or args.variant:
             parser.error("Kies één Qwen-model zonder --variant voor de hermeting.")
         hermeet_promptsnelheid(args.model)

@@ -158,7 +158,7 @@ details[open] .preview { display: none; }
   :root { font-size: 16px; }
   .wrap { width: calc(100% - 2rem); }
   .masthead { align-items: flex-start; flex-direction: column; padding: .8rem 1rem; gap: .55rem; }
-  nav { gap: 1rem; }
+  nav { gap: .55rem 1rem; flex-wrap: wrap; }
   .hero { grid-template-columns: 1fr; padding-block: 2.25rem 1.5rem; gap: 1.3rem; }
   .hero h1 br { display: none; }
   .metrics { grid-template-columns: repeat(2, 1fr); padding: 0; }

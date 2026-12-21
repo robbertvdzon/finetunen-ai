@@ -1,0 +1,9 @@
+Illustratie: docs/assets/lora-werkbank.jpg
+Gegenereerd met de ingebouwde ImageGen-tool.
+
+Use case: scientific-educational.
+Asset type: landscape editorial illustration for a Dutch technical blog on fine-tuning a local model for email triage.
+Primary request: A warm paper-cut illustration of a repair-service workbench that explains LoRA through one precise visual metaphor. In the center is a large dark-teal locked rectangular model module made of layered cards. Attached at the edge is a small brass-colored removable circuit board, clearly much smaller than the module. At left a short stack of envelopes with tiny plain checkmarks suggests labeled training emails. At right a laptop shows one envelope and six subtle destination trays, suggesting the trained router in use. The locked model module remains a distinct object, with the small adapter clearly clipped to the side. Use subtle directional composition, no arrows or connectors needed.
+Style: highly polished tactile editorial illustration, softly lit ivory paper, dark teal, muted warm brass, navy linework, crisp silhouettes, little visual clutter.
+Composition: wide landscape approximately 2:1, all important objects in the middle area with generous border space. The image will be shown at 850 pixels wide.
+Constraints: no words, numbers, logos or watermarks, no human figures, no extra machines, no mathematical notation.

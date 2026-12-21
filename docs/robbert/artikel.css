@@ -1,0 +1,70 @@
+.robbert-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.customer-brief {
+  margin: 1.4rem 0;
+  padding: clamp(1.15rem, 3vw, 2rem);
+  border-left: .28rem solid var(--teal);
+  background: var(--teal-light);
+  border-radius: 0 .45rem .45rem 0;
+}
+.customer-brief p { margin: .7rem 0 0; color: var(--muted); font-size: .82rem; }
+.training-figure, .workflow-figure { margin: 1.45rem 0; }
+.training-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--surface);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.training-steps li { padding: .95rem 1rem; }
+.training-steps li + li { border-left: 1px solid var(--line); }
+.training-steps li > * { display: block; }
+.training-steps span { color: var(--teal); font-weight: 750; font-size: .78rem; }
+.training-steps strong { line-height: 1.3; margin: .28rem 0 .45rem; }
+.training-steps small { color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.training-definitions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  margin: 1.1rem 0;
+}
+.training-definitions > div, .use-cases > div {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--surface);
+}
+.training-definitions dt { font-weight: 750; }
+.training-definitions dd { margin: .25rem 0 0; color: var(--muted); font-size: .92rem; }
+.tools-used { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.comparison {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  padding: 1rem 1.2rem;
+  margin: 1.25rem 0 1.75rem;
+}
+.comparison > div:not(.comparison-track) { display: flex; justify-content: space-between; gap: .7rem; }
+.comparison strong { white-space: nowrap; }
+.comparison-track { height: .6rem; border-radius: .4rem; overflow: hidden; background: var(--teal-light); margin: .45rem 0 .9rem; }
+.comparison-track:last-child { margin-bottom: 0; }
+.comparison-track span { display: block; height: 100%; width: var(--score); background: var(--teal); }
+.comparison-track:nth-child(2) span { background: #708e83; }
+.workflow-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .55rem; }
+#zelf-doen h3 { margin-top: 1.65rem; }
+.use-cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.use-cases p { margin: .4rem 0 0; color: var(--muted); font-size: .92rem; }
+@media (max-width: 720px) {
+  .training-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .training-steps li:nth-child(3) { border-left: 0; }
+  .training-steps li:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .tools-used { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .robbert-metrics { grid-template-columns: 1fr; }
+  .robbert-metrics div { padding-inline: 0; }
+  .robbert-metrics div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .training-definitions, .use-cases { grid-template-columns: 1fr; }
+}

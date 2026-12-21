@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Wat is fine-tuning, hoe werkt LoRA en wanneer is het nuttig? Train zelf een lokale RobBERT-mailrouter met PyTorch, Transformers en uv.">
+  <meta property="og:title" content="Fine-tuning op je Mac · Een lokale mailrouter met RobBERT">
+  <meta property="og:description" content="Van gelabelde klantmails naar een lokale router. Met een meetbare voor- en nameting en alle commando’s om zelf te trainen.">
+  <meta property="og:image" content="https://robbertvdzon.github.io/reparatiedienst-ai/assets/lora-werkbank.jpg">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/robbert/">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="artikel.css">
+  <script defer src="../artikel.js"></script>
+  <title>Fine-tuning op je Mac · Een lokale mailrouter met RobBERT</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="https://robbertvdzon.github.io/my-ai-engineering-journey/"><span aria-hidden="true">RZ</span> Robbert van der Zon</a>
+    <nav aria-label="Artikelnavigatie">
+      <a href="#hoe-werkt-het">Hoe het werkt</a>
+      <a href="#resultaten">De meting</a>
+      <a href="#zelf-doen">Zelf trainen</a>
+      <a href="#wanneer">Toepassingen</a>
+    </nav>
+  </header>
+
+  <main id="inhoud">
+    <section class="hero wrap" aria-labelledby="titel">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> AI Engineering · Lokaal trainen</p>
+        <h1 id="titel">Fine-tuning op je Mac<span>.</span></h1>
+        <p class="intro">Hoe leer je een bestaand taalmodel een eigen taak? Ik train RobBERT om klantmails te verdelen over zes afdelingen en meet wat LoRA toevoegt.</p>
+        <div class="hero-links">
+          <a class="button" href="#hoe-werkt-het">Volg de training <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="#zelf-doen">Naar de commando’s <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="hero-art">
+        <img src="../assets/lora-werkbank.jpg" alt="Links liggen gelabelde enveloppen. In het midden zit een kleine gouden adapter vast aan een groot vergrendeld model. Rechts toont een laptop zes postvakken." width="1600" height="800" fetchpriority="high">
+        <figcaption>LoRA in beeld. De mails zijn oefenmateriaal. Het grote basismodel staat vast en de kleine adapter leert mee.</figcaption>
+      </figure>
+    </section>
+
+    <div class="metrics wrap robbert-metrics" aria-label="Belangrijkste resultaten van RobBERT-2023">
+      <div><strong>248 → 279</strong><span>juiste routes uit 300 vóór en na LoRA, zonder drempel</span></div>
+      <div><strong>46 ms</strong><span>mediane tijd per mail op een M1 Max na opwarming</span></div>
+      <div><strong>4 van 300</strong><span>naar de verkeerde specialist na LoRA en met drempel</span></div>
+    </div>
+
+    <article class="wrap story">
+      <section id="klantvraag" class="chapter">
+        <h2>De vraag van de reparatiedienst</h2>
+        <div class="customer-brief">
+          <blockquote>Kunnen we klantmails op onze eigen Mac in een fractie van een seconde naar de juiste afdeling sturen? We willen minder handmatig sorteren. Als het model twijfelt, moet klantenservice de mail kunnen oppakken.</blockquote>
+          <p>Vraag van de fictieve opdrachtgever</p>
+        </div>
+        <p>Er is één inbox voor <strong>Klantenservice, Nieuwe reparaties, Planning, Nazorg, Onderdelen en Facturatie</strong>. Een medewerker sorteert nu alle mails. Een goede automatische route bespaart die stap. Een verkeerde route kost extra tijd omdat de specialist de mail opnieuw moet beoordelen en doorsturen.</p>
+        <p>De truc zit in wat de klant nú wil. Een defect aan een oven kan in een mail staan over een afspraak, een eerdere reparatie of een losse bestelling.</p>
+
+        <div class="example">
+          <div class="example-menu" role="group" aria-label="Kies een voorbeeldmail">
+            <button type="button" data-voorbeeld="planning" aria-pressed="true">Afspraak wijzigen</button>
+            <button type="button" data-voorbeeld="nazorg" aria-pressed="false">Reparatie opvolgen</button>
+            <button type="button" data-voorbeeld="klantenservice" aria-pressed="false">Twijfelgeval</button>
+          </div>
+          <div class="example-body">
+            <div class="mail-card">
+              <p class="eyebrow">Voorbeeldmail</p>
+              <p class="subject" id="onderwerp">Re: oven</p>
+              <blockquote id="mail">De oven doet het sinds de reparatie weer niet. De monteur komt vrijdag terug. Kan dat maandag?</blockquote>
+            </div>
+            <div class="decision" id="route" aria-live="polite">
+              <p class="eyebrow">Verwachte route</p>
+              <strong id="afdeling">Planning</strong>
+              <p id="reden">De klant wil een afspraak wijzigen die al bestaat.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="hoe-werkt-het" class="chapter">
+        <h2>Wat gebeurt er tijdens fine-tuning?</h2>
+        <p><strong>Fine-tuning is een bestaand model verder trainen op voorbeelden van jouw taak.</strong> RobBERT heeft al Nederlands geleerd. Ik geef het mails die voorzien zijn van de juiste afdeling, zodat het kan oefenen op de routeerafspraken van deze reparatiedienst.</p>
+
+        <figure class="training-figure">
+          <ol class="training-steps">
+            <li><span>01</span><strong>Lees een gelabelde mail</strong><small>‘Kan mijn afspraak naar maandag?’ → Planning</small></li>
+            <li><span>02</span><strong>Doe een voorspelling</strong><small>De classificatielaag geeft zes scores, één per afdeling.</small></li>
+            <li><span>03</span><strong>Meet de fout</strong><small>De loss is groter als de juiste afdeling een lage score krijgt.</small></li>
+            <li><span>04</span><strong>Pas de adapter aan</strong><small>De optimizer stuurt de trainbare getallen een beetje bij. Herhaal met de volgende mails.</small></li>
+          </ol>
+          <figcaption>Deze lus loopt tijdens de training. Bij een nieuwe mail na de training zijn onderwerp en tekst genoeg om scores te berekenen.</figcaption>
+        </figure>
+
+        <p>Ik maak twee versies van <a href="https://huggingface.co/DTAI-KULeuven/robbert-2023-dutch-base">RobBERT-2023 Base</a>, een Nederlandse encoder met ongeveer 117 miljoen parameters. Een encoder zet de mail om in getallen. De <strong>classificatielaag</strong> gebruikt die getallen om zes afdelingsscores te berekenen.</p>
+        <dl class="training-definitions">
+          <div><dt>Alleen de classificatielaag</dt><dd>Ik houd RobBERT vast en train het onderdeel dat de afdeling kiest.</dd></div>
+          <div><dt>Classificatielaag plus LoRA</dt><dd>Ik begin met diezelfde getrainde laag en voeg kleine trainbare matrices toe aan twee berekeningen in het laatste blok van RobBERT. Die toevoeging heet de adapter. Ik train de adapter en de classificatielaag samen. De oorspronkelijke gewichten van RobBERT blijven vaststaan.</dd></div>
+        </dl>
+        <p>Bij gebruik laad ik dezelfde versie van RobBERT, de opgeslagen adapter en de opgeslagen classificatielaag. De adapter helpt bijvoorbeeld om het verschil te leren tussen <em>‘reparatie opnieuw beoordelen’</em> en <em>‘de afspraak voor die reparatie verzetten’</em>.</p>
+
+        <h3>Drie aparte stapels mails</h3>
+        <div class="data-grid">
+          <div><strong>768 training</strong><p>128 voorbeelden per afdeling om de adapter en classificatielaag te trainen. Geselecteerd uit de oorspronkelijke mails, contrastmails en handgeschreven gevallen.</p></div>
+          <div><strong>250 validatie</strong><p>Een oefentoets voor mij als maker. Hiermee kies ik de trainingsronde en stel ik de drempel voor automatisch doorsturen in.</p></div>
+          <div><strong>300 eindtest</strong><p>De aparte stapel waarop ik meet hoe de gekozen versie omgaat met andere fictieve mails.</p></div>
+        </div>
+        <p class="note"><a href="../dataset.html">Bekijk de mails en afdelingslabels in de dataset.</a></p>
+      </section>
+
+      <section id="resultaten" class="chapter">
+        <h2>Wat voegde LoRA toe?</h2>
+        <p>Ik begin met één simpele vraag. Als het model bij elke mail zijn eerste keuze volgt, hoe vaak is die keuze juist? Met alleen de classificatielaag waren <strong>248 van de 300</strong> mails goed gerouteerd. Na het verder trainen van de classificatielaag samen met LoRA werden dat er <strong>279 van de 300</strong>, oftewel <strong>93%</strong>. De testmails waren in beide metingen gelijk.</p>
+
+        <div class="comparison" aria-label="Juiste routes op 300 eindtestmails zonder drempel">
+          <div><span>Classificatielaag</span><strong>248 / 300</strong></div>
+          <div class="comparison-track"><span style="--score: 82.667%"></span></div>
+          <div><span>Classificatielaag plus LoRA</span><strong>279 / 300</strong></div>
+          <div class="comparison-track"><span style="--score: 93%"></span></div>
+        </div>
+
+        <h3>Een voorzichtige regel voor de inbox</h3>
+        <p>Ik voeg daarna een drempel toe. RobBERT stuurt een mail alleen automatisch door naar een specialist als zijn score voor die afdeling boven de drempel komt. Anders gaat de mail naar klantenservice. Voor de LoRA-versie kwam ik op <strong>80%</strong> uit op de validatieset.</p>
+
+        <figure class="workflow-figure">
+          <img src="../assets/mailrouter.webp" alt="Een afspraakverzoek gaat via het lokale model naar Planning. Een twijfelgeval gaat naar Klantenservice." width="1752" height="897" loading="lazy">
+          <figcaption>De drempel is een regel van de router. Hij bepaalt of de voorspelling direct wordt uitgevoerd of door een medewerker wordt bekeken.</figcaption>
+        </figure>
+
+        <div class="table-frame results" tabindex="0" role="region" aria-label="Uitkomsten op 300 mails per variant">
+          <table>
+            <caption>Dezelfde 300 mails, met de op validatie gekozen drempel per variant.</caption>
+            <thead><tr><th scope="col">Waar kwam de mail terecht?</th><th scope="col">Classificatielaag</th><th scope="col">Met LoRA</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Goed naar een specialist</th><td>184</td><td>211</td></tr>
+              <tr><th scope="row">Terecht naar Klantenservice, gewone klantvraag</th><td>27</td><td>31</td></tr>
+              <tr><th scope="row">Terecht naar Klantenservice, onduidelijke vraag</th><td>18</td><td>17</td></tr>
+              <tr><th scope="row">Naar een verkeerde specialist</th><td>25</td><td>4</td></tr>
+              <tr><th scope="row">Onnodig naar Klantenservice</th><td>46</td><td>37</td></tr>
+              <tr><th scope="row">Foutpunten per 100 mails, lager is beter</th><td>57,0</td><td>19,0</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>De LoRA-versie stuurde <strong>215 mails automatisch door</strong>. Daarvan kwamen er <strong>211 goed terecht</strong>. De drempel hield ook <strong>24 juiste eerste keuzes</strong> tegen. Zo vroeg een klant duidelijk om een los grillrooster. RobBERT koos Onderdelen met een score van 64,6%. De mail bleef bij Klantenservice. Bij 13 andere mails voorkwam de drempel juist een verkeerde doorverwijzing.</p>
+        <p>Voor de fictieve klant tel ik een verkeerde doorverwijzing als vijf foutpunten en onnodig werk voor Klantenservice als één. Over 300 mails daalt die optelsom van <strong>171 naar 57 punten</strong>. Dat is een manier om herstelwerk zwaarder mee te tellen. Het daadwerkelijke bedrag in euro’s hangt af van hoeveel tijd medewerkers per fout kwijt zijn.</p>
+        <p>De LoRA-router deed er op mijn M1 Max mediaan <strong>46,3 ms per losse mail</strong> over na opwarming, inclusief tokenisatie en routekeuze. Qwen3.5 9B met LoRA bleef in de bredere proef op <strong>8,7 foutpunten per 100 mails</strong> bij ongeveer <strong>1,57 seconde per mail</strong>. Voor de vraag van deze fictieve klant kies ik RobBERT vanwege die combinatie van lage wachttijd en weinig verkeerde routes.</p>
+        <p class="note">De uitkomsten gelden voor fictieve mails. Voor live gebruik zou ik foutkosten en de drempel controleren met nagekeken voorbeelden uit de eigen inbox. <a href="https://github.com/robbertvdzon/reparatiedienst-ai/blob/main/onderzoek/modelmatrix.md">Bekijk alle 18 proeven en de meetmethode.</a></p>
+      </section>
+
+      <section id="zelf-doen" class="chapter">
+        <h2>Zelf trainen op je Mac</h2>
+        <p>Dit is getest op een Mac met Apple Silicon. Je hebt <strong>Git</strong> en <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> nodig. De opdrachten installeren Python 3.12 en de vastgezette projectafhankelijkheden.</p>
+        <dl class="training-definitions tools-used">
+          <div><dt>PyTorch</dt><dd>Voert de training en voorspellingen uit. Op Apple Silicon gebruikt de proef MPS om de GPU te benutten.</dd></div>
+          <div><dt>Hugging Face Transformers</dt><dd>Laadt RobBERT en zet de mailtekst om in tokens.</dd></div>
+          <div><dt>De trainingscode in deze repo</dt><dd>Voegt LoRA toe, traint de gewichten en bewaart de beste adapter en classificatielaag. De selector bewaart ook de drempel uit validatie.</dd></div>
+        </dl>
+
+        <h3>1. Haal de code en de dataset op</h3>
+        <div class="command">
+          <button type="button" class="copy" hidden>Kopieer commando’s</button>
+          <pre><code>git clone https://github.com/robbertvdzon/reparatiedienst-ai.git
+cd reparatiedienst-ai
+uv python install 3.12
+uv sync --locked
+export PYTORCH_ENABLE_MPS_FALLBACK=1</code></pre>
+        </div>
+
+        <h3>2. Train beide versies en meet de eindtest</h3>
+        <p>Gebruik dezelfde terminal. Bij de eerste run worden de modelbestanden opgehaald. Training en routering draaien daarna op je Mac.</p>
+        <div class="command">
+          <button type="button" class="copy" hidden>Kopieer commando’s</button>
+          <pre><code>uv run --locked --with torch==2.10.0 python modelmatrix.py \
+  --model robbert --variant classificatielaag
+
+uv run --locked --with torch==2.10.0 python modelmatrix.py \
+  --model robbert --variant lora</code></pre>
+        </div>
+        <p>De scores staan in <code>proef/modelmatrix/robbert/classificatielaag.json</code> en <code>proef/modelmatrix/robbert/lora.json</code>. Het tweede commando schrijft ook <code>robbert-lora.pt</code> in die map. Dat bestand bevat de adapter en de classificatielaag.</p>
+
+        <h3>3. Probeer een eigen mail</h3>
+        <div class="command">
+          <button type="button" class="copy" hidden>Kopieer commando’s</button>
+          <pre><code>uv run --locked --with torch==2.10.0 python modelmatrix.py \
+  --model robbert --onderwerp 'Re: afspraak' \
+  --mail 'De monteur staat al geboekt voor vrijdag. Kunnen jullie die afspraak naar maandag verplaatsen?'</code></pre>
+        </div>
+        <p>Bij dit voorbeeld koos mijn router <code>planning</code>. De uitvoer toont ook het modelvoorstel, de modelscore en de ingestelde drempel. Vervang de mailtekst en probeer een geval waarbij klantenservice moet doorvragen.</p>
+        <a class="text-link" href="https://github.com/robbertvdzon/reparatiedienst-ai">Bekijk de broncode op GitHub ↗</a>
+      </section>
+
+      <section id="wanneer" class="chapter">
+        <h2>Wanneer helpt lokaal fine-tunen?</h2>
+        <p>Het is vooral handig als dezelfde taak vaak terugkomt, je duidelijke afspraken hebt over goede antwoorden en je voldoende voorbeelden kunt nakijken. Een lokaal model past bij werk waarvoor je de invoer op je eigen machine wilt verwerken. Meet eerst wat een goede prompt of een kleine classificatielaag al kan. De extra trainingsstap is het waard als hij merkbaar meer goed werk overneemt of dure fouten voorkomt.</p>
+        <div class="use-cases">
+          <div><h3>Supporttickets labelen</h3><p>Leer je eigen categorieën, zoals toegang, storing en factuurvraag. Stuur twijfelgevallen naar de algemene wachtrij.</p></div>
+          <div><h3>Productomschrijvingen indelen</h3><p>Leer welke korte, rommelige leveranciersomschrijvingen in welke categorie van je eigen catalogus thuishoren.</p></div>
+          <div><h3>Velden uit vaste documenten halen</h3><p>Leer welke tekst in jouw werkbonnen de datum, het apparaat of het referentienummer bevat. Meet de fout per veld.</p></div>
+          <div><h3>Notities structureren</h3><p>Laat een lokaal model ruwe gespreksnotities omzetten naar een vast schema voor actie, eigenaar en deadline.</p></div>
+        </div>
+        <p>Zoekt de toepassing actuele feiten, zoals de status van een afspraak of een prijs die morgen kan veranderen? Geef het model die informatie bij de vraag. Fine-tuning helpt vooral bij <strong>hoe het model een terugkerende taak uitvoert</strong>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="wrap footer">
+    <a href="https://robbertvdzon.github.io/my-ai-engineering-journey/">Robbert van der Zon · Mijn AI-leerroute</a>
+    <a href="../">Lees de eerste proef met generatieve modellen ↗</a>
+  </footer>
+</body>
+</html>
