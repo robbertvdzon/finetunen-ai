@@ -38,7 +38,7 @@ Draai `python3 maak_dataset.py` vanuit deze repo. Het script gebruikt een vaste 
 
 ## Artikel en leesbare tabellen
 
-Het artikel en de doorzoekbare dataset staan in [docs](docs/). De tabellen zijn ook beschikbaar als platte UTF-8-tekst met tabs tussen de kolommen.
+Lees het [artikel en de doorzoekbare dataset](https://robbertvdzon.github.io/reparatiedienst-ai/) op GitHub Pages. De bronbestanden voor de site staan in [docs](docs/). De tabellen zijn ook beschikbaar als platte UTF-8-tekst met tabs tussen de kolommen.
 
 - [Training als TSV](docs/data/train.tsv)
 - [Validatie als TSV](docs/data/validatie.tsv)

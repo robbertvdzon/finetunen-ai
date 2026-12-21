@@ -179,3 +179,11 @@ details[open] .preview { display: none; }
   html { scroll-behavior: auto; }
 }
 .preview[hidden] { display: none; }
+.loss { max-width: 34rem; margin-top: .55rem; }
+.loss caption { text-align: left; padding: .58rem .82rem; color: var(--muted); font-size: .8rem; }
+.readout {
+  padding: 1.05rem 1.18rem; margin-block: 1.1rem; border-inline-start: .22rem solid var(--teal);
+  background: #eaf0e8; border-radius: 0 .45rem .45rem 0;
+}
+.readout h3 { margin-bottom: .6rem; }
+.readout p:last-child { margin-bottom: 0; }

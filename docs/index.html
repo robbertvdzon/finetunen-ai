@@ -71,6 +71,7 @@
             </div>
           </div>
         </div>
+        <p class="note">Twijfel is onderdeel van de routeerafspraak. Bij te weinig context is Klantenservice het gewenste antwoord. Ook een applicatie die ongeldig JSON ontvangt kan de mail voor handmatige beoordeling klaarzetten.</p>
         <details class="department-overview">
           <summary>Bekijk alle zes afdelingen</summary>
           <figure>
@@ -83,7 +84,7 @@
         <div class="section-head">
           <p class="eyebrow">De dataset</p>
           <h2>Duizenden mails, drie aparte sets</h2>
-          <p>Ik combineer fictieve situaties met korte vragen, typefouten en citaten uit eerdere berichten. Voor validatie en eindtest schreef ik eigen situaties. Daar zitten ook contrastparen in waarin één zin de juiste route verandert.</p>
+          <p>Ik combineer fictieve situaties met korte vragen, typefouten en citaten uit eerdere berichten. Voor validatie en eindtest schreef ik eigen situaties. Daar zitten ook contrastparen in waarin één zin de juiste route verandert. De doorsneemail telt ongeveer 30 tot 38 woorden, afhankelijk van de set.</p>
         </div>
         <div class="data-grid">
           <div><strong>Training</strong><p>LoRA leert van de mail en de verwachte afdeling.</p><a download href="data/train.tsv">3.000 mails als TSV ↓</a></div>
@@ -111,15 +112,56 @@
           </div>
         </div>
         <p class="note">M1 Max · MLX LM 0.32.2 · rang 8 · 750 updates van 4 voorbeelden · seed 42. <a href="https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md">MLX LM-documentatie</a></p>
+        <details class="department-overview">
+          <summary>Bekijk de validatieloss tijdens het trainen</summary>
+          <div class="table-frame loss">
+            <table>
+              <caption>MLX LM rapporteerde per meetpunt de loss op 25 validatiebatches.</caption>
+              <thead><tr><th scope="col">Trainingsstap</th><th scope="col">Validatieloss</th></tr></thead>
+              <tbody><tr><th scope="row">1</th><td>3,093</td></tr><tr><th scope="row">250</th><td>0,180</td></tr><tr><th scope="row">500</th><td>0,145</td></tr><tr><th scope="row">750</th><td>0,111</td></tr></tbody>
+            </table>
+          </div>
+          <p class="note">Deze loss meet hoe waarschijnlijk het model de gewenste antwoordtokens vindt. De routeringsscore verderop telt hele mails. Voor de eindmeting gebruikte ik de vooraf gekozen stap 750.</p>
+        </details>
       </section>
 
       <section id="meting" class="chapter">
         <div class="section-head">
           <p class="eyebrow">Het experiment</p>
           <h2>Goed JSON is pas het begin</h2>
-          <p>Ik vergelijk dezelfde Qwen-revisie met alleen een instructie, met zes gelabelde voorbeelden in de prompt en met LoRA. Voor iedere variant meet ik hoeveel antwoorden geldig zijn en hoeveel mails bij de juiste afdeling belanden.</p>
+          <p>Ik vergelijk dezelfde Qwen-revisie met alleen een instructie, met zes gelabelde trainingsvoorbeelden in de prompt en met LoRA. Voor iedere variant meet ik hoeveel antwoorden geldig zijn en hoeveel mails bij de juiste afdeling belanden.</p>
         </div>
-        <!-- RESULTATEN -->
+        <div class="result-grid" aria-label="Correct gerouteerde mails">
+          <div><span>Alleen instructie</span><strong>25 / 300</strong><span>8,3% naar de juiste afdeling</span></div>
+          <div><span>Met zes voorbeelden</span><strong>97 / 300</strong><span>32,3% naar de juiste afdeling</span></div>
+          <div><span>Met LoRA</span><strong>137 / 300</strong><span>45,7% naar de juiste afdeling</span></div>
+        </div>
+        <div class="table-frame results">
+          <table>
+            <caption>Dezelfde 300 eindmails voor alle varianten. Per afdeling zijn er 50 mails.</caption>
+            <thead>
+              <tr><th scope="col">Maatstaf</th><th scope="col">Instructie</th><th scope="col">Voorbeelden</th><th scope="col">LoRA</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Geldige antwoorden</th><td>125 / 300</td><td>300 / 300</td><td>300 / 300</td></tr>
+              <tr><th scope="row">Klantenservice</th><td>12 / 50</td><td>40 / 50</td><td>19 / 50</td></tr>
+              <tr><th scope="row">Nieuwe reparaties</th><td>13 / 50</td><td>0 / 50</td><td>37 / 50</td></tr>
+              <tr><th scope="row">Planning</th><td>0 / 50</td><td>16 / 50</td><td>28 / 50</td></tr>
+              <tr><th scope="row">Nazorg</th><td>0 / 50</td><td>0 / 50</td><td>21 / 50</td></tr>
+              <tr><th scope="row">Onderdelen</th><td>0 / 50</td><td>0 / 50</td><td>2 / 50</td></tr>
+              <tr><th scope="row">Facturatie</th><td>0 / 50</td><td>41 / 50</td><td>30 / 50</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>De voorbeelden in de prompt en de LoRA-adapter leverden allebei 300 geldige antwoorden. LoRA stuurde <strong>40 extra mails</strong> naar de juiste afdeling, vooral dankzij Nieuwe reparaties en Nazorg. Bij Klantenservice en Facturatie scoorde de prompt met voorbeelden hoger.</p>
+        <div class="readout">
+          <h3>De afspraak die LoRA over het hoofd zag</h3>
+          <blockquote>“Boven wordt de vaat weer niet schoon sinds de reparatie. De tweede afspraak is al ingepland op dinsdag. Kunnen jullie die verplaatsen?”</blockquote>
+          <p>De juiste route was <strong>Planning</strong>. De prompt met voorbeelden koos Planning en de adapter koos Klantenservice. Bij de zustermail vroeg de afzender om de uitgevoerde reparatie na te kijken. Toen koos de adapter wél de juiste route, <strong>Nazorg</strong>.</p>
+          <p class="note"><a href="dataset.html?set=eindtest&amp;q=eindtest-0037">Afspraakmail</a> · <a href="dataset.html?set=eindtest&amp;q=eindtest-0166">Nazorgmail</a></p>
+        </div>
+        <p>Bij de 18 twijfelgevallen stuurde de adapter 8 mails terecht naar Klantenservice. De prompt met voorbeelden deed dat bij 15. Ik zou de router in deze vorm alleen gebruiken als voorstel aan een medewerker. De volgende proef zou ik richten op de grens tussen een losse onderdelenbestelling, een reparatieverzoek en een mail met te weinig informatie.</p>
+        <p class="note">Ruwe modelantwoorden als JSON. <a href="meting/basis.json">Instructie</a> · <a href="meting/voorbeelden.json">Voorbeelden</a> · <a href="meting/adapter.json">LoRA</a></p>
         <p class="note">De eindset is evenwichtig over de afdelingen verdeeld en volledig synthetisch. De scores beschrijven deze proef. Voor gebruik met echte klantmails zou ik een nieuwe, representatieve meting doen.</p>
       </section>
 

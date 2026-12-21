@@ -62,7 +62,7 @@ function render() {
   const selectie = veld.filter.disabled ? "" : veld.filter.value;
   const gevonden = records.filter(record =>
     (!selectie || selectie === afdeling(record))
-    && (!query || `${record.onderwerp} ${record.mail}`.toLocaleLowerCase("nl").includes(query))
+    && (!query || `${record.id} ${record.onderwerp} ${record.mail}`.toLocaleLowerCase("nl").includes(query))
   );
   const paginaAantal = Math.ceil(gevonden.length / regelLimiet);
   const begin = pagina * regelLimiet;
@@ -122,4 +122,8 @@ veld.zoeken.addEventListener("input", () => { pagina = 0; render(); });
 veld.filter.addEventListener("change", () => { pagina = 0; render(); });
 veld.vorige.addEventListener("click", () => { pagina--; render(); });
 veld.volgende.addEventListener("click", () => { pagina++; render(); });
+const parameters = new URLSearchParams(location.search);
+const gevraagdeSet = parameters.get("set");
+if (["train", "validatie", "eindtest"].includes(gevraagdeSet)) veld.set.value = gevraagdeSet;
+veld.zoeken.value = parameters.get("q") || "";
 nieuweSet();

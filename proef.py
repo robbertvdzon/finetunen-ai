@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from itertools import batched
 from pathlib import Path
 import subprocess
 import sys
@@ -97,7 +98,7 @@ def uitkomst(antwoord):
 
 
 def evalueer(variant, split):
-    from mlx_lm import generate, load
+    from mlx_lm import batch_generate, load
     from mlx_lm.sample_utils import make_sampler
 
     prefix = [{"role": "system", "content": PROMPT}]
@@ -118,14 +119,19 @@ def evalueer(variant, split):
     sampler = make_sampler(temp=0)
     resultaten = []
     start = time.monotonic()
-    for i, record in enumerate(records, 1):
-        prompt = tokenizer.apply_chat_template(
-            [*prefix, invoer(record)], tokenize=False, add_generation_prompt=True
+    for groep in batched(records, 24):
+        prompts = [
+            tokenizer.apply_chat_template(
+                [*prefix, invoer(record)], tokenize=True, return_dict=False, add_generation_prompt=True
+            )
+            for record in groep
+        ]
+        batch = batch_generate(model, tokenizer, prompts, max_tokens=48, sampler=sampler)
+        resultaten.extend(
+            {"id": record["id"], "voorspeld": uitkomst(antwoord), "uitvoer": antwoord}
+            for record, antwoord in zip(groep, batch.texts, strict=True)
         )
-        antwoord = generate(model, tokenizer, prompt=prompt, max_tokens=48, sampler=sampler)
-        resultaten.append({"id": record["id"], "voorspeld": uitkomst(antwoord), "uitvoer": antwoord})
-        if i % 25 == 0:
-            print(f"{variant} {split} {i}/{len(records)}", flush=True)
+        print(f"{variant} {split} {len(resultaten)}/{len(records)}", flush=True)
 
     per_afdeling = {}
     for afdeling in AFDELINGEN:
