@@ -22,6 +22,8 @@ MODELCATALOGUS = MODELLEN | {
     "qwen35-2b": ("Qwen/Qwen3.5-2B", "15852e8c16360a2fea060d615a32b45270f8a8fc"),
     "schaapje": ("robinsmits/Schaapje-2B-Chat-SFT-V1.0", "07c41629ee783fdad1128d2fb66073077da4525e"),
     "robbert": ("DTAI-KULeuven/robbert-2023-dutch-base", "1164b2df6d3ceb1735900c839da8de9bad1a99f9"),
+    "robbert26": ("pdelobelle/robbert-2026", "a406b1a3eabf41401293e2a096167729bbd4d479"),
+    "robbert26-retrieval": ("pdelobelle/robbert-2026-retrieval", "259757a55f113358ee945d0e90785a01108a708d"),
     "eurollm": ("utter-project/EuroLLM-1.7B-Instruct-2512", "e8faa77eb3c5e3a24e7de936cac9debd591e52f4"),
 }
 VARIANTEN = ("basis", "voorbeelden", "adapter")
@@ -53,12 +55,12 @@ def uitvoer(afdeling):
     return {"role": "assistant", "content": json.dumps({"afdeling": afdeling})}
 
 
-def modelpad(model):
+def modelpad(model, *, extra_bestanden=()):
     from huggingface_hub import snapshot_download
 
     naam, revisie = MODELCATALOGUS[model]
     return snapshot_download(
-        naam, revision=revisie, allow_patterns=["*.json", "*.safetensors", "*.txt", "*.jinja"]
+        naam, revision=revisie, allow_patterns=["*.json", "*.safetensors", "*.txt", "*.jinja", *extra_bestanden]
     )
 
 

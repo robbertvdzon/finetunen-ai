@@ -144,3 +144,13 @@ uv run --locked python modelverkenning.py --model schaapje --taalparen
 uv run --locked python modelverkenning.py --model qwen35-2b --taalparen
 PYTORCH_ENABLE_MPS_FALLBACK=1 uv run --locked --with torch==2.10.0 python robbertproef.py --verbeterd
 ```
+
+## RobBERT-2023 en RobBERT-2026
+
+[De RobBERT-vergelijking](onderzoek/robbert-2026.md) gebruikt voor de drie encoders dezelfde mails en classifier. Draai de opdrachten één voor één. De eerste ronde bewaart de encoderrepresentaties voor de scores. Herhaal de opdrachten om inferentie te meten in aparte processen die deze representaties uit de cache halen.
+
+```sh
+for model in robbert robbert26 robbert26-retrieval; do
+  PYTORCH_ENABLE_MPS_FALLBACK=1 uv run --locked --with torch==2.10.0 python robbertproef.py --model "$model" --verbeterd --meet
+done
+```
