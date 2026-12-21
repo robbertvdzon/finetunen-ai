@@ -65,3 +65,49 @@ done
 Zonder `--set eindtest` meet de CLI de routering op de validatieset. De latentiemeting gebruikt 36 vaste eindmails en één opwarmmail. MLX registreert het piekgeheugen bij training, batchevaluatie en het verwerken van één mail tegelijk. De meting omvat de actieve buffers van MLX en geeft geen totaal voor macOS en overige applicaties.
 
 Gebruik na alle vijftien runs `uv run --locked python exporteer_modelmeting.py` om te controleren of de eindtest en latentiemails voor elk model compleet zijn. De exporter schrijft het publieke [meetbestand](docs/meting/modellen.json) en werkt de tabellen in het artikel bij.
+
+## Vervolgproef met kortere labels, prompts en RAG
+
+De eerste publicatie blijft de referentie. De vervolgproef bevat 1.200 extra trainingsmails uit twintig apparaatcontexten. Binnen een groep komen verschillende afdelingen voor terwijl de tekst over het defect gelijk blijft. `routeverbetering.py` traint elke LoRA-adapter om één van zes letters te kiezen. De evaluator vergelijkt alleen de zes logitwaarden. JSON schrijven is daarmee onafhankelijk van de routekeuze.
+
+De nieuw geschreven [hertoets](data/hertoets.jsonl) heeft 120 mails en 20 verwachte routes per afdeling. Houd die buiten training, de voorbeeldindex en het kiezen van instellingen. Gebruik de bestaande 250 validatiemails om checkpoint, prompt en regularisatie van de lineaire uitkomstlaag te kiezen.
+
+De opdrachten hieronder gaan ervan uit dat de drie oorspronkelijke adapters al zijn getraind. Dat is nodig voor de vergelijking met de uitgebreide prompt en voor de lineaire uitkomstlaag.
+
+```sh
+for model in smol135 smol360 qwen; do
+  stappen=425
+  set -- 125 250 375
+  if [ "$model" = qwen ]; then
+    stappen=250
+    set -- 125
+  fi
+  uv run --locked python routeverbetering.py train --model "$model" --stappen "$stappen"
+  for stap in "$@"; do
+    uv run --locked python routeverbetering.py adapter --model "$model" --stap "$stap"
+  done
+  uv run --locked python routeverbetering.py adapter --model "$model"
+  uv run --locked python routeverbetering.py adapter --model "$model" --prompt uitgebreid
+  uv run --locked python routekop.py --model "$model"
+done
+for rag in nabij per-afdeling; do
+  for variant in basis adapter; do
+    uv run --locked python routeverbetering.py "$variant" --model smol135 --rag "$rag"
+  done
+done
+uv run --locked python meet_verbetering.py kies
+uv run --locked python meet_verbetering.py toets
+uv run --locked python meet_verbetering.py rapport
+```
+
+De RAG-pilot kiest tussen zes lexicaal nabije trainingsvoorbeelden of het beste voorbeeld per afdeling. Op de hertoets krijgt een basismodel met RAG dezelfde opgehaalde voorbeelden als het overeenkomstige model met RAG en LoRA. Een aparte proef bevat 36 korte verzoeken waarvan de vervolgactie alleen in een fictieve dossiernotitie staat. Daar wordt de notitie op exacte referentie opgehaald. De resultaten staan in `proef/verbetering/hertoets-resultaten.json`.
+
+De aanvullende modelpilot gebruikt uitsluitend de validatieset, met dezelfde korte instructie en dezelfde zes vaste trainingsvoorbeelden. De drie opdrachten doen geen fine-tuning.
+
+```sh
+for model in qwen25 qwen35 eurollm; do
+  uv run --locked python modelverkenning.py --model "$model"
+done
+```
+
+De onderzoekersmetingen en uitkomsten per mail staan in [de vervolgproef](onderzoek/vervolgproef.md). Voor Qwen2.5 is het bewaarde checkpoint op 250 updates gebruikt nadat Metal de langere training afbrak. Ook de pilot, keuzes en ruwe voorspellingen staan bij het verslag.

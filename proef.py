@@ -135,12 +135,12 @@ def bewaar(model, naam, scores):
     print(f"Resultaten: {doel.relative_to(ROOT)}")
 
 
-def evalueer(model, variant, split):
+def evalueer(model, variant, split, extra_instructie=""):
     import mlx.core as mx
     from mlx_lm import batch_generate, load
     from mlx_lm.sample_utils import make_sampler
 
-    prefix = [{"role": "system", "content": PROMPT}]
+    prefix = [{"role": "system", "content": PROMPT + extra_instructie}]
     gekozen = voorbeelden() if variant == "voorbeelden" else []
     for voorbeeld in gekozen:
         prefix.extend((invoer(voorbeeld), uitvoer(voorbeeld["afdeling"])))
@@ -180,8 +180,9 @@ def evalueer(model, variant, split):
             "geldig": sum(resultaat["voorspeld"] is not None for _, resultaat in paren),
         }
 
-    bewaar(model, f"{split}-{variant}", {
-        "variant": variant, "set": split,
+    achtervoegsel = "-uitgebreid" if extra_instructie else ""
+    bewaar(model, f"{split}-{variant}{achtervoegsel}", {
+        "variant": variant, "set": split, "extra_instructie": extra_instructie,
         "evaluatieduur_seconden": round(duur, 2),
         "mails_per_seconde": round(len(records) / duur, 3),
         "groepsgrootte": GROEPSGROOTTE, "max_antwoordtokens": MAX_ANTWOORDTOKENS,
@@ -226,7 +227,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("actie", choices=("train", "latentie", *VARIANTEN))
     parser.add_argument("--model", choices=MODELLEN, default="qwen")
-    parser.add_argument("--set", choices=("validatie", "eindtest"), default="validatie")
+    parser.add_argument("--set", choices=("validatie", "eindtest", "hertoets"), default="validatie")
     args = parser.parse_args()
     if args.actie == "train":
         train(args.model)
