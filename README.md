@@ -173,3 +173,14 @@ Een losse mail volgt dezelfde drempel als in de meting van de gekozen adapter.
 ```sh
 uv run --locked python routeer_betrouwbaar.py routeer --adapter risico-adapter --onderwerp 'Afspraak' --mail 'Kan het bezoek naar vrijdag?'
 ```
+
+## Achttien proeven met vaste foutkosten
+
+De [modelmatrix](onderzoek/modelmatrix.md) vergelijkt zes modellen met een prompt, een getrainde classificatielaag en LoRA. Iedere rij meet dezelfde 300 eindtestmails. Een verkeerde specialist kost vijf punten en een onnodige doorverwijzing naar klantenservice één punt. De kwaliteitsaanduiding geeft het aantal foutpunten per honderd mails. Lager is beter.
+
+De wachtrij draait één meting tegelijk. Na een onderbreking worden de al opgeslagen resultaten hergebruikt.
+
+```sh
+PYTORCH_ENABLE_MPS_FALLBACK=1 uv run --locked --with torch==2.10.0 python -u modelmatrix.py
+uv run --locked python exporteer_modelmatrix.py
+```
