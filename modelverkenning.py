@@ -1,4 +1,4 @@
-"""Verken twee meertalige modellen zonder training of toegang tot de hertoets."""
+"""Verken generatieve modellen lokaal, met een vaste validatieproef."""
 
 import argparse
 from itertools import batched
@@ -9,8 +9,9 @@ from mlx_lm import load
 
 from proef import AFDELINGEN, MODELCATALOGUS, WORK, invoer, lees, modelpad, voorbeelden
 from routeverbetering import CODES, PREFIX, prefix_met_voorbeelden
+from taalproef import ENGLISH_PREFIX, lees_paren, mails
 
-KANDIDATEN = {"qwen25": "qwen", "qwen35": "qwen35", "eurollm": "eurollm"}
+KANDIDATEN = {model: model for model in ("qwen35", "eurollm", "qwen35-2b", "schaapje")} | {"qwen25": "qwen"}
 
 
 def prompt_tokens(tokenizer, dialoog):
@@ -19,16 +20,43 @@ def prompt_tokens(tokenizer, dialoog):
     )
 
 
+def labelindices(netwerk, tokens, indices):
+    """Vergelijk de logits van de zes antwoordtokens op de laatste invoerpositie."""
+    laag = netwerk.model.embed_tokens if netwerk.args.tie_word_embeddings else netwerk.lm_head
+    gewicht = laag.weight[mx.array(indices)]
+    voorspeld = []
+    for groep in batched(tokens, 12):
+        breedte = max(map(len, groep))
+        batch = mx.array([t + [0] * (breedte - len(t)) for t in groep])
+        eindposities = mx.array([len(t) - 1 for t in groep])
+        verborgen = netwerk.model(batch)[mx.arange(len(groep)), eindposities, :]
+        voorspeld.extend(mx.argmax(verborgen @ gewicht.T, axis=-1).tolist())
+    return voorspeld
+
+
+def meet(netwerk, tokenizer, indices, prefix, data):
+    tokens = [prompt_tokens(tokenizer, [*prefix, invoer(mail)]) for mail in data]
+    labels = [AFDELINGEN[i] for i in labelindices(netwerk, tokens, indices)]
+    return {
+        "juist": sum(p == mail["afdeling"] for p, mail in zip(labels, data, strict=True)),
+        "totaal": len(data),
+        "resultaten": [
+            {"id": mail["id"], "voorspeld": afdeling}
+            for mail, afdeling in zip(data, labels, strict=True)
+        ],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=KANDIDATEN, required=True)
+    parser.add_argument("--taalparen", action="store_true", help="Toets de vooraf gekozen validatievariant op de 72 taalparen")
     args = parser.parse_args()
     kandidaat = KANDIDATEN[args.model]
     naam, revisie = MODELCATALOGUS[kandidaat]
     netwerk, tokenizer = load(modelpad(kandidaat))
-    if args.model == "qwen35":
+    if netwerk.model_type == "qwen3_5":
         netwerk = netwerk.language_model
-    laag = netwerk.model.embed_tokens if netwerk.args.tie_word_embeddings else netwerk.lm_head
     data = lees("validatie")
     testdialoog = [*PREFIX, invoer(data[0])]
     voorvoegsel = prompt_tokens(tokenizer, testdialoog)
@@ -43,33 +71,30 @@ def main():
         indices.append(compleet[-1])
     if len(set(indices)) != len(CODES):
         raise ValueError(f"{naam} heeft overlappende antwoordtokens")
-    gewicht = laag.weight[mx.array(indices)]
     resultaten = {}
+    vaste_voorbeelden = voorbeelden()
     for variant, prefix in (
         ("instructie", PREFIX),
-        ("zes_voorbeelden", prefix_met_voorbeelden(PREFIX, voorbeelden())),
+        ("zes_voorbeelden", prefix_met_voorbeelden(PREFIX, vaste_voorbeelden)),
     ):
-        labels = []
-        for groep in batched(data, 12):
-            tokens = [prompt_tokens(tokenizer, [*prefix, invoer(mail)]) for mail in groep]
-            breedte = max(map(len, tokens))
-            batch = mx.array([t + [0] * (breedte - len(t)) for t in tokens])
-            eindposities = mx.array([len(t) - 1 for t in tokens])
-            verborgen = netwerk.model(batch)[mx.arange(len(tokens)), eindposities, :]
-            labels.extend(AFDELINGEN[i] for i in mx.argmax(verborgen @ gewicht.T, axis=-1).tolist())
-        juist = sum(p == mail["afdeling"] for p, mail in zip(labels, data, strict=True))
-        resultaten[variant] = {
-            "juist": juist, "totaal": len(data),
-            "resultaten": [
-                {"id": mail["id"], "voorspeld": afdeling}
-                for mail, afdeling in zip(data, labels, strict=True)
-            ],
-        }
-        print(f"{naam} {variant}: {juist}/{len(data)} juist", flush=True)
+        score = meet(netwerk, tokenizer, indices, prefix, data)
+        resultaten[variant] = score
+        print(f"{naam} {variant}: {score['juist']}/{score['totaal']} juist", flush=True)
+    rapport = {"model": naam, "revisie": revisie, "validatie": resultaten}
+    if args.taalparen:
+        geselecteerd = max(resultaten, key=lambda variant: resultaten[variant]["juist"])
+        vaste_voorbeelden = vaste_voorbeelden if geselecteerd == "zes_voorbeelden" else []
+        paren = lees_paren()
+        rapport["geselecteerd"] = geselecteerd
+        rapport["taalproef"] = {}
+        for taal, basis in (("nl", PREFIX), ("en", ENGLISH_PREFIX)):
+            prefix = prefix_met_voorbeelden(basis, vaste_voorbeelden)
+            score = meet(netwerk, tokenizer, indices, prefix, mails(paren, taal))
+            rapport["taalproef"][taal] = score
+            print(f"{naam} {geselecteerd} {taal}: {score['juist']}/{score['totaal']} juist", flush=True)
     uitvoer = WORK / "verbetering" / f"modelpilot-{args.model}.json"
     uitvoer.parent.mkdir(parents=True, exist_ok=True)
-    uitvoer.write_text(json.dumps({"model": naam, "revisie": revisie, "validatie": resultaten},
-                                  ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    uitvoer.write_text(json.dumps(rapport, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

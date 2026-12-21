@@ -19,6 +19,9 @@ MODELLEN = {
 }
 MODELCATALOGUS = MODELLEN | {
     "qwen35": ("Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778875588b17"),
+    "qwen35-2b": ("Qwen/Qwen3.5-2B", "15852e8c16360a2fea060d615a32b45270f8a8fc"),
+    "schaapje": ("robinsmits/Schaapje-2B-Chat-SFT-V1.0", "07c41629ee783fdad1128d2fb66073077da4525e"),
+    "robbert": ("DTAI-KULeuven/robbert-2023-dutch-base", "1164b2df6d3ceb1735900c839da8de9bad1a99f9"),
     "eurollm": ("utter-project/EuroLLM-1.7B-Instruct-2512", "e8faa77eb3c5e3a24e7de936cac9debd591e52f4"),
 }
 VARIANTEN = ("basis", "voorbeelden", "adapter")

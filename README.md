@@ -132,3 +132,15 @@ done
 Per adapter meet het script ook de wachttijd en het actieve MLX-piekgeheugen bij één mail tegelijk, na opwarming. De antwoorden bestaan intern uit één van zes tokens. Deze tijden zijn daarom een meting van de routekeuze en hebben een ander uitvoerformaat dan de eerdere JSON-metingen.
 
 De uitslagen, gematchte taalverschillen en shortlist staan in [de taalproef](onderzoek/taalproef.md). `uv run --locked python exporteer_taalproef.py` controleert de resultaten en exporteert de meetgegevens.
+
+## Drie modellen en betere trainingsmails
+
+Schaapje 2B en Qwen3.5 2B krijgen elk een instructie met en zonder zes voorbeelden. RobBERT-2023 gebruikt een getrainde classificatielaag. In een tweede proef vervangen we 72 van de 2.016 trainingsmails door handgeschreven grensgevallen, met dezelfde aantallen per afdeling. Er is een Nederlandse en een Engelse variant, plus een aparte toets met 48 nieuwe situaties in beide talen. De datasets, keuzes en uitslagen per mail staan bij [het proefverslag](onderzoek/nieuwe-modellen.md).
+
+Draai de metingen achter elkaar:
+
+```sh
+uv run --locked python modelverkenning.py --model schaapje --taalparen
+uv run --locked python modelverkenning.py --model qwen35-2b --taalparen
+PYTORCH_ENABLE_MPS_FALLBACK=1 uv run --locked --with torch==2.10.0 python robbertproef.py --verbeterd
+```
