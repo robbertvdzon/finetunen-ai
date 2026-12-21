@@ -64,4 +64,4 @@ done
 
 Zonder `--set eindtest` meet de CLI de routering op de validatieset. De latentiemeting gebruikt 36 vaste eindmails en één opwarmmail. MLX registreert het piekgeheugen bij training, batchevaluatie en het verwerken van één mail tegelijk. De meting omvat de actieve buffers van MLX en geeft geen totaal voor macOS en overige applicaties.
 
-Gebruik na alle vijftien runs `python3 exporteer_modelmeting.py` om te controleren of de eindtest en latentiemails voor elk model compleet zijn. De exporter schrijft het publieke [meetbestand](docs/meting/modellen.json) en werkt de tabellen in het artikel bij.
+Gebruik na alle vijftien runs `uv run --locked python exporteer_modelmeting.py` om te controleren of de eindtest en latentiemails voor elk model compleet zijn. De exporter schrijft het publieke [meetbestand](docs/meting/modellen.json) en werkt de tabellen in het artikel bij.
