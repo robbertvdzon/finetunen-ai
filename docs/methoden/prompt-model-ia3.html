@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/prompt-model-ia3.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=qwen-route">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>IA³ · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../meetresultaten.html">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+<header class="tutorial-title"><h1>IA³</h1>
+    <p>Dezelfde opgeslagen gewichten en dezelfde 1.000 validatiemails in MLX. Alleen de instructie verandert. We meten de eerste tokenkeuze of bij een classificatielaag de directe afdelingskeuze.</p></header>
+    <div class="table-frame"><table><thead><tr><th>Instructie</th><th>Goed zonder drempel</th><th>Drempel</th><th>Automatisch goed</th><th>Automatisch fout</th><th>Handmatig</th><th>Cijfer</th></tr></thead>
+    <tbody><tr><td>Oorspronkelijk</td><td>134</td><td>58%</td><td>1</td><td>0</td><td>999</td><td>0,01</td></tr><tr><td>Met voorbeelden</td><td>200</td><td>59%</td><td>0</td><td>0</td><td>1000</td><td>0,00</td></tr></tbody></table></div>
+    <p>Per instructie kiezen we de drempel met de minste foutpunten. Alles handmatig levert 0 op. Deze validatie dient voor de selectie. De eindtest volgt apart.</p>
+    <h2>Nieuwe instructie</h2><div class="command"><pre><code>Kies de eerstvolgende actie bij de klantmail. Antwoord met één letter.
+A Klantenservice: algemene info of doorvragen bij onduidelijkheid of twee losstaande verzoeken.
+B Nieuwe reparaties: nieuw bezoek aanvragen om een defect te verhelpen.
+C Planning: een al geboekt bezoek afstemmen, wijzigen of annuleren.
+D Nazorg: eerder reparatiewerk opnieuw beoordelen.
+E Onderdelen: specifiek los onderdeel zoeken, bestellen, omruilen of navragen.
+F Facturatie: een bestaande nota, betaling of terugbetaling behandelen.
+Voorbeelden
+Kan ik met pin betalen? A
+Ik heb hulp nodig. A
+Mijn droger draait niet meer, kan er iemand komen? B
+De koelkast koelt niet, graag een monteur. B
+Kan mijn afspraak naar maandag? C
+Hoe laat komt de monteur morgen? C
+Na de reparatie lekt hij weer. D
+De monteur is geweest maar de storing is terug. D
+Ik wil een losse deurveer kopen. E
+Wanneer komt mijn bestelde filter? E
+Ik heb de nota dubbel betaald. F
+Er staat een fout op mijn factuur. F</code></pre></div>
+    <p><a href="./#promptproeven">Bekijk alle proeven</a></p>
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+</body>
+</html>
