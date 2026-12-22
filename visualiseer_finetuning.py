@@ -58,8 +58,15 @@ PLAATS = {
 }
 
 
-def route(methode):
+def route(methode, *, zeven=False):
     vanaf, details, titel, uitleg = PLAATS[methode]
+    if zeven and methode == 'classificatielaag':
+        uitleg = "Na het lezen maakt een nieuwe laag zeven scores. De hoogste bepaalt de afdeling. Qwen hoeft geen antwoord te schrijven."
+    if zeven and methode == 'basis':
+        uitleg = "De instructie koppelt ieder trefwoord aan een taak. De gewichten van Qwen blijven vast."
+    uitkomst = "‘planning’ → Planning" if zeven else "‘C’ → Planning"
+    verwijzing = ('<a href="testplan-inlichtingen.html">Prompt en afdelingstabel</a>' if zeven else
+                   '<a href="../assets/qwen-route.svg">De onderzochte methoden in één plaat</a>')
     direct = methode.endswith("classificatielaag")
     invoer = {"prompt-tuning": "8 rijen + tekst", "volledig": "Opzoektabel"}.get(methode, "Instructie + mail")
     balkjes = "".join(
@@ -89,13 +96,13 @@ def route(methode):
           <div class="route-nummers" aria-hidden="true"><span>1</span><span>12</span><span>24</span></div>
         </div>
         <div class="{"leert" if direct or methode == "volledig" else ""}">
-          <strong>{"6 afdelingsscores" if direct else "Volgend token"}</strong>
-          {"Direct Planning" if direct else "‘C’ → Planning"}
+          <strong>{("7 afdelingsscores" if zeven else "6 afdelingsscores") if direct else "Volgend token"}</strong>
+          {"Direct Planning" if direct else uitkomst}
         </div>
       </div>{zoom}
       <p><strong>{titel}</strong> {uitleg}</p>
       <figcaption>{legenda} Planning is hier het gewenste antwoord.
-        <a href="../assets/qwen-route.svg">De onderzochte methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
+        {verwijzing} · <a href="../#qwen">Hoe werkt een blok?</a>
       </figcaption>
     </figure>'''
 
@@ -259,6 +266,7 @@ def diagram(blokken, bijschrift, *, parallel=False):
 
 
 GEWICHTEN = {
+    "lora": ("model.layers.23.self_attn.q_proj.lora_a", "LoRA-matrix A, getransponeerd opgeslagen"),
     "qlora": ("model.layers.23.self_attn.q_proj.lora_a", "LoRA-matrix A, getransponeerd opgeslagen"),
     "laatste-lagen": ("model.layers.23.self_attn.q_proj.weight", "Querymatrix in het laatste blok"),
     "volledig": ("model.layers.0.self_attn.q_proj.weight", "Querymatrix in het eerste blok"),
@@ -271,7 +279,7 @@ GEWICHTEN = {
 }
 
 
-def gewichtsuitsnede(methode, checkpoint):
+def gewichtsuitsnede(methode, checkpoint, bijschrift=None):
     if checkpoint is None or methode not in GEWICHTEN or not checkpoint.is_file():
         return ""
     naam, uitleg = GEWICHTEN[methode]
@@ -298,7 +306,7 @@ def gewichtsuitsnede(methode, checkpoint):
     vorm = " × ".join(str(dim) for dim in info["shape"])
     return diagram(
         (("trainbaar", uitleg, f"Vorm {vorm}. De eerste waarden uit het opgeslagen checkpoint.", rijen),),
-        "Dit zijn werkelijke gewichten uit de proef. Het rekenvoorbeeld hierboven gebruikt kleine, afgeronde voorbeeldgetallen.",
+        bijschrift or "Dit zijn werkelijke gewichten uit de proef. Het rekenvoorbeeld hierboven gebruikt kleine, afgeronde voorbeeldgetallen.",
     )
 
 

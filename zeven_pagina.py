@@ -82,6 +82,34 @@ def details(d):
     <p>Mediane rekentijd {ms} ms per mail in batches van acht. Meetduur {tijd}, piek in MLX {gb}. Dit is modelverwerking na opwarming, exclusief tokenisatie en HTTP.</p>'''
 
 
+def techniek(code):
+    from visualiseer_finetuning import gewichtsuitsnede, route
+    methode, uitleg = {
+        'A2': ('basis', 'Een blok is een stukje code met eigen tabellen vol getallen, de matrices. Eerst zoekt het blok samenhang tussen woorden (attention). Daarna werkt het de getallen van ieder stukje tekst bij (feedforward). De uitkomst gaat naar het volgende blok. Na blok 24 kijken we welke van de zeven trefwoorden het beste bij de mail past.'),
+        'B1': ('classificatielaag', 'Qwen maakt voor elk stukje tekst een rij van 896 getallen. We nemen het gemiddelde van die rijen en leggen de laatste rij ernaast. Dat geeft 1.792 getallen per mail. Voor elk van de zeven afdelingen leren we hoe zwaar ieder getal meetelt. De uitkomst is een tabel van zeven rijen plus een startwaarde per afdeling. Deze extra laag draait in MLX, buiten Ollama.'),
+        'B2': ('lora', 'Naast een vaste matrix W komen twee kleine matrices, A en B. A krijgt dezelfde invoer als W en maakt acht tussenwaarden. Dat aantal heet de rang. Ik koos acht om de aanpassing klein te houden. Het staat los van de zeven afdelingen. B maakt de correctie even breed als de uitkomst van W. We tellen beide uitkomsten op voordat de volgende berekening begint.'),
+        'B3': ('volledig', 'Al bij het opzoeken van een token kan de training een getal veranderen. Dat mag ook in elk van de 24 blokken. Bijna 494 miljoen gewichten kunnen zo meedoen. De code en de vorm van de matrices blijven gelijk. Het bijhouden van al die aanpassingen kost extra geheugen.'),
+    }[code]
+    tekst = route(methode, zeven=True) + '<p>' + uitleg + '</p>'
+    if code.startswith('B'):
+        tekst += gewichtsuitsnede(methode, W/code/'beste.safetensors',
+                                  'Uitsnede van de werkelijke gewichten van de gekozen versie in deze proef.')
+        if code == 'B2':
+            tekst += ('<p><a href="../assets/qwen-lora-gewichten.svg">Bekijk een uitgewerkte optelling van W en de LoRA-correctie.</a> '
+                      'De getallen in dat rekenvoorbeeld komen uit een eerdere adapter.</p>')
+    return tekst
+
+
+def zelf_proberen(code):
+    methode = {'B1':'classificatielaag', 'B2':'lora', 'B3':'volledig'}[code]
+    return f'''<h3>Zelf proberen op een Mac met Apple Silicon</h3>
+    <p>Start Ollama en plak dit blok in Terminal. De proef traint één model en vergelijkt het met de oorspronkelijke Qwen op dezelfde 1.000 eindtestmails. <a href="../zelf-aan-de-slag.html">Lees de uitleg en de benodigdheden.</a></p>
+    <div class="command"><pre><code>mkdir -p "$HOME/qwen-proef" &amp;&amp;
+cd "$(mktemp -d "$HOME/qwen-proef/run.XXXXXX")" &amp;&amp;
+curl -fsSL https://robbertvdzon.github.io/reparatiedienst-ai/qwen/start.sh -o start.sh &amp;&amp;
+caffeinate -i /bin/bash start.sh {methode}</code></pre></div>'''
+
+
 def publiceer(pagina,grafiek):
     status=lees(W/'status.json')
     bezig=status.get('bezig')
@@ -139,6 +167,10 @@ def publiceer(pagina,grafiek):
             if code.startswith('B') and waarden:
                 resultaat[code]['validatie']=getal(beste['cijfer'])
             if info:
+                if code in ('A2','B1','B2','B3'):
+                    info = techniek(code) + info
+                if code.startswith('B') and status.get('klaar'):
+                    info += zelf_proberen(code)
                 bestand=f'zeven-{code}.html'
                 tekst=f'<header class="tutorial-title"><h1>{code} · {escape(naam)}</h1><p>{staat} · <a href="{PLAN}">Testplan</a> · <a href="index.html#inlichtingen">Wachtrij</a></p></header>'+info
                 (DOCS/bestand).write_text(pagina(naam,tekst,bestand))

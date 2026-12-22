@@ -1,0 +1,13 @@
+informatie = algemene vraag over diensten, prijzen of voorwaarden
+storing = eerste reparatie of monteursbezoek aanvragen
+planning = bestaande afspraak afstemmen, wijzigen of annuleren
+controle = probleem na een eerdere reparatie
+bestellen = los onderdeel zoeken, kopen, volgen of ruilen
+geld = bestaande factuur, betaling of terugbetaling
+service = meerdere verzoeken waarvoor verschillende afdelingen nodig zijn
+
+Klantmail:
+[onderwerp]
+[mailtekst]
+
+Kies het juiste trefwoord uit de lijst.
