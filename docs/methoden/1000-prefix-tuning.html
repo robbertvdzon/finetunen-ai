@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/1000-prefix-tuning.html">
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="../qwen/artikel.css?v=matrix-uitleg">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=qwen-route">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <title>Prefix tuning · Een lokaal model finetunen</title>
 </head>
@@ -20,7 +20,24 @@
     </nav>
   </header>
   <main id="inhoud" class="wrap story">
-<header class="tutorial-title"><h1>Prefix tuning</h1><p>Hermeting op 1.000 validatiemails en 1.000 eindtestmails · in wachtrij</p></header><p>Deze hermeting gebruikt de opgeslagen modelversie van <a href="prefix-tuning.html">de oorspronkelijke proef</a>.</p><p>Een voorspelling onder de drempel gaat naar Handmatig uitzoeken.</p>
+<header class="tutorial-title"><h1>Prefix tuning</h1><p>Hermeting op 1.000 validatiemails en 1.000 eindtestmails · in wachtrij</p></header><figure class="qwen-route">
+      <div class="route-label">Voorbeeldmail · “Kan mijn afspraak naar maandag?”</div>
+      <div class="route-stappen">
+        <div class=""><strong>Invoer</strong>Instructie + mail</div>
+        <div class="route-midden"><strong>24 transformerblokken</strong>
+          <div class="route-balkjes" aria-hidden="true"><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span><span class="leert"></span></div>
+          <div class="route-nummers" aria-hidden="true"><span>1</span><span>12</span><span>24</span></div>
+        </div>
+        <div class="">
+          <strong>Volgend token</strong>
+          ‘C’ → Planning
+        </div>
+      </div><div class="route-label">Uitvergroot · in elk van de blokken 1 t/m 24</div><div class="route-stappen zoom"><div class="leert"><strong>Attention</strong>8 extra posities</div><div class=""><strong>Feedforward</strong>Per positie bewerken</div><div class=""><strong>Na het blok</strong>Doorgeven</div></div>
+      <p><strong>Bij het terugkijken in elk blok</strong> Bij ‘maandag’ kan Qwen informatie ophalen uit de eerdere tekst, zoals ‘afspraak’. Daarnaast kan het acht geleerde posities raadplegen. Elk blok krijgt zijn eigen set van acht.</p>
+      <figcaption>Groen geeft aan waar we iets trainen. De blauwe delen blijven vast. Planning is hier het gewenste antwoord.
+        <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
+      </figcaption>
+    </figure><p>Deze hermeting gebruikt de opgeslagen modelversie van <a href="prefix-tuning.html">de oorspronkelijke proef</a>.</p><p>Een voorspelling onder de drempel gaat naar Handmatig uitzoeken.</p>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
 </body>

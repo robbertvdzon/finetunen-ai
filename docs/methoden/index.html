@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/">
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="../qwen/artikel.css?v=matrix-uitleg">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=qwen-route">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <title>Testwachtrij voor de finetunemethoden · Een lokaal model finetunen</title>
 </head>
@@ -24,7 +24,7 @@
     <header class="tutorial-title">
       <h1>Testwachtrij voor de finetunemethoden</h1>
       <p>Dezelfde 20.000 trainingsmails, 250 validatiemails en 300 eindtestmails voor het e-mailfilter. De nulmeting gebruikt alleen de bestaande prompt.</p>
-      <p><a href="voorbereiden.html">Zet de bestanden klaar en speel de proeven zelf na.</a></p>
+      <p><a href="voorbereiden.html">Zet de bestanden klaar en speel de proeven zelf na.</a> · <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a></p>
     </header>
     <section class="chapter">
       <h2>Oorspronkelijke proeven</h2>
@@ -42,9 +42,9 @@
           <tr><th scope="row"><a href="qlora.html">QLoRA</a></th><td>30–55 min</td><td>8,63</td><td>30</td><td>1,12</td><td>1,32</td><td>53 min 28 s</td><td>15 s</td><td>Klaar</td></tr>
           <tr><th scope="row"><a href="adapterlagen.html">Extra adapterlagen</a></th><td>35–55 min</td><td>8,69</td><td>15</td><td>0,96</td><td>1,16</td><td>33 min 29 s</td><td>26 s</td><td>Klaar</td></tr>
           <tr><th scope="row"><a href="ia3.html">IA³</a></th><td>35–65 min</td><td>8,34</td><td>0</td><td>0,04</td><td>1,00</td><td>42 min 39 s</td><td>15 s</td><td>Klaar</td></tr>
-          <tr><th scope="row"><a href="bitfit.html">Alleen de bias-termen (BitFit)</a></th><td>40–65 min</td><td>8,36</td><td>9</td><td>0,20</td><td>1,00</td><td>43 min 39 s</td><td>14 s</td><td>Klaar</td></tr>
+          <tr><th scope="row"><a href="bitfit.html">BitFit</a></th><td>40–65 min</td><td>8,36</td><td>9</td><td>0,20</td><td>1,00</td><td>43 min 39 s</td><td>14 s</td><td>Klaar</td></tr>
           <tr><th scope="row"><a href="prompt-tuning.html">Prompt tuning</a></th><td>40–70 min</td><td>8,61</td><td>4</td><td>0,96</td><td>1,16</td><td>53 min 34 s</td><td>14 s</td><td>Klaar</td></tr>
-          <tr><th scope="row"><a href="prefix-tuning.html">Prefix tuning</a></th><td>45–80 min</td><td></td><td></td><td></td><td></td><td></td><td></td><td>Bezig · stap 200</td></tr>
+          <tr><th scope="row"><a href="prefix-tuning.html">Prefix tuning</a></th><td>45–80 min</td><td></td><td></td><td></td><td></td><td></td><td></td><td>Bezig · stap 1.300</td></tr>
           <tr><th scope="row"><a href="volledig.html">Het hele model finetunen</a></th><td>60–80 min</td><td>8,26</td><td>13</td><td>0,84</td><td>1,04</td><td>60 min 52 s</td><td>15 s</td><td>Klaar</td></tr>
           </tbody>
         </table>
@@ -61,12 +61,22 @@
         <table>
           <thead><tr><th scope="col">Proef</th><th scope="col">Drempel</th><th scope="col">Cijfer /10</th><th scope="col">Goed naar specialist</th><th scope="col">Goed naar Klantenservice</th><th scope="col">Terecht handmatig</th><th scope="col">Verkeerde specialist</th><th scope="col">Verkeerd naar Klantenservice</th><th scope="col">Onnodig handmatig</th><th scope="col">Training</th><th scope="col">Meetduur</th><th scope="col">Status</th></tr></thead>
           <tbody>
-<tr><th scope="row"><a href="1000-basis.html">Qwen met de bestaande prompt</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-lora.html">LoRA</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-classificatielaag.html">Classificatielaag</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-laatste-lagen.html">Alleen de laatste lagen</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-qlora.html">QLoRA</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-adapterlagen.html">Extra adapterlagen</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-ia3.html">IA³</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-bitfit.html">Alleen de bias-termen (BitFit)</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-prompt-tuning.html">Prompt tuning</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-prefix-tuning.html">Prefix tuning</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-volledig.html">Het hele model finetunen</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-volledig-classificatielaag.html">Volledig gefinetunede Qwen + classificatielaag</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr>
+<tr><th scope="row"><a href="1000-basis.html">Qwen met de bestaande prompt</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-lora.html">LoRA</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-classificatielaag.html">Classificatielaag</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-laatste-lagen.html">Alleen de laatste lagen</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-qlora.html">QLoRA</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-adapterlagen.html">Extra adapterlagen</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-ia3.html">IA³</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-bitfit.html">BitFit</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-prompt-tuning.html">Prompt tuning</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-prefix-tuning.html">Prefix tuning</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-volledig.html">Het hele model finetunen</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr><tr><th scope="row"><a href="1000-volledig-classificatielaag.html">Volledig gefinetunede Qwen + classificatielaag</a></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
+    <section class="chapter"><h2>Waar in Qwen zit elke methode?</h2>
+      <figure class="formula-figure">
+      <div class="matrix-afbeelding" role="region" aria-label="Alle methoden in Qwen, horizontaal te bekijken" tabindex="0">
+        <img src="../assets/qwen-route.svg" width="1120" height="1160" loading="lazy"
+             alt="Prompt tuning voegt invoer toe. Prefix tuning en BitFit werken in attention. IA³, LoRA en QLoRA werken ook in feedforward. Adapterlagen volgen op een blok. We kunnen ook de laatste blokken, het hele model of een aparte uitgang trainen.">
+      </div>
+      <figcaption><a href="../assets/qwen-route.svg">Open het overzicht op groot formaat</a> ·
+        <a href="../#qwen">Lees hoe een transformerblok werkt</a></figcaption>
+    </figure>
+    </section>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
 </body>

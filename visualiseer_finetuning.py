@@ -5,13 +5,100 @@ import json
 import struct
 
 
-ARCHITECTUUR = (
-    "Qwen2.5 0,5B Instruct heeft 24 transformerblokken. Per token begint het met 896 waarden. "
-    "Ieder blok heeft vier matrices voor attention (Q, K, V en O) en drie voor zijn feedforward-netwerk "
-    "(gate, up en down). Dat zijn samen 168 projectiematrices in de blokken, plus de token-embeddingtabel. "
-    "Qwen gebruikt die laatste tabel ook om aan het eind scores voor de mogelijke volgende tokens te berekenen. "
-    "Normalisaties en bias-termen hebben daarnaast eigen gewichten."
-)
+def overzicht():
+    return '''<figure class="formula-figure">
+      <div class="matrix-afbeelding" role="region" aria-label="Alle methoden in Qwen, horizontaal te bekijken" tabindex="0">
+        <img src="../assets/qwen-route.svg" width="1120" height="1160" loading="lazy"
+             alt="Prompt tuning voegt invoer toe. Prefix tuning en BitFit werken in attention. IA³, LoRA en QLoRA werken ook in feedforward. Adapterlagen volgen op een blok. We kunnen ook de laatste blokken, het hele model of een aparte uitgang trainen.">
+      </div>
+      <figcaption><a href="../assets/qwen-route.svg">Open het overzicht op groot formaat</a> ·
+        <a href="../#qwen">Lees hoe een transformerblok werkt</a></figcaption>
+    </figure>'''
+
+
+# Eerste betrokken blok, onderdeel binnen of na het blok, uitleg bij de uitvergroting.
+PLAATS = {
+    "basis": (None, {}, "De bestaande instructie",
+              "De prompt vertelt Qwen dat C voor Planning staat. Een andere prompt kan het antwoord veranderen. "
+              "De gewichten blijven bij elke mail gelijk."),
+    "prompt-tuning": (None, {}, "Vóór blok 1",
+                      "We zetten acht geleerde rijen getallen vóór de instructie en de mail. Ze gaan vanaf het begin mee "
+                      "door alle 24 blokken. Je kunt ze vergelijken met een vaste extra instructie die alleen uit getallen bestaat."),
+    "prefix-tuning": (1, {"attention": "8 extra posities"}, "Bij het terugkijken in elk blok",
+                      "Bij ‘maandag’ kan Qwen informatie ophalen uit de eerdere tekst, zoals ‘afspraak’. "
+                      "Daarnaast kan het acht geleerde posities raadplegen. Elk blok krijgt zijn eigen set van acht."),
+    "bitfit": (1, {"attention": "Vaste getallen optellen"}, "Tijdens het voorbereiden van attention",
+               "Stel dat een berekening 0,60 oplevert. Eerst telt Qwen er −0,10 bij op, na training bijvoorbeeld 0,05. "
+               "Dat nieuwe getal telt voortaan bij iedere mail mee op diezelfde plek."),
+    "ia3": (1, {"attention": "Waarden schalen", "feedforward": "Waarden schalen"}, "Op drie plekken per blok",
+            "We vermenigvuldigen tussenwaarden met een geleerde factor. Een factor 2 maakt 0,60 tweemaal zo groot "
+            "en laat 0 gewoon 0. Dit gebeurt op twee plekken in attention en één in feedforward."),
+    "lora": (21, {"attention": "4 correcties", "feedforward": "3 correcties"}, "Naast een matrix, binnen een blok",
+             "Dezelfde invoer gaat tegelijk naar de vaste matrix en naar twee kleine matrices achter elkaar. "
+             "We tellen de uitkomsten op. In deze proef gebeurt dat op zeven plekken in elk van de laatste vier blokken. "
+             "Zo trainen we 28 paren kleine matrices."),
+    "qlora": (21, {"attention": "4 correcties", "feedforward": "3 correcties"}, "Dezelfde 28 plekken als bij LoRA",
+              "De vaste matrix en de kleine correctie krijgen dezelfde invoer. QLoRA bewaart de vaste gewichten "
+              "tijdens het trainen met minder precisie. Dat bespaart geheugen, al kunnen door het afronden de uitkomsten veranderen."),
+    "adapterlagen": (21, {"na": "Extra laag"}, "Direct ná elk van de laatste vier blokken",
+                     "Blok 21 levert eerst zijn gewone resultaat. De adapter berekent daaruit een correctie en telt die erbij. "
+                     "Blok 22 krijgt de aangepaste waarden. Ook na blok 22, 23 en 24 staat zo’n aparte adapter."),
+    "laatste-lagen": (21, {"attention": "Eigen gewichten", "feedforward": "Eigen gewichten"}, "Vanaf blok 21",
+                      "Tot en met blok 20 krijgt dezelfde mail precies dezelfde berekening als voorheen. "
+                      "Daarna mogen de bestaande gewichten veranderen, zowel bij het terugkijken als bij het bewerken van de gevonden informatie."),
+    "volledig": (1, {"attention": "Eigen gewichten", "feedforward": "Eigen gewichten"}, "Van de eerste opzoektabel tot de laatste score",
+                 "Ook de getallen die Qwen voor ‘maandag’ opzoekt kunnen veranderen. We trainen de gewichten "
+                 "van alle blokken én de tabel die Qwen voor het inlezen en voor de uitvoer gebruikt. De code blijft gelijk."),
+    "classificatielaag": (None, {}, "Een eigen uitgang na blok 24",
+                          "We gebruiken de getallen waarmee Qwen de tekst heeft verwerkt. Een nieuwe laag geeft daaruit "
+                          "elke afdeling een score. Wint Planning, dan hebben we het antwoord al. Qwen hoeft geen letter C te schrijven."),
+    "volledig-classificatielaag": (None, {}, "Twee trainingen achter elkaar",
+                                   "Eerst trainen we heel Qwen op het voorspellen van de goede letter. Daarna zetten we "
+                                   "die versie vast. Alleen de nieuwe uitgang leert nog. Die kiest meteen een afdeling. De kleuren tonen de tweede training."),
+}
+
+
+def route(methode):
+    vanaf, details, titel, uitleg = PLAATS[methode]
+    direct = methode.endswith("classificatielaag")
+    invoer = {"prompt-tuning": "8 rijen + tekst", "volledig": "Opzoektabel"}.get(methode, "Instructie + mail")
+    balkjes = "".join(
+        '<span class="leert"></span>' if vanaf and i >= vanaf else '<span></span>'
+        for i in range(1, 25)
+    )
+    zoom = ""
+    if vanaf or methode == "basis":
+        delen = [("attention", "Attention", "Context ophalen"), ("feedforward", "Feedforward", "Per positie bewerken"),
+                 ("na", "Na het blok", "Doorgeven")]
+        vakken = "".join(
+            f'<div class="{"leert" if key in details else ""}"><strong>{naam}</strong>{details.get(key, omschrijving)}</div>'
+            for key, naam, omschrijving in delen
+        )
+        zoom = (f'<div class="route-label">Uitvergroot · in elk van de blokken {vanaf or 1} t/m 24</div>'
+                f'<div class="route-stappen zoom">{vakken}</div>')
+    legenda = {
+        "basis": "Alle gewichten staan vast.",
+        "volledig": "Groen geeft aan waar we iets trainen. Hier mag elk gewicht veranderen.",
+    }.get(methode, "Groen geeft aan waar we iets trainen. De blauwe delen blijven vast.")
+    return f'''<figure class="qwen-route">
+      <div class="route-label">Voorbeeldmail · “Kan mijn afspraak naar maandag?”</div>
+      <div class="route-stappen">
+        <div class="{"leert" if methode in ("volledig", "prompt-tuning") else ""}"><strong>Invoer</strong>{invoer}</div>
+        <div class="route-midden"><strong>24 transformerblokken</strong>
+          <div class="route-balkjes" aria-hidden="true">{balkjes}</div>
+          <div class="route-nummers" aria-hidden="true"><span>1</span><span>12</span><span>24</span></div>
+        </div>
+        <div class="{"leert" if direct or methode == "volledig" else ""}">
+          <strong>{"6 afdelingsscores" if direct else "Volgend token"}</strong>
+          {"Direct Planning" if direct else "‘C’ → Planning"}
+        </div>
+      </div>{zoom}
+      <p><strong>{titel}</strong> {uitleg}</p>
+      <figcaption>{legenda} Planning is hier het gewenste antwoord.
+        <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
+      </figcaption>
+    </figure>'''
+
 
 LO_RA_RANG = (
     "A maakt acht tussenwaarden omdat ik voor rang 8 heb gekozen. Rang is een instelling. Een grotere rang geeft "
@@ -23,68 +110,51 @@ LO_RA_RANG = (
 
 LES = {
     "basis": (
-        "Van e-mail naar antwoordletter",
+        "Wat gebeurt er in die 24 blokken?",
         (
-            ARCHITECTUUR,
-            "In FizzBuzz doet W₁ het werk van invoer naar verborgen laag en W₂ van verborgen laag naar de uitvoer. "
-            "In Qwen doet elk blok meerdere van zulke omzettingen. Attention weegt informatie van eerdere tokens mee. "
-            "Het feedforward-deel bewerkt daarna de waarden per token. Via restverbindingen telt elk blok een "
-            "bewerking op bij zijn invoer. Aan het eind kiest de bestaande prompt een letter uit de tokenscores.",
-            "Een blok ligt op de route die de gegevens door het model afleggen. Een trainingsstap verwerkt bij ons "
-            "acht mails voordat de optimizer de gewichten bijstelt. Een trainingsronde bevat 2.500 stappen over "
-            "20.000 mails. Bij het beantwoorden van een mail doorloopt Qwen zijn 24 blokken met de opgeslagen gewichten.",
+            "Denk aan een functie die een rij getallen per token binnenkrijgt en evenveel rijen teruggeeft. Elk blok draait dezelfde code met zijn eigen gewichten. De uitvoer van blok 1 is de invoer van blok 2. Zo gaan we door tot en met blok 24.",
+            "Eerst haalt attention informatie uit de tekst. Bij ‘maandag’ kan ‘afspraak’ meewegen. Vier matrices helpen daarbij. Q beschrijft waar een positie naar zoekt, K waar andere posities bij passen en V welke informatie ze kunnen doorgeven. O combineert wat er is opgehaald.",
+            "Daarna verwerkt feedforward elke positie apart. Eén matrix maakt een grotere rij tussenwaarden, een tweede helpt bepalen wat daarvan wordt doorgelaten en de derde brengt de rij terug tot 896 waarden. Beide onderdelen tellen hun bijdrage bij de bestaande rij op.",
+            "Dat zijn zeven grote matrices per blok, samen 168. Na het laatste blok gebruikt Qwen dezelfde tabel waarmee het de tokens inlas. Nu rekent het daarmee uit hoe goed elk volgend token past. We hopen dat de letter C de hoogste score krijgt.",
         ),
         (
-            ("vast", "Embedding", "Ieder invoertoken wordt 896 waarden", (("0,12", "−0,07", "…"),)),
-            ("vast", "24 transformerblokken", "Per blok attention en feedforward", (("Q", "K", "V", "O"), ("gate", "up", "down", "…"))),
-            ("vast", "Uitvoer voor tokens", "Dezelfde embeddingtabel geeft scores", (("A", "B", "C", "…"),)),
+            ("vast", "Opzoektabel", "Ieder invoertoken wordt 896 waarden", (("0,12", "−0,07", "…"),)),
+            ("vast", "24 transformerblokken", "Vier matrices voor attention, drie voor feedforward", (("24 × 7", "=", "168"),)),
+            ("vast", "Uitvoer voor tokens", "Dezelfde opzoektabel geeft scores", (("A", "B", "C", "…"),)),
         ),
         "Een voorbeeldroute. Qwen geeft uiteindelijk één volgende tokenkeuze, zoals C voor Planning.",
     ),
     "qlora": (
-        "LoRA boven op een basis in 4 bits",
+        "Hoe past dezelfde training in minder geheugen?",
         (
-            "QLoRA gebruikt dezelfde correctie A en B als LoRA. Tijdens de training staat de basismatrix vast in "
-            "4-bits representatie. In onze MLX-proef deelt een groep van 64 gewichten een schaal en een offset. "
-            "De code voor ieder gewicht is klein en wordt voor de berekening met die schaal en offset geïnterpreteerd.",
-            "Beide takken krijgen dezelfde invoer. De basis levert zijn gewone (gekwantiseerde) bijdrage. "
-            "We trainen alleen de LoRA-matrices in de laatste vier blokken. Voor deze Ollama-meting rekenen we de basis "
-            "terug naar gewone gewichten en voegen de correctie toe. Het geëxporteerde GGUF-bestand gebruikt F16.",
+            "Bij gewone LoRA bewaar je veel getallen voor het vaste deel van Qwen. QLoRA bewaart in onze proef per gewicht een code van vier bits. Dat geeft zestien mogelijke codes. Een groep van 64 gewichten deelt twee getallen die bepalen waar die zestien waarden beginnen en hoe groot de afstand ertussen is.",
+            "De training gebruikt die afgeronde basis om de correcties te leren. Voor Ollama rekenen we de codes terug naar getallen en voegen we de geleerde correcties toe. Het uiteindelijke bestand gebruikt hier 16 bits per gewicht. Het geheugenvoordeel van deze proef zit dus in de training.",
         ),
         (
-            ("vast", "4-bits basismatrix W", "Illustratief: code 5 met schaal 0,02 en offset −0,04", (("5", "× 0,02", "− 0,04", "= 0,06"),)),
-            ("trainbaar", "A en B", "Rang 8. B zet de tussenwaarden om in een correctie", (("A(x)", "→", "B(A(x))"),)),
-            ("uitvoer", "Optellen", "Dezelfde uitvoervorm als bij LoRA", (("W₄x", "+", "20 · B(A(x))"),)),
+            ("vast", "4-bits basismatrix", "Uitkomst met de afgeronde gewichten", (("0,60",),)),
+            ("trainbaar", "Correctie van A en B", "De kleine matrices voegen hier 0,07 toe", (("+0,07",),)),
+            ("uitvoer", "Samen verder", "Deze waarde gaat verder door het blok", (("0,67",),)),
         ),
-        "De code, schaal en offset zijn voorbeeldgetallen. De optelling gebeurt per uitvoerwaarde.",
+        "De twee berekeningen gebruiken dezelfde invoer. De getallen zijn voorbeelden. De optelling gebeurt per uitvoerwaarde.",
     ),
     "laatste-lagen": (
-        "Bestaande matrices in vier blokken aanpassen",
+        "Wat verandert er in blok 21?",
         (
-            "De eerste twintig blokken, de embeddingtabel en de laatste normalisatie blijven vast. "
-            "In blokken 21 tot en met 24 mag de optimizer de bestaande gewichten aanpassen, bijvoorbeeld in "
-            "de querymatrix van attention en de down-matrix van het feedforward-deel. Ook de bestaande bias- "
-            "en normalisatiegewichten in die vier blokken kunnen veranderen.",
-            "Bij een volgende mail gebruikt Qwen dezelfde schakeling als daarvoor. Als één matrixgewicht "
-            "verandert van 0,30 naar 0,35, verandert de bijdrage van invoerwaarde 2 van 0,60 naar 0,70. "
-            "De andere waarden volgen dezelfde matrixvermenigvuldiging.",
+            "Stel dat één getal in de invoer van blok 21 gelijk is aan 2. Een gewicht van 0,30 laat dat getal voor 0,60 meetellen. Na de training kan het gewicht 0,35 zijn. Dezelfde invoer telt dan voor 0,70 mee. Ook blok 22 ontvangt daardoor andere getallen.",
+            "We trainen in die laatste vier blokken zowel de matrices als de kleinere instellingen voor het optellen en op schaal brengen van waarden. De tabel waarmee Qwen tokens inleest en uitvoerscores berekent, blijft vast.",
         ),
         (
             ("vast", "Blokken 1–20", "De oorspronkelijke matrices blijven staan", (("W", "b", "…"),)),
-            ("trainbaar", "Blokken 21–24", "De optimizer wijzigt gewicht 0,30", (("0,30", "→", "0,35"),)),
-            ("uitvoer", "Bijdrage aan dezelfde uitvoer", "Invoerwaarde 2 vermenigvuldigd met het nieuwe gewicht", (("2", "× 0,35", "= 0,70"),)),
+            ("trainbaar", "Blokken 21–24", "Gewicht vóór en na training", (("0,30", "→", "0,35"),)),
+            ("uitvoer", "Nieuwe bijdrage", "Invoerwaarde 2 vermenigvuldigd met het nieuwe gewicht", (("2", "× 0,35", "= 0,70"),)),
         ),
         "De getallen zijn illustratief. De vorm van de matrix en de positie van het blok blijven gelijk.",
     ),
     "volledig": (
-        "Alle bestaande gewichten bijstellen",
+        "Wat kan er al vóór blok 1 veranderen?",
         (
-            "De optimizer kan de embeddingtabel, attention- en feedforwardmatrices, bias-termen en "
-            "normalisaties van alle 24 blokken veranderen. De embeddingtabel waarmee Qwen tokens leest, "
-            "gebruikt het ook opnieuw voor de uitvoerscores. De vorm van iedere tabel blijft gelijk.",
-            "Stel dat de bijdrage van één ingang achtereenvolgens door twee gewichten loopt. "
-            "Dan kan bijvoorbeeld zowel 0,40 veranderen in 0,45 als 0,50 in 0,60. Het hele pad kan dus leren. "
-            "De echte berekening verwerkt alle waarden, aandacht, restverbindingen en niet-lineaire functies.",
+            "De tabel waarin Qwen een token opzoekt heeft 151.936 rijen van 896 getallen. Bij volledig finetunen mag de training ook die getallen wijzigen. Dat werkt op twee plekken door. Qwen gebruikt dezelfde tabel aan het begin om de tekst in te lezen en aan het eind om de volgende tokens te beoordelen.",
+            "Het voorbeeld hieronder volgt twee gewichten in verschillende blokken. Allebei mogen ze veranderen. In het echte model werken veel van zulke getallen tegelijk mee.",
         ),
         (
             ("trainbaar", "Token-embedding", "De invoertabel wordt meegetraind", (("151.936", "×", "896"),)),
@@ -94,64 +164,49 @@ LES = {
         "De getallen illustreren het effect van twee aangepaste gewichten. De uitvoer blijft een score per token.",
     ),
     "bitfit": (
-        "Alleen de startwaarden van matrixrijen verplaatsen",
+        "Wat is een bias?",
         (
-            "Een lineaire bewerking bestaat uit Wx + b. W bepaalt hoe sterk elke invoer meetelt. "
-            "b voegt per uitvoerwaarde een vast getal toe. In dit Qwen-model zitten de trainbare bias-termen "
-            "van deze proef in de Q-, K- en V-projecties van alle 24 blokken.",
-            "Stel dat een bestaande matrixrij voor deze invoer 0,60 geeft. Met bias −0,10 wordt de uitvoer 0,50. "
-            "Als de training de bias naar 0,05 schuift, wordt de uitvoer 0,65. De bijdrage van de invoer zelf blijft 0,60.",
+            "Neem één rij van een matrix. De berekening met de mail levert een getal op. Bij sommige matrices telt Qwen daar nog een vaste waarde bij op. Die extra waarde heet de bias. Elke rij heeft dan zijn eigen bias.",
+            "We trainen alleen die extra getallen bij drie matrices van attention. Die helpen bepalen waar een positie naar zoekt (Q), welke posities daarbij passen (K) en wat ze kunnen doorgeven (V). De matrices zelf blijven gelijk.",
         ),
         (
-            ("vast", "Matrix W", "De volledige vermenigvuldiging blijft gelijk", (("Wx", "=", "0,60"),)),
+            ("vast", "Matrix W", "De bijdrage van de invoer blijft gelijk", (("0,60",),)),
             ("trainbaar", "Bias b", "Een startwaarde per uitvoer", (("−0,10", "→", "+0,05"),)),
             ("uitvoer", "Dezelfde optelling", "De uitvoer van de matrixrij verandert met de bias", (("0,60", "+ 0,05", "= 0,65"),)),
         ),
         "Voorbeeld van één rij van een lineaire bewerking. Ieder biasgewicht verschuift één uitvoerwaarde.",
     ),
     "ia3": (
-        "Bestaande waarden harder of zachter laten meetellen",
+        "Wat doet zo’n factor met een mail?",
         (
-            "IA³ leert rijtjes vermenigvuldigingsfactoren. Die beginnen op 1, zodat het model aanvankelijk "
-            "dezelfde berekening maakt. In onze Qwen-proef schalen ze de uitvoer van de key- en "
-            "value-projecties in ieder blok. De invoer van de laatste feedforwardmatrix gaat ook door zo’n schaal.",
-            "Een factor 1,25 versterkt een waarde en 0,50 halveert haar. Anders dan bij BitFit hangt de verandering "
-            "af van de waarde die binnenkomt. Bij export kunnen we de vermenigvuldiging doorrekenen in de bestaande "
-            "matrixrijen of matrixkolommen. Ollama voert daarna de gewone projectie uit.",
+            "Qwen berekent eerst de gewone tussenwaarden. Wij leren per waarde een factor die voor elke mail dezelfde blijft. Alle factoren beginnen op 1, zodat het model aan het begin dezelfde uitkomsten geeft als voorheen.",
+            "In attention schalen we de getallen waarmee een positie gevonden kan worden (K) en de informatie die ze doorgeeft (V). In feedforward schalen we de waarden vlak voordat de laatste matrix ze terugbrengt naar 896 getallen. We kunnen de factoren voor Ollama al in de gewichten verwerken.",
         ),
         (
             ("vast", "Bestaande projectie", "Twee uitvoerwaarden van bijvoorbeeld V", (("2,00", "−1,00"),)),
-            ("trainbaar", "Factor per positie", "128 factoren bij K of V; 4.864 bij invoer van down", (("× 1,25", "× 0,50"),)),
+            ("trainbaar", "Factor per positie", "128 factoren bij K of V en 4.864 bij de laatste matrix van feedforward", (("× 1,25", "× 0,50"),)),
             ("uitvoer", "Geschaalde uitvoer", "De twee posities worden apart vermenigvuldigd", (("2,50", "−0,50"),)),
         ),
         "Illustratieve berekening aan de uitvoer van een value-projectie. Bij down gebeurt de schaal juist vóór de matrix.",
     ),
     "adapterlagen": (
-        "Een kleine extra berekening na een geheel blok",
+        "Wat doet de extra laag na een blok?",
         (
-            "Het bestaande transformerblok berekent eerst h. Direct daarna brengt een extra matrix h van "
-            "896 naar 32 waarden. GELU bewerkt die 32 waarden en een tweede matrix zet ze terug naar 896. "
-            "De uitkomst gaat als correctie bij h. We plaatsen zo’n adapter na elk van de laatste vier blokken.",
-            "LoRA begint naast een specifieke matrix met dezelfde invoer. Deze adapter begint met de uitvoer "
-            "van een heel blok. Door GELU kan de correctie niet worden samengevoegd met één gewone gewichtsmatrix. "
-            "Deze proef gebruikt daarom een lokale MLX-server.",
+            "De adapter neemt voor ieder token de 896 getallen uit het blok en vat ze samen in 32 getallen. Een vaste functie, GELU, dempt onder meer negatieve waarden. Daarna maakt een tweede matrix van die 32 getallen weer 896 getallen. Zo kunnen we de correctie positie voor positie bij de oorspronkelijke rij optellen.",
+            "LoRA kan zijn correctie vooraf verwerken in een bestaande matrix. De extra rekenfunctie in deze adapter moet bij iedere mail opnieuw draaien. Daarom gebruiken we voor deze proef een lokale MLX-server.",
         ),
         (
-            ("vast", "Blokuitvoer h", "Voorbeeld met twee waarden", (("2,00", "−1,00"),)),
-            ("trainbaar", "Omlaag, GELU, omhoog", "896 → 32 → 896. In het voorbeeld geeft GELU(1) ≈ 0,841", (("2 + (−1)", "→ 1", "→ 0,841"), ("× 0,50", "× −0,25", "…"))),
-            ("uitvoer", "Correctie + h", "Voeg de correctie toe per positie", (("2,421", "−1,210"),)),
+            ("vast", "Uit het blok", "Voorbeeld met twee waarden", (("2,00", "−1,00"),)),
+            ("trainbaar", "Extra laag", "De adapter berekent twee correcties", (("+0,421", "−0,210"),)),
+            ("uitvoer", "Na de correctie", "Voeg de correctie toe per positie", (("2,421", "−1,210"),)),
         ),
-        "Klein rekenvoorbeeld. De omhoog-matrix maakt ongeveer +0,421 en −0,210, die bij h worden opgeteld.",
+        "In de proef heeft de adapter voor elk token 896 invoerwaarden, 32 tussenwaarden en 896 correcties.",
     ),
     "prompt-tuning": (
-        "Acht geleerde invoerrijen vóór de e-mail",
+        "Waar staan die acht rijen?",
         (
-            "Een normale prompt bestaat uit teksttokens. Hier leert de optimizer daarnaast een tabel "
-            "van 8 × 896 waarden. De acht rijen worden bij elke mail vóór de token-embeddings geplaatst. "
-            "Ze lopen daarna net als de andere posities door alle blokken. Alle oorspronkelijke Qwen-gewichten blijven vast.",
-            "Bij export zetten we deze rijen op acht gereserveerde tokenposities in de embeddingtabel. "
-            "De Ollama-call zet die acht tokens eerst in de ruwe prompt. Daarna volgen de chatopmaak en de mail. "
-            "De acht extra posities zijn invoer voor het model, iedere rij is even breed als een gewoon token.",
+            "De tekst van onze instructie blijft gelijk. Nadat Qwen voor elk token de bijbehorende rij van 896 getallen heeft opgezocht, voegen we vooraan acht even brede rijen toe. Bij iedere trainingsstap mogen alleen de getallen in die acht rijen veranderen.",
+            "Hoe geef je getallen mee aan een tekst-API? In deze proef slaan we de acht rijen voor Ollama op bij acht gereserveerde tokens. Ons programma zet die tokens vóór de tekst. Zo zoekt Ollama vanzelf de aangeleerde rijen op.",
         ),
         (
             ("trainbaar", "Zachte prompt", "Acht nieuwe rijen van 896 waarden", (("0,12", "−0,07", "…"), ("0,04", "0,21", "…"))),
@@ -161,32 +216,24 @@ LES = {
         "De getallen zijn illustratief. De getoonde uitsnede bevat twee van de acht geleerde rijen.",
     ),
     "prefix-tuning": (
-        "Geleerde aandachtinformatie in ieder blok",
+        "Wat kan een blok extra raadplegen?",
         (
-            "Elk attentionblok krijgt acht extra posities in zijn key- en valuecache. Een key helpt bepalen "
-            "hoeveel aandacht een invoertoken aan die positie geeft. De value bevat de waarden die met dat "
-            "gewicht worden meegeteld. De mailtokens blijven op de gewone manier binnenkomen.",
-            "Qwen heeft per blok twee key/value-heads van 64 waarden per positie. Voor ieder blok trainen we dus "
-            "een key-tabel en een value-tabel van 2 × 8 × 64. Bij prompt tuning komt de extra informatie binnen "
-            "vóór blok 1. Bij prefix tuning krijgt elk blok rechtstreeks zijn eigen geleerde aandachtgeheugen.",
+            "Stel dat de positie van ‘maandag’ terugkijkt. Voor elke eerdere positie zijn twee dingen beschikbaar. Een sleutel (key) helpt bepalen hoe goed die positie past. De bijbehorende inhoud (value) levert de informatie die het blok kan meenemen. Hoe beter de sleutel past, hoe meer die inhoud kan meetellen.",
+            "Per blok trainen we acht extra paren van sleutels en inhoud, naast de informatie uit de mail. Die paren liggen na de training klaar voor iedere volgende mail. Bij prompt tuning voegen we alleen aan het begin rijen toe. Hier heeft zelfs blok 24 een eigen set.",
         ),
         (
             ("vast", "Attention van een mailtoken", "Een query krijgt scores voor de aanwezige keys", (("query", "→", "scores"),)),
             ("trainbaar", "Extra keys en values", "Acht posities voor ieder van de 24 blokken", (("K₁ … K₈",), ("V₁ … V₈",))),
             ("uitvoer", "Gewogen som", "Voorbeeldbijdrage van twee waarden naar één positie", (("0,75 × 2", "+ 0,25 × 4", "= 2,50"),)),
         ),
-        "De gewichten zijn illustratief en komen na softmax. In een echt blok tellen ook de eigen keys en values van de mail mee.",
+        "Het voorbeeld verdeelt de aandacht over twee posities. In een echt blok tellen ook de eigen keys en values van de mail mee.",
     ),
     "classificatielaag": (
-        "Eén rij per afdeling boven op de Qwen-kenmerken",
+        "Hoe krijgt Planning een eigen score?",
         (
-            "Qwen levert per token na het laatste blok 896 waarden. We combineren het gemiddelde over de prompt- en mailtokens "
-            "met de waarden van het laatste token. In deze proef levert dat 1.792 kenmerken op. We standaardiseren "
-            "die met het gemiddelde en de spreiding uit de trainingsset.",
-            "De extra matrix heeft zes rijen van 1.792 gewichten en zes biaswaarden. Eén rij geeft de score voor "
-            "Planning. In het voorbeeld berekent die rij met twee invoerwaarden 0,8 × 2 + (−0,3) × (−1) + 0,1 = 2,0. "
-            "Softmax zet de zes scores om in verhoudingen tussen de afdelingen. Alleen de classificatielaag leert. "
-            "Qwen blijft vast en de bestaande tokenuitvoer wordt voor deze voorspelling overgeslagen.",
+            "Na blok 24 heeft Qwen per token 896 getallen. We nemen het gemiddelde van alle rijen en leggen de laatste rij ernaast. Zo krijgen we voor elke mail 1.792 getallen, ook als de ene mail drie regels telt en de andere maar drie woorden. We brengen de waarden op een vergelijkbare schaal met gegevens uit de trainingsset.",
+            "De nieuwe laag is een tabel met één rij per afdeling. Elke rij leert hoe sterk de 1.792 waarden meetellen en krijgt één extra getal, de bias. In het rekenvoorbeeld tonen we twee van die gewichten voor Planning. De hoogste van de zes scores bepaalt de eerste keuze.",
+            "Pas daarna controleert onze applicatie of de score hoog genoeg is om de mail door te sturen. De drempel is een regel in de applicatie en staat los van de training van deze laag.",
         ),
         (
             ("vast", "Qwen-kenmerken", "Gemiddelde en laatste token naast elkaar", (("896", "+ 896", "= 1.792"),)),
@@ -198,7 +245,7 @@ LES = {
 }
 
 
-def diagram(blokken, bijschrift):
+def diagram(blokken, bijschrift, *, parallel=False):
     kaarten = []
     for stijl, kop, tekst, rijen in blokken:
         waarden = "".join("<tr>" + "".join(f"<td>{escape(cel)}</td>" for cel in rij) + "</tr>" for rij in rijen)
@@ -206,7 +253,8 @@ def diagram(blokken, bijschrift):
             f'<div class="matrix-stap {stijl}"><strong>{escape(kop)}</strong><p>{escape(tekst)}</p>'
             f'<table aria-label="{escape(kop)}"><tbody>{waarden}</tbody></table></div>'
         )
-    return (f'<figure class="matrix-uitleg"><div class="matrix-route">{"".join(kaarten)}</div>'
+    stijl = "matrix-route parallel" if parallel else "matrix-route"
+    return (f'<figure class="matrix-uitleg"><div class="{stijl}">{"".join(kaarten)}</div>'
             f'<figcaption>{escape(bijschrift)}</figcaption></figure>')
 
 
@@ -259,9 +307,9 @@ def methode_uitleg(methode, checkpoint=None):
         return f'''
         <section class="chapter"><h2>Hoe de correctie naast een Qwen-matrix werkt</h2>
           <p>{LO_RA_RANG}</p>
-          <p>W in de afbeelding is één matrix in één Qwen-blok. De proef past dezelfde constructie toe op de
-          projecties in de laatste vier blokken. Het is dus geen laag na W₂ uit FizzBuzz en ook geen
-          bewerking ná de complete Qwen-uitvoer.</p>
+          <p>W in de afbeelding is één matrix in één Qwen-blok. Je kunt W vergelijken met W₁ of W₂ uit FizzBuzz.
+          Stel dat W₁ de correctie krijgt. Dan ontvangt W₂ al de aangepaste uitkomst van W₁. Zo werkt het
+          hier ook. De volgende berekening in het blok gaat verder met de som.</p>
           <figure class="formula-figure">
             <div class="matrix-afbeelding" role="region" aria-label="Gewichtsmatrices, horizontaal te bekijken" tabindex="0">
             <img src="../assets/qwen-lora-gewichten.svg" width="1100" height="1000" loading="lazy"
@@ -280,4 +328,5 @@ def methode_uitleg(methode, checkpoint=None):
         if methode == "basis" else '<p><a href="basis.html">Bekijk waar deze berekening in Qwen zit.</a></p>'
     )
     uitsnede = gewichtsuitsnede(methode, checkpoint)
-    return f'<section class="chapter"><h2>{escape(kop)}</h2>{inhoud}{diagram(blokken, bijschrift)}{uitsnede}{referentie}</section>'
+    voorbeeld = diagram(blokken, bijschrift, parallel=methode == "qlora")
+    return f'<section class="chapter"><h2>{escape(kop)}</h2>{inhoud}{voorbeeld}{uitsnede}{referentie}</section>'

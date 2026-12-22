@@ -7,7 +7,7 @@ import re
 from textwrap import dedent
 
 from hermeet_finetuning import EXTRA_PROEF, WACHTRIJ, WERK_HERMETING
-from visualiseer_finetuning import methode_uitleg
+from visualiseer_finetuning import methode_uitleg, route, overzicht
 from vergelijk_finetuning import LOKALE_SERVER, ROOT, WERK
 
 
@@ -16,27 +16,27 @@ DOCS = ROOT / "docs" / "methoden"
 
 METHODEN = {
     "basis": ("Qwen met de bestaande prompt", "0 min",
-              "De bestaande Qwen-versie kiest een letter met de systeemprompt. Dit is de nulmeting waartegen we de getrainde varianten afzetten."),
+              "We geven Qwen de lijst met afdelingen en een mail. Dit is ons vertrekpunt. Alle gewichten komen uit het gedownloade model."),
     "classificatielaag": ("Classificatielaag", "10–25 min",
-                         "Qwen blijft vast. Van iedere mail bewaren we het gemiddelde en de laatste verborgen uitvoer. Een kleine lineaire laag leert daar zes afdelingsscores van te maken. De representaties worden één keer berekend."),
+                         "We gebruiken Qwen om de mail te lezen. Een nieuwe laag leert daarna rechtstreeks te kiezen tussen zes afdelingen."),
     "lora": ("LoRA", "30–40 min",
-             "We trainen kleine matrices in de laatste vier blokken. De basisgewichten blijven vast. Na de training voegen we de geleerde correcties samen met de originele matrices."),
+             "We leren een kleine correctie naast een bestaande berekening. De oorspronkelijke gewichten van Qwen blijven vast."),
     "laatste-lagen": ("Alleen de laatste lagen", "30–50 min",
-                      "We trainen alle bestaande gewichten in de laatste vier blokken. De eerdere lagen, de embeddings en de laatste normalisatie blijven vast."),
+                      "We laten Qwen de eerste twintig blokken op de vertrouwde manier doorlopen. In de laatste vier blokken trainen we de bestaande gewichten verder."),
     "qlora": ("QLoRA", "30–55 min",
-              "We trainen dezelfde LoRA-configuratie met een vast basismodel in MLX 4-bit affine-kwantisatie. Bij export voegen we de matrices samen met de gedequantiseerde basis en schrijven we GGUF in F16."),
+              "We trainen dezelfde correcties als bij LoRA. Om trainingsgeheugen te besparen bewaren we de vaste basismatrices in een compactere vorm."),
     "adapterlagen": ("Extra adapterlagen", "35–55 min",
-                     "Na elk van de laatste vier transformerblokken komt een kleine extra laag. Die gaat van 896 naar 32 waarden en terug, met GELU als niet-lineaire stap. De uitkomst wordt bij het oorspronkelijke blok opgeteld."),
+                     "We laten een heel blok eerst zijn werk doen. Een extra stukje netwerk leert vervolgens wat er aan de uitkomst van dat blok moet veranderen."),
     "ia3": ("IA³", "35–65 min",
-            "We trainen factoren die keys, values en de invoer van de neerwaartse MLP-projectie schalen. Bij export rekenen we die factoren door in de oorspronkelijke lineaire lagen."),
-    "bitfit": ("Alleen de bias-termen (BitFit)", "40–65 min",
-               "We trainen alleen de bestaande bias-termen in Qwen. De grote gewichtsmatrices blijven vast. Dit volgt het idee van BitFit."),
+            "We leren welke tussenwaarden in de berekening sterker of zwakker mogen meetellen. Iedere gekozen positie krijgt een eigen vermenigvuldigingsfactor."),
+    "bitfit": ("BitFit", "40–65 min",
+               "Sommige berekeningen tellen aan het eind een vast getal bij hun uitkomst op. Bij BitFit trainen we alleen die getallen. Ze heten biases."),
     "prompt-tuning": ("Prompt tuning", "40–70 min",
-                      "We trainen acht invoervectoren die vóór de tekst komen. Bij export krijgen acht gereserveerde tokens die geleerde embeddings. Het verzoek gebruikt die tokenreeks en de gewone Qwen-chatopmaak in de raw-modus van Ollama."),
+                      "We geven elke mail dezelfde acht extra rijen getallen mee. De training leert welke getallen Qwen helpen om de juiste afdeling te kiezen."),
     "prefix-tuning": ("Prefix tuning", "45–80 min",
-                       "We trainen een korte voorloop van keys en values voor het aandachtmechanisme in elk blok. De voorloop wordt bij elke voorspelling in de aandachtcache gezet."),
+                      "Ieder blok krijgt zijn eigen extra informatie om te raadplegen bij het lezen van de tekst. We trainen de inhoud van die extra posities."),
     "volledig": ("Het hele model finetunen", "60–80 min",
-                 "We trainen alle bestaande gewichten van Qwen verder, inclusief de embeddings. Het model behoudt zijn Qwen-architectuur zodat we de nieuwe gewichten als gewoon GGUF-bestand kunnen gebruiken."),
+                 "De training mag de gewichten overal aanpassen, van het opzoeken van het eerste token tot de scores voor het volgende token."),
 }
 
 BRONNEN = {
@@ -71,7 +71,7 @@ def pagina(titel, inhoud, zoekpad):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="canonical" href="{SITE}methoden/{zoekpad}">
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="../qwen/artikel.css?v=matrix-uitleg">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=qwen-route">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <title>{escape(titel)} · Een lokaal model finetunen</title>
 </head>
@@ -293,6 +293,7 @@ def methodepagina(methode, naam, uitleg, meting, status):
                           f'Trainingsduur: {tijd(training["seconden"])}.</p>')
     inhoud = f'''
     <header class="tutorial-title"><h1>{escape(naam)}</h1><p>{escape(uitleg)}{verwijzing}</p><p>{escape(status)}</p></header>
+    {route(methode)}
     {methode_uitleg(methode, WERK / methode / "beste.safetensors")}
     <section class="chapter"><h2>{validatie_titel}</h2>{voortgang}</section>
     <section class="chapter"><h2>De eindtest</h2>{eindresultaat(meting)}</section>
@@ -379,7 +380,7 @@ def hermeting():
         uitleg += '<p>Een voorspelling onder de drempel gaat naar Handmatig uitzoeken.</p>'
         inhoud = (f'<header class="tutorial-title"><h1>{escape(naam)}</h1>'
                   f'<p>Hermeting op 1.000 validatiemails en 1.000 eindtestmails · {escape(status)}</p></header>'
-                  f'{uitleg}{rapport}')
+                  f'{route(methode)}{uitleg}{rapport}')
         (DOCS / link).write_text(pagina(naam, inhoud, link), encoding="utf-8")
         rijen.append(f'<tr><th scope="row"><a href="{link}">{escape(naam)}</a></th>'
                      + "".join(f"<td>{escape(cel)}</td>" for cel in (*gegevens, status)) + "</tr>")
@@ -437,7 +438,7 @@ def hoofd():
     <header class="tutorial-title">
       <h1>Testwachtrij voor de finetunemethoden</h1>
       <p>Dezelfde 20.000 trainingsmails, 250 validatiemails en 300 eindtestmails voor het e-mailfilter. De nulmeting gebruikt alleen de bestaande prompt.</p>
-      <p><a href="voorbereiden.html">Zet de bestanden klaar en speel de proeven zelf na.</a></p>
+      <p><a href="voorbereiden.html">Zet de bestanden klaar en speel de proeven zelf na.</a> · <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a></p>
     </header>
     <section class="chapter">
       <h2>Oorspronkelijke proeven</h2>
@@ -452,7 +453,10 @@ def hoofd():
           </tbody>
         </table>
       </div>
-    </section>{hermeting()}'''
+    </section>{hermeting()}
+    <section class="chapter"><h2>Waar in Qwen zit elke methode?</h2>
+      {overzicht()}
+    </section>'''
     (DOCS / "index.html").write_text(pagina("Testwachtrij voor de finetunemethoden", inhoud, ""), encoding="utf-8")
     inhoud = (
         '<header class="tutorial-title"><h1>Bereid de vergelijking voor</h1>'

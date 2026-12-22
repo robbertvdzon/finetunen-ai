@@ -203,6 +203,7 @@ ollama stop reparatiemail-basis</code></pre></div>
 
     <section class="chapter" id="train">
       <h2>4. Train en exporteer de adapter</h2>
+      <p>Let op <code>--num-layers 4</code> in het commando hieronder. Qwen blijft alle 24 blokken gebruiken. MLX LM voegt de LoRA-correcties toe in de laatste vier blokken. <a href="methoden/lora.html">Bekijk waar die correcties zitten</a> of <a href="assets/qwen-route.svg">vergelijk alle methoden in één plaat</a>.</p>
       <p><code>voorbereiden</code> schrijft <code>oefendata/train.jsonl</code> en <code>oefendata/valid.jsonl</code>. Elke chat eindigt met een assistentbericht zoals <code>C</code> voor Planning. Met <code>--mask-prompt</code> telt MLX LM bij de training alleen het antwoord mee voor de foutberekening. Deze proef gebruikt de LoRA-standaardinstellingen van MLX LM met rang 8 en schaal 20, op de laatste vier blokken.</p>
       <div class="command"><pre><code>python router.py voorbereiden
 mlx_lm.lora --model ./basis --train --data oefendata --mask-prompt \

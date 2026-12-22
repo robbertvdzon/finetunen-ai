@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="qwen/artikel.css?v=fizzbuzz">
+  <link rel="stylesheet" href="qwen/artikel.css?v=qwen-route">
   <title>Een lokaal model finetunen · Qwen en Ollama</title>
 </head>
 <body>
@@ -37,26 +37,53 @@
       <section id="theorie" class="chapter">
         <h2>Wat betekent het om een model te fine-tunen?</h2>
         <p>Een lokaal taalmodel draait op je eigen computer. Je downloadt de modelbestanden en laadt het model met software zoals <strong>Ollama</strong>. In dit experiment gebruiken we <strong>Qwen2.5 0,5B Instruct</strong>.</p>
-        <p>Tijdens <strong>inferentie</strong> zet de tokenizer de prompt om in tokens. Het model gebruikt zijn gewichten om op basis van die tokens scores voor het volgende token te berekenen. Na elke stap wordt het gekozen token aan de context toegevoegd. De gewichten blijven tijdens inferentie ongewijzigd.</p>
-        <p>Bij <strong>fine-tuning</strong> geef je een bestaand model extra voorbeelden van een taak. Ieder voorbeeld bevat de invoer én het antwoord dat je wilt zien. De trainingssoftware vergelijkt wat het model voorspelt met dat voorbeeldantwoord. Hoe minder kans het model aan het gewenste antwoord geeft, hoe groter de fout. De training past gewichten in kleine stapjes aan en bewaart de nieuwe waarden voor volgende keer.</p>
+        <p>Stel dat je e-mails wilt sorteren. In de instructie, de <strong>prompt</strong>, vertel je het model welke letter bij welke afdeling hoort. Bij de mail “Kan mijn afspraak naar maandag?” wil je als antwoord <strong>C</strong> krijgen. Je applicatie weet dan dat de mail naar Planning kan.</p>
+        <p>Je kunt de instructie herschrijven en de mail opnieuw aanbieden. Daarmee verander je wat het model te lezen krijgt. Bij <strong>finetunen</strong> verander je iets dat het model ook bij de volgende mail nog gebruikt. Je geeft de trainingssoftware voorbeeldmails met de gewenste antwoorden. Die berekent hoeveel kans het model aan het juiste antwoord gaf. Kreeg C maar 2% kans, dan is de fout groot. Bij 95% is de fout klein. De software gebruikt die fout om de getallen waarmee het model rekent een beetje bij te stellen. Die getallen heten <strong>gewichten</strong>.</p>
 
-        <h3>Manieren om een model te finetunen</h3>
-        <p>Bij het finetunen kun je kiezen welke gewichten je laat veranderen. Dit zijn de belangrijkste aanpakken.</p>
+        <h3 id="qwen">Wat doet Qwen voordat het de letter C kan schrijven?</h3>
+        <p>In <a href="https://robbertvdzon.github.io/fizzbuzz-ai/berekening.html">mijn FizzBuzz-model</a> rekenden we met twee matrices. W₁ maakte van de invoer een rij tussenwaarden. W₂ maakte daar vier scores van. Bij Qwen komt er een vraag bij. Welke woorden in de mail hebben met elkaar te maken?</p>
+        <p>Vergelijk “Kan mijn <strong>afspraak</strong> naar maandag?” met “Kan ik mijn <strong>factuur</strong> maandag betalen?” In beide mails staat maandag. Om te weten welke afdeling je nodig hebt, moet je de woorden in samenhang lezen.</p>
+        <p>Qwen verdeelt de instructie en de mail in <strong>tokens</strong>. Een token kan een woord zijn, een deel ervan of een leesteken. Voor elk token zoekt Qwen in een tabel een rij van 896 getallen op. Die rijen gaan samen door 24 <strong>transformerblokken</strong>.</p>
+
+        <h3>Een blok is een functie met eigen gewichten</h3>
+        <p>Als ontwikkelaar kun je je dit voorstellen als 24 instanties van dezelfde klasse. Elke instantie voert dezelfde code uit en heeft haar eigen tabellen met getallen. Zo’n tabel heet een <strong>matrix</strong>. De code bepaalt welke berekeningen Qwen doet. De gewichten in de matrices bepalen hoe sterk de verschillende invoerwaarden daarin meetellen.</p>
+        <div class="command"><pre><code>rijen = qwen.zoek_op(tokens)
+
+for blok in qwen.blokken:                 # 24 keer
+    context = blok.attention(norm(rijen))
+    rijen = rijen + context
+    update = blok.feedforward(norm(rijen))
+    rijen = rijen + update
+
+scores = qwen.tokenscores(norm(rijen[-1]))
+antwoord = kies_hoogste_score(scores)</code></pre></div>
+        <p>Dit is vereenvoudigde pseudocode voor de eerste voorspelling. <code>norm</code> brengt de getallen op een vergelijkbare schaal. De twee plustekens laten zien dat het blok de bestaande rijen aanvult. De volgende twee functies doen het meeste werk.</p>
         <ul class="use-cases">
-          <li><strong>Volledig finetunen.</strong> Je traint alle bestaande gewichten van het model verder.</li>
-          <li><strong>Een deel van het model finetunen.</strong> Je traint bijvoorbeeld alleen de laatste lagen. Je kunt ook heel gericht alleen de bias-termen trainen, zoals bij <a href="https://aclanthology.org/2022.acl-short.1/">BitFit</a>.</li>
-          <li><strong>Alleen een taaklaag trainen.</strong> Het basismodel zet de invoer om in getallen. Je traint daarbovenop bijvoorbeeld een classificatielaag die een van zes afdelingen kiest.</li>
-          <li><strong>Extra adapterlagen trainen.</strong> Je voegt kleine lagen toe tussen de bestaande lagen. De training past alleen die nieuwe lagen aan. <a href="https://arxiv.org/abs/1902.00751">Publicatie over adapterlagen</a></li>
-          <li><strong>LoRA.</strong> Je traint kleine matrices naast bestaande gewichtsmatrices. Die voegen een geleerde correctie toe aan de berekening. <a href="https://arxiv.org/abs/2106.09685">LoRA-publicatie</a></li>
-          <li><strong>Tussenuitkomsten schalen.</strong> Bij een methode als IA³ leer je vermenigvuldigingsfactoren voor bepaalde waarden binnen het model. <a href="https://arxiv.org/abs/2205.05638">IA³-publicatie</a></li>
-          <li><strong>Een zachte prompt trainen.</strong> Bij <em>prompt tuning</em> en <em>prefix tuning</em> leert de training extra invoerwaarden die het vaste model sturen. Die waarden worden als getallen opgeslagen. <a href="https://huggingface.co/docs/peft/main/conceptual_guides/prompting">Uitleg over zachte prompts</a></li>
+          <li><strong>Attention haalt context op.</strong> Elke positie kan informatie uit de eigen en eerdere posities meenemen. Bij ‘maandag’ kan bijvoorbeeld ‘afspraak’ of ‘factuur’ meewegen. Vier matrices helpen bepalen waar het blok naar kijkt, welke informatie het ophaalt en hoe het die combineert.</li>
+          <li><strong>Feedforward bewerkt die informatie.</strong> Nu krijgt iedere positie afzonderlijk dezelfde bewerking. Drie matrices en een rekenfunctie combineren de waarden in de rij. Na afloop heeft elke positie weer 896 waarden, klaar voor het volgende blok.</li>
         </ul>
-        <p><strong>QLoRA</strong> is een variant waarbij je de LoRA-matrices traint met een basismodel waarvan de vaste gewichten in 4 bits zijn opgeslagen. Zo neemt het basismodel tijdens de training minder geheugen in. <a href="https://arxiv.org/abs/2305.14314">QLoRA-publicatie</a></p>
-        <p>Je kiest ook waarop je traint. Je kunt een model verder laten oefenen op tekst uit een bepaald vakgebied, voorbeelden met gewenste antwoorden geven, of trainen op voorkeuren tussen antwoorden. In deze proef gebruiken we voorbeelden met het juiste antwoord. Dat heet <strong>supervised fine-tuning</strong>. <a href="https://arxiv.org/abs/2305.18290">Voorbeeld van trainen op voorkeuren</a></p>
-        <p><strong>Wij gebruiken LoRA.</strong> Bij Qwen trainen we kleine matrices in de laatste vier blokken. Dat vraagt minder trainbare gewichten dan het hele model verder trainen. Ik kan de geleerde correcties bovendien apart bewaren als adapter.</p>
+        <p>Zo komen we op zeven grote matrices per blok, samen 168. Na blok 24 gebruikt Qwen de <strong>laatste positie</strong> om alle mogelijke volgende tokens een score te geven. Ook de letter C krijgt zo een score. Bij een langer antwoord voegt het model het gekozen token toe en berekent het de volgende voorspelling. Voor ons filter is één juiste letter genoeg. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/main/config.json">Modelinstellingen van deze Qwen</a></p>
+
+        <h3>Waar kun je iets veranderen?</h3>
+        <p>Lees de linkerkant van de plaat van boven naar beneden. In het midden zoomen we in op één van de 24 blokken. Rechts zie je wat we in de afzonderlijke proeven trainen. De twee uitgangen onderaan zijn alternatieven.</p>
+        <figure class="formula-figure">
+          <div class="matrix-afbeelding" role="region" aria-label="Alle methoden in Qwen, horizontaal te bekijken" tabindex="0">
+            <img src="assets/qwen-route.svg" width="1120" height="1160" loading="lazy"
+                 alt="Van afspraakmail naar Planning via 24 blokken met attention en feedforward. Rechts staan per stap de trainingsmethoden, hieronder ook uitgelegd in tekst.">
+          </div>
+          <figcaption><span class="matrix-schuifhint">Schuif opzij voor de methoden. </span><a href="assets/qwen-route.svg">Bekijk de hele plaat op groot formaat</a> · <a href="methoden/">Vergelijk de proeven</a></figcaption>
+        </figure>
+        <ul class="use-cases">
+          <li><strong>Vóór het eerste blok</strong> zet <a href="methoden/prompt-tuning.html">prompt tuning</a> een paar geleerde rijen getallen vóór de tekst. Bij <a href="methoden/prefix-tuning.html">prefix tuning</a> krijgt elk blok juist zijn eigen extra informatie om tijdens attention te raadplegen.</li>
+          <li><strong>Binnen een blok</strong> kun je een getal bij een tussenuitkomst optellen (<a href="methoden/bitfit.html">BitFit</a>), die uitkomst met een factor vermenigvuldigen (<a href="methoden/ia3.html">IA³</a>) of een correctie berekenen uit de invoer van een matrix (<a href="methoden/lora.html">LoRA</a> en <a href="methoden/qlora.html">QLoRA</a>).</li>
+          <li><strong>Na een blok</strong> kan een <a href="methoden/adapterlagen.html">extra adapterlaag</a> de uitkomst van dat hele blok bijstellen. In onze proef zit er zo’n laag na blok 21, 22, 23 en 24.</li>
+          <li><strong>Na het laatste blok</strong> kun je de gewone taaluitgang vervangen door een <a href="methoden/classificatielaag.html">classificatielaag</a>. Die berekent direct zes scores, één per afdeling. Als Planning wint, hoeft je applicatie geen antwoordletter meer te lezen.</li>
+          <li><strong>Door het model heen</strong> kun je de bestaande gewichten zelf trainen. We proberen dat in <a href="methoden/laatste-lagen.html">de laatste vier blokken</a> en in <a href="methoden/volledig.html">het hele model</a>.</li>
+        </ul>
+        <p>De 24 blokken doorlopen we al voor <strong>één voorspelling</strong>. Tijdens het beantwoorden van een mail, ook wel <strong>inferentie</strong> genoemd, staan de gewichten vast. Alleen tijdens de training vergelijken we de voorspelling met het gewenste antwoord en rekenen we terug welke gewichten we moeten bijstellen. Per methode kiezen we vooraf welke gewichten daarvoor in aanmerking komen. De blokken in de plaat tonen waar de aanpassingen bij een volgende voorspelling effect hebben.</p>
 
         <h3>LoRA leert een kleine correctie</h3>
-        <p>Een gewichtstabel heet ook een <strong>matrix</strong>. Bij de trainingsmethode <strong>LoRA</strong> laat je de oorspronkelijke tabellen staan. Bij sommige berekeningen voeg je twee kleine tabellen toe, A en B. A vat de invoer samen in een paar tussenwaarden. B gebruikt die om uit te rekenen hoeveel er bij de oorspronkelijke uitkomst moet. Alleen de toegevoegde tabellen worden in deze proef getraind.</p>
+        <p>Voor de eerste proef kies ik <strong>LoRA</strong>. Daarmee laat je de oorspronkelijke tabellen staan. Bij sommige berekeningen voeg je twee kleine tabellen toe, A en B. A vat de invoer samen in een paar tussenwaarden. B gebruikt die om uit te rekenen hoeveel er bij de oorspronkelijke uitkomst moet. Alleen de toegevoegde tabellen worden in deze proef getraind.</p>
         <p>De <strong>adapter</strong> is wat je van die training bewaart. Het gewichtenbestand bevat de getallen van A en B, en een configuratiebestand vertelt waar ze in het oorspronkelijke model horen. Om het getrainde model te gebruiken heb je die oorspronkelijke gewichten ook nodig. Je kunt beide bij het laden combineren of de correcties vooraf in de modelbestanden verwerken. In dit experiment verzorgt <strong>MLX LM</strong> de training en laad ik het samengevoegde model daarna in Ollama.</p>
       </section>
       <section id="praktijk" class="chapter">
@@ -95,9 +122,6 @@ F Facturatie: een bestaande nota, betaling of terugbetaling behandelen.</code></
         <p>Op de trainingsmails past de training de gewichten aan. Tijdens het trainen leg ik elke honderd stappen een versie naast de validatiemails. Daarmee kies ik welke versie ik bewaar. Ook de drempel kies ik met validatiemails. Die bepaalt bij welke modelscore ik de gekozen afdeling volg.</p>
         <p>Stel dat 66% op de validatiemails wint doordat die drempel enkele verkeerde doorverwijzingen voorkomt. Bij andere mails kan 66% juist goede keuzes tegenhouden. Als ik het winnende cijfer van de validatieset als eindcijfer zou geven, kan het resultaat gunstiger lijken dan het op nieuwe mails is. Daarom zet ik de gekozen versie en drempel eerst vast en meet ik daarna het cijfer op een aparte eindtest.</p>
         <p>In de grotere hermeting gebruik ik dezelfde opgeslagen versies. Op 1.000 validatiemails kies ik per versie de drempel opnieuw. Op 1.000 andere mails meet ik daarna de eindscore. Onder de drempel gaat een mail naar <strong>Handmatig uitzoeken</strong>. Klantenservice blijft een gewone bestemming voor mails die daar inhoudelijk thuishoren. <a href="methoden/">Bekijk de testwachtrij.</a></p>
-        <h3>Van twee FizzBuzz-matrices naar 24 Qwen-blokken</h3>
-        <p>In FizzBuzz zet W₁ tien invoerbits om naar 64 neuronen. W₂ rekent met die 64 waarden de vier FizzBuzz-scores uit. In Qwen begint ieder token met 896 waarden en gaat het door 24 transformerblokken. Per blok zijn er vier matrices voor attention en drie voor het feedforward-netwerk. Aan het eind gebruikt Qwen zijn token-embeddingtabel om scores te geven aan mogelijke volgende tokens. <a href="methoden/basis.html">Bekijk de route door Qwen.</a></p>
-        <p>Een blok hoort bij de interne berekening van het model. Een trainingsstap verwerkt een groep voorbeelden en stelt de gewichten bij. Een trainingsronde doorloopt de volledige trainingsset. In onze vergelijking is één ronde 2.500 stappen van acht mails.</p>
         <h3>Een kijkje in de adapter die ik getraind heb</h3>
         <p>Hier zie je echte gewichten uit dit Qwen-model. Links rekent de vaste matrix met 896 invoerwaarden. Rechts brengt A diezelfde invoer terug tot acht tussenwaarden. B rekent daaruit de correctie. Onderaan komen beide routes samen. Dit gebeurt binnen het model, ruim voordat het de letter van de afdeling kiest.</p>
         <p>Acht is hier de gekozen <strong>rang</strong> van LoRA. Dat bepaalt hoe breed de tussenuitvoer van A is. Het aantal afdelingen is zes. A krijgt de invoer die ook W krijgt. Pas na de twee berekeningen tellen we de uitvoer van W en de correctie van B op. <a href="methoden/lora.html">Bekijk de LoRA-proef in detail.</a></p>
@@ -138,17 +162,10 @@ F Facturatie: een bestaande nota, betaling of terugbetaling behandelen.</code></
           <figcaption>Bij een duidelijke afspraakvraag wil de reparatiedienst de mail automatisch naar Planning sturen. Bij twijfel moet Klantenservice de vraag kunnen oppakken.</figcaption>
         </figure>
         <p>Een verkeerde doorverwijzing kost extra herstelwerk. Daarom heb ik ook gekeken of het model alleen zijn stelligste antwoorden kon doorsturen. De foutkostenregel koos op de validatieset een drempel van 100%. In de eindtest ging daardoor alles naar Klantenservice. Mijn conclusie voor dit e-mailfilter is dat de training de eerste keuze duidelijk verbetert. Om mails automatisch door te sturen, moet ik nog een betrouwbare manier vinden om twijfelgevallen te herkennen. <a href="meetresultaten.html">Bekijk alle cijfers en de meetmethode.</a></p>
-        <h3 id="afweging">Welke andere aanpak past bij dit e-mailfilter?</h3>
-        <p>Onze invoer is een e-mail en onze uitvoer is één van zes letters. Verschillende methoden kunnen die taak leren. Voor het bestaande filter speelt ook mee of het resultaat via dezelfde chat-API van Ollama kan draaien.</p>
-        <ul class="use-cases">
-          <li><strong>De laatste lagen trainen.</strong> Dit is een bruikbare vergelijking met LoRA. We kunnen dezelfde trainingsmails en antwoordletters gebruiken. Het resultaat blijft een standaard Qwen-model dat we op dezelfde manier naar GGUF kunnen omzetten. Alleen de bias-termen trainen, zoals bij BitFit, zou ik een lagere prioriteit geven. Daarmee kan het model vooral bestaande berekeningen bijsturen door vaste waarden te verschuiven.</li>
-          <li><strong>Een classificatielaag trainen.</strong> Dit past goed bij zes vaste afdelingen. Het Qwen-basismodel zet de mail om in getallen. Een kleine laag leert daar zes scores van maken. Voor die laag hebben we een aparte voorspelling nodig in de applicatie of een eigen server. Het huidige filter leest een antwoordletter uit Ollama.</li>
-          <li><strong>Extra adapterlagen, IA³ of een zachte prompt.</strong> Deze methoden kunnen ook voor een classificatietaak worden gebruikt. Voor deze opzet zou ik eerst uitzoeken hoe we de aangeleerde aanpassing kunnen laden of samenvoegen. Een zachte prompt bestaat uit geleerde getallen. De Ollama-chatcall in dit artikel geeft de prompt als tekst door. <a href="https://huggingface.co/docs/peft/main/conceptual_guides/prompting">Zachte prompts</a> · <a href="https://docs.ollama.com/api/chat">Ollama-chat-API</a></li>
-          <li><strong>QLoRA.</strong> Dit is vooral interessant als het basismodel tijdens de training te veel geheugen vraagt. Qwen 0,5B konden we in deze opzet al met gewone LoRA trainen. Met QLoRA zouden we vooral testen hoeveel geheugen de 4-bits gewichten besparen en of de routes even goed blijven. <a href="https://arxiv.org/abs/2305.14314">QLoRA-publicatie</a></li>
-        </ul>
-        <h3>Waarom trainen we hier niet het hele model?</h3>
-        <p>Volledig finetunen kan ook. Qwen 0,5B heeft ongeveer 494 miljoen parameters. Bij LoRA trainen we alleen de extra matrices, in deze proef ongeveer 733.000 parameters. Volledig finetunen geeft de training meer ruimte om Qwen voor deze taak aan te passen. Je betaalt daarvoor met meer rekenwerk en meer trainingsgeheugen, onder meer voor de gegevens die de optimizer per trainbaar gewicht bijhoudt. Na export draait in Ollama dezelfde modelarchitectuur. De extra kosten zitten dus vooral in het trainen. <a href="https://arxiv.org/abs/2106.09685">LoRA-publicatie</a></p>
-        <p>Voor één afdelingsletter per mail was LoRA een eenvoudige eerste proef. Een volledig getraind model zou beter kunnen scoren. Met onze synthetische voorbeelden kan het ook sterker leunen op formuleringen die toevallig vaak in de training voorkomen. Ik zou beide aanpakken vergelijken met dezelfde mails, dezelfde prompt en dezelfde telling van verkeerde doorverwijzingen om te zien wat de extra training oplevert.</p>
+        <h3 id="afweging">Wat als we ook de bestaande gewichten trainen?</h3>
+        <p>In de eerste LoRA-proef trainen we ongeveer 733.000 getallen. Bij volledig finetunen zijn dat er ongeveer 494 miljoen. Voor ieder trainbaar gewicht moet de trainingssoftware bijhouden hoe het moet veranderen. Dat kost tijd en geheugen. Na afloop kan Ollama in beide gevallen dezelfde code gebruiken om een mail te verwerken.</p>
+        <p>Daarom vergelijk ik in een <a href="methoden/">tweede reeks proeven</a> de verschillende methoden met 20.000 trainingsmails. Een <strong>trainingsstap</strong> gebruikt hier acht mails om de gewichten één keer bij te stellen. Na 2.500 stappen heeft de training alle mails één keer gezien. Dat is één <strong>trainingsronde</strong>.</p>
+        <p>Ook combinaties zijn mogelijk. In de <a href="methoden/1000-volledig-classificatielaag.html">proef met twee trainingen</a> trainen we eerst het hele model op het voorspellen van de juiste letter. Dan zetten we de gewichten vast en trainen we een classificatielaag die rechtstreeks een afdeling kiest. Zo kunnen we die vergelijken met <a href="methoden/1000-classificatielaag.html">dezelfde laag op de oorspronkelijke Qwen</a>.</p>
       </section>
 
       <section id="zelf-doen" class="chapter">

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/1000-basis.html">
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="../qwen/artikel.css?v=matrix-uitleg">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=qwen-route">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <title>Qwen met de bestaande prompt · Een lokaal model finetunen</title>
 </head>
@@ -20,7 +20,24 @@
     </nav>
   </header>
   <main id="inhoud" class="wrap story">
-<header class="tutorial-title"><h1>Qwen met de bestaande prompt</h1><p>Hermeting op 1.000 validatiemails en 1.000 eindtestmails · in wachtrij</p></header><p>Deze hermeting gebruikt de opgeslagen modelversie van <a href="basis.html">de oorspronkelijke proef</a>.</p><p>Een voorspelling onder de drempel gaat naar Handmatig uitzoeken.</p>
+<header class="tutorial-title"><h1>Qwen met de bestaande prompt</h1><p>Hermeting op 1.000 validatiemails en 1.000 eindtestmails · in wachtrij</p></header><figure class="qwen-route">
+      <div class="route-label">Voorbeeldmail · “Kan mijn afspraak naar maandag?”</div>
+      <div class="route-stappen">
+        <div class=""><strong>Invoer</strong>Instructie + mail</div>
+        <div class="route-midden"><strong>24 transformerblokken</strong>
+          <div class="route-balkjes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="route-nummers" aria-hidden="true"><span>1</span><span>12</span><span>24</span></div>
+        </div>
+        <div class="">
+          <strong>Volgend token</strong>
+          ‘C’ → Planning
+        </div>
+      </div><div class="route-label">Uitvergroot · in elk van de blokken 1 t/m 24</div><div class="route-stappen zoom"><div class=""><strong>Attention</strong>Context ophalen</div><div class=""><strong>Feedforward</strong>Per positie bewerken</div><div class=""><strong>Na het blok</strong>Doorgeven</div></div>
+      <p><strong>De bestaande instructie</strong> De prompt vertelt Qwen dat C voor Planning staat. Een andere prompt kan het antwoord veranderen. De gewichten blijven bij elke mail gelijk.</p>
+      <figcaption>Alle gewichten staan vast. Planning is hier het gewenste antwoord.
+        <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
+      </figcaption>
+    </figure><p>Deze hermeting gebruikt de opgeslagen modelversie van <a href="basis.html">de oorspronkelijke proef</a>.</p><p>Een voorspelling onder de drempel gaat naar Handmatig uitzoeken.</p>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
 </body>

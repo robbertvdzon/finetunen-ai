@@ -267,3 +267,69 @@ figcaption {
     rotate: 90deg;
   }
 }
+
+/* Dezelfde route op elke methodepagina. De cijfers tellen de blokken vanaf 1. */
+.qwen-route {
+  margin: 28px 0 42px;
+  padding: clamp(14px, 2.4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fffcf6;
+}
+.route-label {
+  margin: 0 0 12px;
+  font-weight: 720;
+  line-height: 1.4;
+}
+.route-stappen {
+  display: grid;
+  grid-template-columns: 1fr 1.65fr 1fr;
+  gap: 34px;
+  font-size: .94rem;
+  line-height: 1.4;
+}
+.route-stappen + .route-label { margin-top: 24px; }
+.route-stappen.zoom { grid-template-columns: repeat(3, 1fr); }
+.route-stappen > div {
+  position: relative;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  color: #18476a;
+  background: #eaf3fb;
+  border: 1px solid #bdd5eb;
+  border-radius: 10px;
+  padding: 14px 10px;
+}
+.route-stappen > div.leert { background: #00675e; border-color: #00675e; color: white; }
+.route-stappen > div + div::before {
+  content: "→";
+  position: absolute;
+  width: 34px;
+  left: -35px;
+  align-self: center;
+  color: var(--ink);
+  font-size: 22px;
+}
+.route-stappen strong { margin-bottom: 4px; font-size: 1.05rem; }
+.route-stappen > .route-midden { background: transparent; border-color: var(--line); color: var(--ink); }
+.route-balkjes { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; margin: 4px 0; }
+.route-balkjes span { height: 28px; background: #7096b3; border-radius: 3px; }
+.route-balkjes span.leert { background: var(--teal); }
+.route-nummers { display: flex; justify-content: space-between; font: 600 13px var(--mono); }
+.qwen-route p { margin: 22px 0 0; }
+.qwen-route p strong { display: block; }
+.qwen-route figcaption { margin: 16px 0 0; text-align: left; font: 500 .85rem/1.6 system-ui, sans-serif; letter-spacing: normal; }
+.matrix-stap td:first-child { min-width: 0; }
+.matrix-route.parallel .matrix-stap:first-child::after { content: "+"; rotate: none; }
+.matrix-route.parallel .matrix-stap:nth-child(2)::after { content: "="; rotate: none; }
+@media (max-width: 800px) {
+  .route-stappen, .route-stappen.zoom { grid-template-columns: 1fr; gap: 28px; }
+  .route-stappen > div { padding: 10px; }
+  .route-stappen > div + div::before {
+    content: "↓";
+    left: calc(50% - 17px);
+    top: -30px;
+    line-height: 28px;
+  }
+}
