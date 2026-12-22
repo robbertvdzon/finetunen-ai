@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Een eerste experiment met lokaal fine-tunen. Leer hoe LoRA werkt en hoe dezelfde Qwen-mailrouter vóór en na training presteert.">
-  <meta property="og:title" content="Fine-tunen op je eigen computer">
+  <meta property="og:title" content="Een lokaal model finetunen">
   <meta property="og:image" content="https://robbertvdzon.github.io/reparatiedienst-ai/assets/lora-mailrouter.webp">
   <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="qwen/artikel.css?v=fizzbuzz">
-  <title>Fine-tunen op je eigen computer · Qwen en Ollama</title>
+  <title>Een lokaal model finetunen · Qwen en Ollama</title>
 </head>
 <body>
   <a class="skip" href="#inhoud">Naar de inhoud</a>
@@ -25,8 +25,8 @@
   <main id="inhoud">
     <section class="hero wrap" aria-labelledby="titel">
       <div class="hero-copy">
-        <h1 id="titel">Fine-tunen op je <em>eigen computer</em></h1>
-        <p class="intro">Ik wilde zelf uitproberen wat er gebeurt als je een taalmodel verder laat oefenen. Wat heb je daarvoor nodig? Wat verandert er aan het model? En merk je na die extra training verschil bij een taak die je kunt meten?</p>
+        <h1 id="titel">Een lokaal model <em>finetunen</em></h1>
+        <p class="intro">Ik wilde zelf uitproberen wat er gebeurt als je een lokaal model verder gaat fine tunen. Wat heb je daarvoor nodig? Wat verandert er aan het model? En merk je na die extra training verschil bij een taak die je kunt meten?</p>
       </div>
       <figure class="hero-art">
         <img src="assets/lora-mailrouter.webp" alt="Dezelfde afspraakmail gaat boven via Qwen naar Onderdelen. Onder leidt Qwen met LoRA de mail naar Planning. De groene printplaat stelt de geleerde aanpassing voor." width="1440" height="720" fetchpriority="high">
@@ -36,18 +36,9 @@
     <article class="wrap story">
       <section id="theorie" class="chapter">
         <h2>Wat betekent het om een model te fine-tunen?</h2>
-        <p>Een lokaal taalmodel draait op je eigen computer. Je downloadt de modelbestanden en laadt het model met software zoals <strong>Ollama</strong>. In dit experiment is <strong>Qwen</strong> het model. Ollama laadt het en geeft mijn code een adres op mijn eigen Mac waar ik vragen naartoe kan sturen.</p>
-        <p>Als je het model een instructie geeft, heet die instructie een <strong>prompt</strong>. Die kan bijvoorbeeld vragen om een korte tekst samen te vatten. Het model knipt je tekst op in stukjes die <strong>tokens</strong> heten. Met tabellen vol getallen berekent het welk stukje tekst daarna waarschijnlijk volgt. Die getallen heten <strong>gewichten</strong>. Bij een gewoon antwoord blijven ze gelijk.</p>
+        <p>Een lokaal taalmodel draait op je eigen computer. Je downloadt de modelbestanden en laadt het model met software zoals <strong>Ollama</strong>. In dit experiment gebruiken we <strong>Qwen2.5 0,5B Instruct</strong>.</p>
+        <p>Tijdens <strong>inferentie</strong> zet de tokenizer de prompt om in tokens. Het model gebruikt zijn gewichten om op basis van die tokens scores voor het volgende token te berekenen. Na elke stap wordt het gekozen token aan de context toegevoegd. De gewichten blijven tijdens inferentie ongewijzigd.</p>
         <p>Bij <strong>fine-tuning</strong> geef je een bestaand model extra voorbeelden van een taak. Ieder voorbeeld bevat de invoer én het antwoord dat je wilt zien. De trainingssoftware vergelijkt wat het model voorspelt met dat voorbeeldantwoord. Hoe minder kans het model aan het gewenste antwoord geeft, hoe groter de fout. De training past gewichten in kleine stapjes aan en bewaart de nieuwe waarden voor volgende keer.</p>
-        <figure class="training-figure">
-          <ol class="training-steps">
-            <li><strong>Geef een voorbeeld</strong><small>‘Mijn scherm blijft zwart.’ Het gewenste label is ‘storing’.</small></li>
-            <li><strong>Laat het model voorspellen</strong><small>Het geeft bijvoorbeeld meer kans aan ‘algemeen’.</small></li>
-            <li><strong>Bereken de fout</strong><small>De training kijkt hoeveel kans het gewenste antwoord kreeg.</small></li>
-            <li><strong>Pas gewichten aan</strong><small>De training stuurt het model een klein stukje bij richting ‘storing’.</small></li>
-          </ol>
-          <figcaption>Na veel verschillende voorbeelden meet je of het model ook bij nieuwe teksten vaker het gewenste antwoord geeft.</figcaption>
-        </figure>
 
         <h3>LoRA leert een kleine correctie</h3>
         <p>Een gewichtstabel heet ook een <strong>matrix</strong>. Bij de trainingsmethode <strong>LoRA</strong> laat je de oorspronkelijke tabellen staan. Bij sommige berekeningen voeg je twee kleine tabellen toe, A en B. A vat de invoer samen in een paar tussenwaarden. B gebruikt die om uit te rekenen hoeveel er bij de oorspronkelijke uitkomst moet. Alleen de toegevoegde tabellen worden in deze proef getraind.</p>
