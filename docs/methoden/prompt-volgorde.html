@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/prompt-volgorde.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=qwen-route">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>Omgekeerde volgorde met dezelfde letters · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../meetresultaten.html">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+<header class="tutorial-title"><h1>Omgekeerde volgorde met dezelfde letters</h1>
+            <p>Qwen2.5 0,5B Instruct · 1.000 validatiemails · temperatuur 0</p></header>
+            <p>Zonder drempel koos Qwen 176 keer de juiste afdeling. Er waren 98 ongeldige antwoorden. Deze gaan naar handmatige beoordeling.</p>
+            <p>We gebruiken de kans op de letter. We laten maximaal 32 tokens toe om ook ongevraagde tekst te ontdekken. Bij de gekozen drempel van 72% gingen 0 mails automatisch naar de juiste afdeling. Het validatiecijfer is 0,00/10. Volledig handmatig verwerken scoort 0.</p>
+            <h2>De instructie</h2><div class="command"><pre><code>Kies de eerstvolgende actie bij de klantmail. Antwoord met één letter.
+F Facturatie: een bestaande nota, betaling of terugbetaling behandelen.
+E Onderdelen: specifiek los onderdeel zoeken, bestellen, omruilen of navragen.
+D Nazorg: eerder reparatiewerk opnieuw beoordelen.
+C Planning: een al geboekt bezoek afstemmen, wijzigen of annuleren.
+B Nieuwe reparaties: nieuw bezoek aanvragen om een defect te verhelpen.
+A Klantenservice: algemene info of doorvragen bij onduidelijkheid of twee losstaande verzoeken.</code></pre></div>
+            <p>Het onderwerp en de mailtekst volgen in een apart bericht. <a href="./#promptproeven">Vergelijk alle proeven</a>.</p>
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+</body>
+</html>
