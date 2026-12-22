@@ -3,6 +3,8 @@ from html import escape
 import json
 from pathlib import Path
 
+import plan_prompt_zeven
+
 PLAN = "testplan-inlichtingen.html"
 LINK = f'<p><a href="{PLAN}">Testplan voor zeven afdelingen</a> · <a href="#inlichtingen">Bekijk de voortgang</a></p>'
 AFDELINGEN = [
@@ -68,7 +70,7 @@ def wachtrij():
                 nu += f' · stap {gedaan} · beste stap {beste}'
             if r['link']:
                 nu = f'<a href="zeven-{k}.html">{nu}</a>'
-    delen = [f'<section id="inlichtingen" class="chapter"><header class="tutorial-title"><h1>Meetresultaten</h1>'
+    delen = [f'<section id="inlichtingen" class="chapter"><header class="tutorial-title"><h2>Meetresultaten van de vorige reeks</h2>'
              f'<p class="eyebrow" data-fase="{status["moment"]}">{gereed} van 17 stappen klaar</p><p><strong>{nu}</strong></p>'
              f'<p>Zeven afdelingen · 20.000 trainingsmails · 1.000 validatiemails · 1.000 eindtestmails</p>'
              f'<p><a href="{PLAN}">Testplan en prompt</a> · <a href="../zelf-aan-de-slag.html">Zelf proberen</a> · <a href="archief.html">Archief met eerdere proeven</a></p></header>']
@@ -100,7 +102,7 @@ def wachtrij():
     for code, rij in status["stappen"].items():
         if rij["link"]:
             html = html.replace(f'>{code}</th>', f'><a href="zeven-{code}.html">{code}</a></th>')
-    return html
+    return plan_prompt_zeven.wachtrij() + "\n" + html
 
 
 def artikel():

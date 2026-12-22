@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/testplan-prompts.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=qwen-route">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>Testplan voor Nederlandse prompts · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../meetresultaten.html">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+<header class="tutorial-title"><h1>Wat kan een betere prompt opleveren?</h1>
+    <p>Kan het bestaande e-mailfilter vaker zelf de juiste afdeling kiezen? We veranderen eerst de instructie en daarna pas de training.</p>
+    <p><a href="./#promptproeven">Bekijk de wachtrij en de resultaten</a></p></header>
+    <section class="chapter"><h2>Waarom deze proef?</h2>
+    <p>Bij <a href="zeven-C2.html">C2</a> koos Qwen bij 147 van de 935 duidelijke mails de juiste afdeling. Met de drempel van 96% gingen 999 van de 1.000 mails naar een medewerker. De ene doorgestuurde mail kwam verkeerd terecht. Met <a href="zeven-C5.html">LoRA in C5</a> gingen er 459 automatisch goed, 79 verkeerd en 462 naar een medewerker.</p>
+    <p>In beide gevallen gebruikten we al trefwoorden. De extra rekenstap uit <a href="zeven-C3.html">C3</a> corrigeerde de voorkeur voor bepaalde woorden. Daarmee ging alles naar een medewerker. In deze reeks laten we die correctie weg, zodat we het effect van de prompt zelf kunnen zien.</p>
+    <p>De vorige cijfers zijn achtergrondinformatie. Binnen elke fase krijgt elke variant exact dezelfde mails. We werken steeds met Qwen2.5 0,5B Instruct, dezelfde zeven afdelingen en dezelfde zeven mogelijke antwoorden. Handmatig beoordelen blijft een aparte beslissing van het filter.</p></section>
+    <section class="chapter" id="D"><h2>D · Zes Nederlandse prompts</h2>
+    <p>We veranderen per proef één onderdeel van D1. Alleen D3 vervangt de standaard systeemtekst van Qwen. De andere varianten gebruiken de standaard chatopmaak van het model. De tekst tussen vierkante haken vullen we per mail in. Het antwoord begint telkens met <code>Trefwoord:</code>. MLX vergelijkt daarna de scores van de zeven woorden.</p>
+    <h3 id="D1">D1 · Huidige prompt</h3><div class="command"><pre><code>informatie = algemene vraag over diensten, prijzen of voorwaarden
+storing = eerste reparatie of monteursbezoek aanvragen
+planning = bestaande afspraak afstemmen, wijzigen of annuleren
+controle = probleem na een eerdere reparatie
+bestellen = los onderdeel zoeken, kopen, volgen of ruilen
+geld = bestaande factuur, betaling of terugbetaling
+service = meerdere verzoeken waarvoor verschillende afdelingen nodig zijn
+
+Klantmail:
+[onderwerp]
+[mailtekst]
+
+Kies het juiste trefwoord uit de lijst.</code></pre></div><h3 id="D2">D2 · Kortere omschrijvingen</h3><div class="command"><pre><code>informatie = algemene vraag
+storing = nieuwe reparatie
+planning = bestaande afspraak
+controle = klacht na reparatie
+bestellen = los onderdeel
+geld = factuur of betaling
+service = meerdere afdelingen nodig
+
+Klantmail:
+[onderwerp]
+[mailtekst]
+
+Kies het juiste trefwoord uit de lijst.</code></pre></div><h3 id="D3">D3 · Nederlandse systeemrol</h3><p>Systeembericht</p><div class="command"><pre><code>Je verdeelt de binnenkomende e-mail van een reparatiedienst. Kies de afdeling die het verzoek van de klant moet afhandelen.</code></pre></div><p>Gebruikersbericht</p><div class="command"><pre><code>informatie = algemene vraag over diensten, prijzen of voorwaarden
+storing = eerste reparatie of monteursbezoek aanvragen
+planning = bestaande afspraak afstemmen, wijzigen of annuleren
+controle = probleem na een eerdere reparatie
+bestellen = los onderdeel zoeken, kopen, volgen of ruilen
+geld = bestaande factuur, betaling of terugbetaling
+service = meerdere verzoeken waarvoor verschillende afdelingen nodig zijn
+
+Klantmail:
+[onderwerp]
+[mailtekst]
+
+Kies het juiste trefwoord uit de lijst.</code></pre></div><h3 id="D4">D4 · Eerst de mail, dan de lijst</h3><div class="command"><pre><code>Klantmail:
+[onderwerp]
+[mailtekst]
+
+informatie = algemene vraag over diensten, prijzen of voorwaarden
+storing = eerste reparatie of monteursbezoek aanvragen
+planning = bestaande afspraak afstemmen, wijzigen of annuleren
+controle = probleem na een eerdere reparatie
+bestellen = los onderdeel zoeken, kopen, volgen of ruilen
+geld = bestaande factuur, betaling of terugbetaling
+service = meerdere verzoeken waarvoor verschillende afdelingen nodig zijn
+
+Kies het juiste trefwoord uit de lijst.</code></pre></div><h3 id="D5">D5 · Beslisregels voor twijfelgevallen</h3><div class="command"><pre><code>informatie = algemene vraag over diensten, prijzen of voorwaarden
+storing = eerste reparatie of monteursbezoek aanvragen
+planning = bestaande afspraak afstemmen, wijzigen of annuleren
+controle = probleem na een eerdere reparatie
+bestellen = los onderdeel zoeken, kopen, volgen of ruilen
+geld = bestaande factuur, betaling of terugbetaling
+service = meerdere verzoeken waarvoor verschillende afdelingen nodig zijn
+
+Kijk wat de klant wil laten doen. Zijn er twee verzoeken voor verschillende afdelingen? Kies dan service.
+Een vraag over prijzen in het algemeen hoort bij informatie. Een vraag over een bestaande rekening hoort bij geld.
+Gaat het om een eerdere reparatie die niet geholpen heeft? Kies controle. Is er al een afspraak en gaat het om het tijdstip? Kies planning.
+
+Klantmail:
+[onderwerp]
+[mailtekst]
+
+Kies het juiste trefwoord uit de lijst.</code></pre></div><h3 id="D6">D6 · Eén voorbeeld per afdeling</h3><div class="command"><pre><code>informatie = algemene vraag over diensten, prijzen of voorwaarden
+storing = eerste reparatie of monteursbezoek aanvragen
+planning = bestaande afspraak afstemmen, wijzigen of annuleren
+controle = probleem na een eerdere reparatie
+bestellen = los onderdeel zoeken, kopen, volgen of ruilen
+geld = bestaande factuur, betaling of terugbetaling
+service = meerdere verzoeken waarvoor verschillende afdelingen nodig zijn
+
+Voorbeelden
+Hoe lang geven jullie garantie? → informatie
+Mijn oven wordt niet warm. Kan er iemand komen? → storing
+Kan de monteur morgen een uur later komen? → planning
+Sinds jullie reparatie lekt de kraan opnieuw. → controle
+Verkopen jullie ook losse ovenroosters? → bestellen
+Mijn betaling staat er twee keer op. → geld
+Stuur mij een nieuw filter en verzet ook mijn afspraak. → service
+
+Klantmail:
+[onderwerp]
+[mailtekst]
+
+Kies het juiste trefwoord uit de lijst.</code></pre></div>
+    <p>De zeven korte voorbeelden in D6 zijn speciaal voor de instructie geschreven. Ze blijven voor iedere mail gelijk. Bij alle zes prompts passen de volledige trainingsmails en validatiemails binnen de limiet van 512 tokens. De zeven antwoorden passen inclusief de voorafgaande spatie elk in één token.</p></section>
+    <section class="chapter"><h2>Hoe kiezen we de beste prompt?</h2>
+    <p>We gebruiken de bestaande 1.000 validatiemails. Bij 935 daarvan hoort een afdeling. De overige 65 moeten naar een medewerker. Per proef meten we eerst het percentage goede eerste keuzes op de 935 duidelijke mails. Daarna proberen we alle drempels van 0% tot en met 100% in stappen van één procentpunt.</p>
+    <p>Een verkeerde automatische doorverwijzing kost vijf strafpunten en een onnodige handmatige beoordeling één. Een terechte handmatige beoordeling kost niets. We kiezen de drempel met de minste strafpunten. Bij gelijke stand telt eerst het kleinste aantal verkeerd doorgestuurde mails en dan de laagste drempel.</p>
+    <p>We rangschikken D2 tot en met D6 op strafpunten. Bij gelijke stand kiezen we achtereenvolgens minder verkeerde doorverwijzingen, meer goede eerste keuzes en het laagste proefnummer. Zo kunnen we ook onderscheid maken als meerdere varianten een nul halen. Het cijfer is 10 × (935 − strafpunten) ÷ 935, met nul als ondergrens.</p>
+    <p><strong>Voorwaarde voor opnieuw trainen.</strong> De beste nieuwe prompt moet minder strafpunten opleveren dan D1 én minder dan 935. Als alle nieuwe prompts alles naar een medewerker sturen, slaan we E3 en F5 over. We meten dan wel of de beste nieuwe prompt de bestaande adapter helpt.</p></section>
+    <section class="chapter" id="E"><h2>E · Dezelfde adapter of opnieuw trainen?</h2>
+    <p>In E1 gebruiken we de oorspronkelijke prompt met de <a href="zeven-B2.html">LoRA-adapter van stap 1.500</a>. In E2 veranderen we alleen de prompt. De adapter blijft gelijk. We bepalen voor beide de drempel op de validatieset.</p>
+    <p>Als de nieuwe prompt aan de voorwaarde voldoet, trainen we in E3 een nieuwe LoRA-adapter vanaf de originele Qwen. We houden dezelfde 20.000 trainingsmails, volgorde en trainingsinstellingen aan. We wijzigen alleen de prompt. We controleren na elke 100 stappen, bewaren de beste versie en stoppen na minimaal één ronde van 2.500 stappen zodra vijf controles achter elkaar geen verbetering hebben opgeleverd. De bovengrens blijft 50.000 stappen.</p>
+    <p>De vorige LoRA-training duurde 42 minuten en 19 seconden. Voor E3 schatten we 45 tot 120 minuten. Een langere prompt of extra trainingsrondes kunnen de proef langer laten duren.</p></section>
+    <section class="chapter" id="F"><h2>F · De eindtest op 1.000 nieuwe mails</h2>
+    <p>We hebben de fouten van de vorige eindtest al bekeken. Daarom reserveren we voor deze vergelijking een nieuwe set met dezelfde verdeling per afdeling, inclusief 65 mails die handmatige beoordeling vereisen. We controleren de set op overlap met de trainingsmails, validatiemails, eerdere eindtest en promptvoorbeelden. Vóór de eerste eindmeting leggen we de set, de gekozen prompt, de modellen en alle drempels vast.</p>
+    <ul class="use-cases">
+      <li><strong>F1 en F2.</strong> Hoeveel wint het basismodel met alleen de nieuwe prompt?</li>
+      <li><strong>F3 en F4.</strong> Helpt dezelfde wijziging ook bij de bestaande LoRA-adapter?</li>
+      <li><strong>F2 en F4.</strong> Welk verschil maakt de bestaande adapter bij dezelfde nieuwe prompt?</li>
+      <li><strong>F4 en F5.</strong> Wat levert opnieuw trainen op ten opzichte van hergebruik van de adapter?</li>
+      <li><strong>F2 en F5.</strong> Hoeveel beter werkt een model dat met de nieuwe prompt is getraind dan het basismodel met diezelfde prompt?</li>
+    </ul>
+    <p>Na elke proef werken we de wachtrij bij. We tonen het percentage goede eerste keuzes, de drempel, automatisch goed en fout doorgestuurde mails, handmatige beoordelingen, het cijfer en de duur. Per proef splitsen we handmatig werk uit in terecht en onnodig en tonen we de resultaten per afdeling, de mediane rekentijd en het piekgeheugen. Bij E3 komen ook de beste stap, de uitgevoerde stappen en de validatiegrafiek.</p>
+    <p><a href="./#promptproeven">Naar de wachtrij</a></p></section>
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+</body>
+</html>

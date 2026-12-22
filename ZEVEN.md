@@ -25,3 +25,13 @@ A1 tot A3 bepalen de nulmetingen. B1 tot B3 leren elk vanaf de originele gewicht
 ```
 
 Dit werkt de lokale wachtrij en detailpagina’s bij. Na publicatie op de oorspronkelijke GitHub Pages-site verifieert controleer_zeven.py de revisie en de inhoud van de pagina’s.
+
+## Vervolg met zes Nederlandse prompts
+
+Het [vervolgplan](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/testplan-prompts.html) en de [wachtrij D1–F5](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/#promptproeven) staan los van de afgeronde reeks. De vaste prompts en volgorde staan in `plan_prompt_zeven.py`. Dit publicatiescript start geen metingen.
+
+```sh
+.venv/bin/python plan_prompt_zeven.py
+```
+
+Zonder lokale voortgang staan twaalf proeven in de wachtrij en zijn E3 en F5 voorwaardelijk. De publicatie leest desgewenst `proef/prompt-zeven/voortgang.json`, met per proefnummer een object met `status` en eventueel `direct`, `drempel`, `goed`, `fout`, `handmatig`, `cijfer`, `duur` en `pagina`. De oorspronkelijke uitkomsten en de adapter van B2 blijven apart in `proef/zeven`.
