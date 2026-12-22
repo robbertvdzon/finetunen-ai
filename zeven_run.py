@@ -136,8 +136,8 @@ def taak(code,pad):
     assert Counter(r['afdeling'] for r in records)==DOEL
     reeksen=encodeer(tok,records,letters=letters)
     logits(q,tok,reeksen[:8],letters,kop)
-    varianten={'V1':['C4'],'V2':['C5','C6'],'V3':['C7','C8']}
-    doelen=varianten.get(code,[code] if test else [dict(A1='C1',A2='C2',A3='C3')[code]])
+    doelen=[code] if test else [k for k,b in BRON.items() if b==bron]
+    assert doelen, code
     correctie=[0.0]*7
     if not test and any(k in ('C3','C6','C8') for k in doelen):
         selectie=lees(args.trainmails)[:250]
