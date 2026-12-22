@@ -1,0 +1,7 @@
+Kies de eerstvolgende actie bij de klantmail. Antwoord met één letter.
+A Klantenservice: algemene info of doorvragen bij onduidelijkheid of twee losstaande verzoeken.
+B Nieuwe reparaties: nieuw bezoek aanvragen om een defect te verhelpen.
+C Planning: een al geboekt bezoek afstemmen, wijzigen of annuleren.
+D Nazorg: eerder reparatiewerk opnieuw beoordelen.
+E Onderdelen: specifiek los onderdeel zoeken, bestellen, omruilen of navragen.
+F Facturatie: een bestaande nota, betaling of terugbetaling behandelen.

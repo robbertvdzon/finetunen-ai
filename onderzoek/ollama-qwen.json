@@ -1,0 +1,4885 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "revisie": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "training": {
+    "mails": 4200,
+    "validatiemails": 250,
+    "updates": 250,
+    "rank": 8,
+    "schaal": 20
+  },
+  "omgeving": {
+    "mac": "Apple M1 Max",
+    "ollama": "0.40.21",
+    "formaat": "GGUF F16",
+    "context": 2048
+  },
+  "metingen": [
+    {
+      "model": "reparatiemail-basis",
+      "drempel": 64,
+      "zonder_drempel": {
+        "goed": 49,
+        "totaal": 300,
+        "aantallen": {
+          "goed_specialist": 49,
+          "verkeerde_specialist": 249,
+          "onnodig_klantenservice": 2
+        },
+        "ongeldige_codes": 0,
+        "mediaan_ms": 25.6,
+        "foutpunten": 1247,
+        "foutpunten_per_100": 415.7,
+        "resultaten": [
+          {
+            "id": "eindtest-0001",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.26910550794771965,
+            "ms": 24.83
+          },
+          {
+            "id": "eindtest-0002",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.35164383369792257,
+            "ms": 26.14
+          },
+          {
+            "id": "eindtest-0003",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.31888749527216376,
+            "ms": 25.12
+          },
+          {
+            "id": "eindtest-0004",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.2771319816157811,
+            "ms": 21.38
+          },
+          {
+            "id": "eindtest-0005",
+            "verwacht": "planning",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.350307396287997,
+            "ms": 25.53
+          },
+          {
+            "id": "eindtest-0006",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.41772134014947176,
+            "ms": 25.76
+          },
+          {
+            "id": "eindtest-0007",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.29544699900980603,
+            "ms": 25.45
+          },
+          {
+            "id": "eindtest-0008",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.26664125605931915,
+            "ms": 25.35
+          },
+          {
+            "id": "eindtest-0009",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3994513826838702,
+            "ms": 28.15
+          },
+          {
+            "id": "eindtest-0010",
+            "verwacht": "facturatie",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.2622642987885966,
+            "ms": 25.33
+          },
+          {
+            "id": "eindtest-0011",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3134324198577102,
+            "ms": 25.64
+          },
+          {
+            "id": "eindtest-0012",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.27385879542226443,
+            "ms": 21.48
+          },
+          {
+            "id": "eindtest-0013",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3985033573754534,
+            "ms": 25.92
+          },
+          {
+            "id": "eindtest-0014",
+            "verwacht": "klantenservice",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.2628824969703032,
+            "ms": 24.99
+          },
+          {
+            "id": "eindtest-0015",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.32077446256073483,
+            "ms": 26.28
+          },
+          {
+            "id": "eindtest-0016",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.3858523065874858,
+            "ms": 21.67
+          },
+          {
+            "id": "eindtest-0017",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4447679477433266,
+            "ms": 28.06
+          },
+          {
+            "id": "eindtest-0018",
+            "verwacht": "planning",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.2510503769506062,
+            "ms": 26.75
+          },
+          {
+            "id": "eindtest-0019",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.2642405480370877,
+            "ms": 25.07
+          },
+          {
+            "id": "eindtest-0020",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.28979177687684426,
+            "ms": 26.15
+          },
+          {
+            "id": "eindtest-0021",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.32693880432560113,
+            "ms": 24.82
+          },
+          {
+            "id": "eindtest-0022",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.1799236443164348,
+            "ms": 28.5
+          },
+          {
+            "id": "eindtest-0023",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.46753039293803217,
+            "ms": 25.68
+          },
+          {
+            "id": "eindtest-0024",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4865170059420443,
+            "ms": 26.37
+          },
+          {
+            "id": "eindtest-0025",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.34597995958097333,
+            "ms": 26.48
+          },
+          {
+            "id": "eindtest-0026",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3054085490331906,
+            "ms": 25.24
+          },
+          {
+            "id": "eindtest-0027",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.4651326173677058,
+            "ms": 25.47
+          },
+          {
+            "id": "eindtest-0028",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.5018281890023404,
+            "ms": 26.24
+          },
+          {
+            "id": "eindtest-0029",
+            "verwacht": "klantenservice",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.13862779948481666,
+            "ms": 26.46
+          },
+          {
+            "id": "eindtest-0030",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.24300961830731538,
+            "ms": 25.83
+          },
+          {
+            "id": "eindtest-0031",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3324695050898019,
+            "ms": 22.07
+          },
+          {
+            "id": "eindtest-0032",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2345536395398066,
+            "ms": 26.16
+          },
+          {
+            "id": "eindtest-0033",
+            "verwacht": "facturatie",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.28789271816631024,
+            "ms": 25.37
+          },
+          {
+            "id": "eindtest-0034",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3176482088512857,
+            "ms": 25.09
+          },
+          {
+            "id": "eindtest-0035",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.30528853697239094,
+            "ms": 25.45
+          },
+          {
+            "id": "eindtest-0036",
+            "verwacht": "klantenservice",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.47612341407877723,
+            "ms": 25.47
+          },
+          {
+            "id": "eindtest-0037",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2874056909174359,
+            "ms": 21.87
+          },
+          {
+            "id": "eindtest-0038",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.23195056932510744,
+            "ms": 21.43
+          },
+          {
+            "id": "eindtest-0039",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.439182404503941,
+            "ms": 28.53
+          },
+          {
+            "id": "eindtest-0040",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.35044949226519506,
+            "ms": 25.15
+          },
+          {
+            "id": "eindtest-0041",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.27434585694654107,
+            "ms": 21.55
+          },
+          {
+            "id": "eindtest-0042",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.3370905217174798,
+            "ms": 25.68
+          },
+          {
+            "id": "eindtest-0043",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.28818767354701236,
+            "ms": 25.97
+          },
+          {
+            "id": "eindtest-0044",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.28244952851748706,
+            "ms": 25.1
+          },
+          {
+            "id": "eindtest-0045",
+            "verwacht": "planning",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.23379639519296833,
+            "ms": 25.44
+          },
+          {
+            "id": "eindtest-0046",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.6815359069794212,
+            "ms": 21.4
+          },
+          {
+            "id": "eindtest-0047",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.33094198463831903,
+            "ms": 28.11
+          },
+          {
+            "id": "eindtest-0048",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.47765904129027303,
+            "ms": 25.6
+          },
+          {
+            "id": "eindtest-0049",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3475799151525943,
+            "ms": 25.71
+          },
+          {
+            "id": "eindtest-0050",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.5236783044203263,
+            "ms": 25.71
+          },
+          {
+            "id": "eindtest-0051",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.39785557957872825,
+            "ms": 25.92
+          },
+          {
+            "id": "eindtest-0052",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.25238647327100466,
+            "ms": 25.37
+          },
+          {
+            "id": "eindtest-0053",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4210109693199674,
+            "ms": 25.18
+          },
+          {
+            "id": "eindtest-0054",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.30481379287250293,
+            "ms": 25.56
+          },
+          {
+            "id": "eindtest-0055",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3681007544080832,
+            "ms": 26.15
+          },
+          {
+            "id": "eindtest-0056",
+            "verwacht": "facturatie",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.2482476534995657,
+            "ms": 25.22
+          },
+          {
+            "id": "eindtest-0057",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.33470980959599395,
+            "ms": 21.93
+          },
+          {
+            "id": "eindtest-0058",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.262111241991195,
+            "ms": 25.42
+          },
+          {
+            "id": "eindtest-0059",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.292500385813909,
+            "ms": 28.28
+          },
+          {
+            "id": "eindtest-0060",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.36681137978987693,
+            "ms": 25.28
+          },
+          {
+            "id": "eindtest-0061",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.3114085448025714,
+            "ms": 25.28
+          },
+          {
+            "id": "eindtest-0062",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.42312896051588006,
+            "ms": 26.3
+          },
+          {
+            "id": "eindtest-0063",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.19063534591153805,
+            "ms": 25.72
+          },
+          {
+            "id": "eindtest-0064",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.42474893685332976,
+            "ms": 29.52
+          },
+          {
+            "id": "eindtest-0065",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.42846985437190166,
+            "ms": 26.58
+          },
+          {
+            "id": "eindtest-0066",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.5462151743858201,
+            "ms": 25.73
+          },
+          {
+            "id": "eindtest-0067",
+            "verwacht": "nazorg",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.28207008018299695,
+            "ms": 26.31
+          },
+          {
+            "id": "eindtest-0068",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.2671722944162463,
+            "ms": 21.63
+          },
+          {
+            "id": "eindtest-0069",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.24095437509429712,
+            "ms": 25.41
+          },
+          {
+            "id": "eindtest-0070",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.37407281851677304,
+            "ms": 28.36
+          },
+          {
+            "id": "eindtest-0071",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3029302043687165,
+            "ms": 25.25
+          },
+          {
+            "id": "eindtest-0072",
+            "verwacht": "nazorg",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.3079780559059161,
+            "ms": 25.56
+          },
+          {
+            "id": "eindtest-0073",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.2952480024646086,
+            "ms": 21.39
+          },
+          {
+            "id": "eindtest-0074",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.22369224278715139,
+            "ms": 25.1
+          },
+          {
+            "id": "eindtest-0075",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3863544162314233,
+            "ms": 28.12
+          },
+          {
+            "id": "eindtest-0076",
+            "verwacht": "nazorg",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.27423844345172893,
+            "ms": 25.12
+          },
+          {
+            "id": "eindtest-0077",
+            "verwacht": "facturatie",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.27343921772439034,
+            "ms": 21.54
+          },
+          {
+            "id": "eindtest-0078",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.2887232786444001,
+            "ms": 25.07
+          },
+          {
+            "id": "eindtest-0079",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.26797064395575804,
+            "ms": 25.42
+          },
+          {
+            "id": "eindtest-0080",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.24869799994838568,
+            "ms": 25.75
+          },
+          {
+            "id": "eindtest-0081",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.3694940182331747,
+            "ms": 21.71
+          },
+          {
+            "id": "eindtest-0082",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2912405090273311,
+            "ms": 26.37
+          },
+          {
+            "id": "eindtest-0083",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.329231391368629,
+            "ms": 25.64
+          },
+          {
+            "id": "eindtest-0084",
+            "verwacht": "nazorg",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.31304881384646827,
+            "ms": 26.09
+          },
+          {
+            "id": "eindtest-0085",
+            "verwacht": "klantenservice",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.35244804977855754,
+            "ms": 25.81
+          },
+          {
+            "id": "eindtest-0086",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.33560649590383235,
+            "ms": 25.57
+          },
+          {
+            "id": "eindtest-0087",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.2793135790937118,
+            "ms": 25.61
+          },
+          {
+            "id": "eindtest-0088",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.3148278136217616,
+            "ms": 24.49
+          },
+          {
+            "id": "eindtest-0089",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2717254390824774,
+            "ms": 25.12
+          },
+          {
+            "id": "eindtest-0090",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3628832001428828,
+            "ms": 25.37
+          },
+          {
+            "id": "eindtest-0091",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.23851990292753286,
+            "ms": 20.91
+          },
+          {
+            "id": "eindtest-0092",
+            "verwacht": "facturatie",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.28440932625795046,
+            "ms": 21.33
+          },
+          {
+            "id": "eindtest-0093",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.41380451988280914,
+            "ms": 24.56
+          },
+          {
+            "id": "eindtest-0094",
+            "verwacht": "nazorg",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.27750121434489095,
+            "ms": 24.52
+          },
+          {
+            "id": "eindtest-0095",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3221424760113225,
+            "ms": 24.41
+          },
+          {
+            "id": "eindtest-0096",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3177588743799663,
+            "ms": 25.11
+          },
+          {
+            "id": "eindtest-0097",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3868739892712809,
+            "ms": 26.67
+          },
+          {
+            "id": "eindtest-0098",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.26862589258461067,
+            "ms": 20.57
+          },
+          {
+            "id": "eindtest-0099",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.42632190191020836,
+            "ms": 25.75
+          },
+          {
+            "id": "eindtest-0100",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3240426393505898,
+            "ms": 24.75
+          },
+          {
+            "id": "eindtest-0101",
+            "verwacht": "planning",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.3191376897905731,
+            "ms": 26.59
+          },
+          {
+            "id": "eindtest-0102",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.40062830932752014,
+            "ms": 25.99
+          },
+          {
+            "id": "eindtest-0103",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.38849923642838696,
+            "ms": 25.2
+          },
+          {
+            "id": "eindtest-0104",
+            "verwacht": "facturatie",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.28045883234750996,
+            "ms": 21.19
+          },
+          {
+            "id": "eindtest-0105",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2746498180032215,
+            "ms": 25.7
+          },
+          {
+            "id": "eindtest-0106",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4021977385918973,
+            "ms": 26.47
+          },
+          {
+            "id": "eindtest-0107",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4407914538213323,
+            "ms": 28.18
+          },
+          {
+            "id": "eindtest-0108",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.23783971479342855,
+            "ms": 21.31
+          },
+          {
+            "id": "eindtest-0109",
+            "verwacht": "onderdelen",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.21125823540262448,
+            "ms": 28.56
+          },
+          {
+            "id": "eindtest-0110",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.46184768661357944,
+            "ms": 25.62
+          },
+          {
+            "id": "eindtest-0111",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.28855471165485336,
+            "ms": 26.17
+          },
+          {
+            "id": "eindtest-0112",
+            "verwacht": "nazorg",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.35596046084007776,
+            "ms": 25.63
+          },
+          {
+            "id": "eindtest-0113",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3753116062098001,
+            "ms": 26.06
+          },
+          {
+            "id": "eindtest-0114",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.42699357961416456,
+            "ms": 26.28
+          },
+          {
+            "id": "eindtest-0115",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4742281193052403,
+            "ms": 26.12
+          },
+          {
+            "id": "eindtest-0116",
+            "verwacht": "nazorg",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.2544948087298031,
+            "ms": 28.81
+          },
+          {
+            "id": "eindtest-0117",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2927615647802655,
+            "ms": 25.23
+          },
+          {
+            "id": "eindtest-0118",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.35870456897842423,
+            "ms": 28.58
+          },
+          {
+            "id": "eindtest-0119",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.27517446609099505,
+            "ms": 26.24
+          },
+          {
+            "id": "eindtest-0120",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.24830782422641787,
+            "ms": 24.97
+          },
+          {
+            "id": "eindtest-0121",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.31251472225976157,
+            "ms": 26.43
+          },
+          {
+            "id": "eindtest-0122",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.26263864353328553,
+            "ms": 21.9
+          },
+          {
+            "id": "eindtest-0123",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.3155578744640078,
+            "ms": 21.47
+          },
+          {
+            "id": "eindtest-0124",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.27722849863901444,
+            "ms": 24.99
+          },
+          {
+            "id": "eindtest-0125",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3188607723026411,
+            "ms": 26.42
+          },
+          {
+            "id": "eindtest-0126",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.23841077058855167,
+            "ms": 25.34
+          },
+          {
+            "id": "eindtest-0127",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.29824209730622925,
+            "ms": 25.03
+          },
+          {
+            "id": "eindtest-0128",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.23762036607878664,
+            "ms": 28.32
+          },
+          {
+            "id": "eindtest-0129",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.2576764653313588,
+            "ms": 25.53
+          },
+          {
+            "id": "eindtest-0130",
+            "verwacht": "planning",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.21353073074070694,
+            "ms": 25.67
+          },
+          {
+            "id": "eindtest-0131",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4454706523716033,
+            "ms": 25.62
+          },
+          {
+            "id": "eindtest-0132",
+            "verwacht": "onderdelen",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.3180540193229944,
+            "ms": 25.66
+          },
+          {
+            "id": "eindtest-0133",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.30099262173143937,
+            "ms": 28.45
+          },
+          {
+            "id": "eindtest-0134",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.27703312039037226,
+            "ms": 21.79
+          },
+          {
+            "id": "eindtest-0135",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4182515334884192,
+            "ms": 26.21
+          },
+          {
+            "id": "eindtest-0136",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.40731283621325587,
+            "ms": 28.92
+          },
+          {
+            "id": "eindtest-0137",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.35004465808259894,
+            "ms": 28.19
+          },
+          {
+            "id": "eindtest-0138",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.29038134836519125,
+            "ms": 21.18
+          },
+          {
+            "id": "eindtest-0139",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2600054792480467,
+            "ms": 25.02
+          },
+          {
+            "id": "eindtest-0140",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.3496988573839339,
+            "ms": 25.01
+          },
+          {
+            "id": "eindtest-0141",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.34183590790661456,
+            "ms": 21.59
+          },
+          {
+            "id": "eindtest-0142",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3771132597236289,
+            "ms": 25.51
+          },
+          {
+            "id": "eindtest-0143",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.2706709864528822,
+            "ms": 21.16
+          },
+          {
+            "id": "eindtest-0144",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3565722872746061,
+            "ms": 24.96
+          },
+          {
+            "id": "eindtest-0145",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3164757932366821,
+            "ms": 25.37
+          },
+          {
+            "id": "eindtest-0146",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3751584231918313,
+            "ms": 25.89
+          },
+          {
+            "id": "eindtest-0147",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3866407667703089,
+            "ms": 28.14
+          },
+          {
+            "id": "eindtest-0148",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.22819996776171564,
+            "ms": 25.08
+          },
+          {
+            "id": "eindtest-0149",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.29706583348369836,
+            "ms": 22.07
+          },
+          {
+            "id": "eindtest-0150",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.31311618067364316,
+            "ms": 30.63
+          },
+          {
+            "id": "eindtest-0151",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2533972425099411,
+            "ms": 25.7
+          },
+          {
+            "id": "eindtest-0152",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.34704147365240273,
+            "ms": 24.82
+          },
+          {
+            "id": "eindtest-0153",
+            "verwacht": "klantenservice",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.2937479933150362,
+            "ms": 21.49
+          },
+          {
+            "id": "eindtest-0154",
+            "verwacht": "planning",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.28390003264667585,
+            "ms": 25.2
+          },
+          {
+            "id": "eindtest-0155",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.29525887832304315,
+            "ms": 26.08
+          },
+          {
+            "id": "eindtest-0156",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.2912157557359313,
+            "ms": 25.74
+          },
+          {
+            "id": "eindtest-0157",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3419070240805981,
+            "ms": 25.84
+          },
+          {
+            "id": "eindtest-0158",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4253515036167907,
+            "ms": 26.4
+          },
+          {
+            "id": "eindtest-0159",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.25603632835653534,
+            "ms": 24.92
+          },
+          {
+            "id": "eindtest-0160",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.3394824205724262,
+            "ms": 25.52
+          },
+          {
+            "id": "eindtest-0161",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.37372502147316894,
+            "ms": 26.28
+          },
+          {
+            "id": "eindtest-0162",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3237368043066849,
+            "ms": 25.74
+          },
+          {
+            "id": "eindtest-0163",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3283609760878247,
+            "ms": 28.52
+          },
+          {
+            "id": "eindtest-0164",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.38195994303135605,
+            "ms": 25.81
+          },
+          {
+            "id": "eindtest-0165",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4928094060094896,
+            "ms": 25.01
+          },
+          {
+            "id": "eindtest-0166",
+            "verwacht": "nazorg",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.3486188667858006,
+            "ms": 21.57
+          },
+          {
+            "id": "eindtest-0167",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.2734683605437061,
+            "ms": 26.46
+          },
+          {
+            "id": "eindtest-0168",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.34154251152590803,
+            "ms": 28.34
+          },
+          {
+            "id": "eindtest-0169",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.38239603532646527,
+            "ms": 25.84
+          },
+          {
+            "id": "eindtest-0170",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2899722661486577,
+            "ms": 29.16
+          },
+          {
+            "id": "eindtest-0171",
+            "verwacht": "planning",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.274426681854176,
+            "ms": 21.42
+          },
+          {
+            "id": "eindtest-0172",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.46230008736119793,
+            "ms": 26.02
+          },
+          {
+            "id": "eindtest-0173",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2802250305011766,
+            "ms": 25.8
+          },
+          {
+            "id": "eindtest-0174",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.33352336073812966,
+            "ms": 26.66
+          },
+          {
+            "id": "eindtest-0175",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.5235205743448104,
+            "ms": 25.99
+          },
+          {
+            "id": "eindtest-0176",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.39215797263111507,
+            "ms": 24.59
+          },
+          {
+            "id": "eindtest-0177",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.5545824635417536,
+            "ms": 25.54
+          },
+          {
+            "id": "eindtest-0178",
+            "verwacht": "klantenservice",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.19080167822148003,
+            "ms": 26.16
+          },
+          {
+            "id": "eindtest-0179",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.3686970095351155,
+            "ms": 25.1
+          },
+          {
+            "id": "eindtest-0180",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "klantenservice",
+            "code": "A",
+            "score": 0.23542318392253575,
+            "ms": 25.68
+          },
+          {
+            "id": "eindtest-0181",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.30748300087592706,
+            "ms": 21.61
+          },
+          {
+            "id": "eindtest-0182",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.30131554547784256,
+            "ms": 25.89
+          },
+          {
+            "id": "eindtest-0183",
+            "verwacht": "nazorg",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.28141608623633474,
+            "ms": 25.53
+          },
+          {
+            "id": "eindtest-0184",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.330909004945691,
+            "ms": 24.99
+          },
+          {
+            "id": "eindtest-0185",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.39055985516433805,
+            "ms": 25.84
+          },
+          {
+            "id": "eindtest-0186",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.24002848826255688,
+            "ms": 25.38
+          },
+          {
+            "id": "eindtest-0187",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.2790509577961321,
+            "ms": 21.44
+          },
+          {
+            "id": "eindtest-0188",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.3180309678422226,
+            "ms": 25.55
+          },
+          {
+            "id": "eindtest-0189",
+            "verwacht": "nazorg",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.21017108123091646,
+            "ms": 24.79
+          },
+          {
+            "id": "eindtest-0190",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.37425511432801123,
+            "ms": 29.0
+          },
+          {
+            "id": "eindtest-0191",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3457534803099459,
+            "ms": 25.75
+          },
+          {
+            "id": "eindtest-0192",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "klantenservice",
+            "code": "A",
+            "score": 0.29149562862867784,
+            "ms": 26.31
+          },
+          {
+            "id": "eindtest-0193",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.45562947544263716,
+            "ms": 26.07
+          },
+          {
+            "id": "eindtest-0194",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.41207940368559137,
+            "ms": 25.87
+          },
+          {
+            "id": "eindtest-0195",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.24731791619567747,
+            "ms": 25.05
+          },
+          {
+            "id": "eindtest-0196",
+            "verwacht": "facturatie",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.448374282181163,
+            "ms": 21.43
+          },
+          {
+            "id": "eindtest-0197",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2690972635457722,
+            "ms": 25.77
+          },
+          {
+            "id": "eindtest-0198",
+            "verwacht": "klantenservice",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.24106912606533204,
+            "ms": 24.91
+          },
+          {
+            "id": "eindtest-0199",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4768480025643595,
+            "ms": 26.32
+          },
+          {
+            "id": "eindtest-0200",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4390429801028814,
+            "ms": 25.67
+          },
+          {
+            "id": "eindtest-0201",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.312232422277429,
+            "ms": 25.86
+          },
+          {
+            "id": "eindtest-0202",
+            "verwacht": "planning",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.2776712020600129,
+            "ms": 25.15
+          },
+          {
+            "id": "eindtest-0203",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3489613947554429,
+            "ms": 25.62
+          },
+          {
+            "id": "eindtest-0204",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4028455027317212,
+            "ms": 25.76
+          },
+          {
+            "id": "eindtest-0205",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.36188447108168376,
+            "ms": 25.93
+          },
+          {
+            "id": "eindtest-0206",
+            "verwacht": "onderdelen",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.35201140564529915,
+            "ms": 25.5
+          },
+          {
+            "id": "eindtest-0207",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.29451668576193235,
+            "ms": 28.56
+          },
+          {
+            "id": "eindtest-0208",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3910639183679936,
+            "ms": 26.71
+          },
+          {
+            "id": "eindtest-0209",
+            "verwacht": "nazorg",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.21264696510505504,
+            "ms": 28.42
+          },
+          {
+            "id": "eindtest-0210",
+            "verwacht": "nazorg",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.2573024758496538,
+            "ms": 25.62
+          },
+          {
+            "id": "eindtest-0211",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3081760071205546,
+            "ms": 26.35
+          },
+          {
+            "id": "eindtest-0212",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.2906436495142604,
+            "ms": 21.6
+          },
+          {
+            "id": "eindtest-0213",
+            "verwacht": "facturatie",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.253933687134465,
+            "ms": 21.6
+          },
+          {
+            "id": "eindtest-0214",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.23323319459519126,
+            "ms": 25.83
+          },
+          {
+            "id": "eindtest-0215",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.3053205646943309,
+            "ms": 25.65
+          },
+          {
+            "id": "eindtest-0216",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.23672416523932666,
+            "ms": 26.16
+          },
+          {
+            "id": "eindtest-0217",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.3093443360820444,
+            "ms": 24.99
+          },
+          {
+            "id": "eindtest-0218",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.34553316309181387,
+            "ms": 25.26
+          },
+          {
+            "id": "eindtest-0219",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.30258304121178714,
+            "ms": 25.53
+          },
+          {
+            "id": "eindtest-0220",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.5224961124976046,
+            "ms": 25.94
+          },
+          {
+            "id": "eindtest-0221",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3783167214744754,
+            "ms": 25.53
+          },
+          {
+            "id": "eindtest-0222",
+            "verwacht": "facturatie",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.30499022194186215,
+            "ms": 24.92
+          },
+          {
+            "id": "eindtest-0223",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.2784803738790646,
+            "ms": 26.23
+          },
+          {
+            "id": "eindtest-0224",
+            "verwacht": "klantenservice",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.2689228429948919,
+            "ms": 25.08
+          },
+          {
+            "id": "eindtest-0225",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.30218627127883085,
+            "ms": 28.2
+          },
+          {
+            "id": "eindtest-0226",
+            "verwacht": "klantenservice",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.2756968298025684,
+            "ms": 30.06
+          },
+          {
+            "id": "eindtest-0227",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2851251641821774,
+            "ms": 20.69
+          },
+          {
+            "id": "eindtest-0228",
+            "verwacht": "klantenservice",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.22922178353134368,
+            "ms": 21.06
+          },
+          {
+            "id": "eindtest-0229",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.28526778607942666,
+            "ms": 19.3
+          },
+          {
+            "id": "eindtest-0230",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.41515592867092177,
+            "ms": 28.58
+          },
+          {
+            "id": "eindtest-0231",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2984616125780875,
+            "ms": 26.1
+          },
+          {
+            "id": "eindtest-0232",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4624300561035645,
+            "ms": 26.4
+          },
+          {
+            "id": "eindtest-0233",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.27119495231138574,
+            "ms": 20.94
+          },
+          {
+            "id": "eindtest-0234",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2852041668818455,
+            "ms": 20.81
+          },
+          {
+            "id": "eindtest-0235",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.36026994547269275,
+            "ms": 25.37
+          },
+          {
+            "id": "eindtest-0236",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.31814870715417465,
+            "ms": 21.36
+          },
+          {
+            "id": "eindtest-0237",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.25575604658208423,
+            "ms": 22.99
+          },
+          {
+            "id": "eindtest-0238",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.37829248160973755,
+            "ms": 24.97
+          },
+          {
+            "id": "eindtest-0239",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.42719901697998275,
+            "ms": 25.25
+          },
+          {
+            "id": "eindtest-0240",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.32002367272876575,
+            "ms": 25.46
+          },
+          {
+            "id": "eindtest-0241",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.44682386127424933,
+            "ms": 25.98
+          },
+          {
+            "id": "eindtest-0242",
+            "verwacht": "facturatie",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.2350869854167711,
+            "ms": 24.5
+          },
+          {
+            "id": "eindtest-0243",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4474880432387371,
+            "ms": 25.06
+          },
+          {
+            "id": "eindtest-0244",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4539273264346568,
+            "ms": 30.54
+          },
+          {
+            "id": "eindtest-0245",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.41133398804706617,
+            "ms": 27.52
+          },
+          {
+            "id": "eindtest-0246",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2992818821532472,
+            "ms": 25.06
+          },
+          {
+            "id": "eindtest-0247",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.42169257731942,
+            "ms": 25.15
+          },
+          {
+            "id": "eindtest-0248",
+            "verwacht": "nazorg",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.2735286771370913,
+            "ms": 25.45
+          },
+          {
+            "id": "eindtest-0249",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.42099947632899426,
+            "ms": 25.63
+          },
+          {
+            "id": "eindtest-0250",
+            "verwacht": "onderdelen",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.2744508914372184,
+            "ms": 24.99
+          },
+          {
+            "id": "eindtest-0251",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.5887788513859994,
+            "ms": 29.31
+          },
+          {
+            "id": "eindtest-0252",
+            "verwacht": "planning",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.3219375109602461,
+            "ms": 25.5
+          },
+          {
+            "id": "eindtest-0253",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.29547475369453974,
+            "ms": 28.33
+          },
+          {
+            "id": "eindtest-0254",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.28475410379625693,
+            "ms": 21.1
+          },
+          {
+            "id": "eindtest-0255",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2742164427730566,
+            "ms": 22.47
+          },
+          {
+            "id": "eindtest-0256",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3085488235920826,
+            "ms": 27.83
+          },
+          {
+            "id": "eindtest-0257",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4600104527800278,
+            "ms": 25.93
+          },
+          {
+            "id": "eindtest-0258",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.363829208708555,
+            "ms": 25.26
+          },
+          {
+            "id": "eindtest-0259",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.331614484189678,
+            "ms": 26.19
+          },
+          {
+            "id": "eindtest-0260",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.3279356034868539,
+            "ms": 27.01
+          },
+          {
+            "id": "eindtest-0261",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.25371918485974937,
+            "ms": 28.4
+          },
+          {
+            "id": "eindtest-0262",
+            "verwacht": "planning",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.26225964044319866,
+            "ms": 24.33
+          },
+          {
+            "id": "eindtest-0263",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2283040178741325,
+            "ms": 20.91
+          },
+          {
+            "id": "eindtest-0264",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4252568716751186,
+            "ms": 25.72
+          },
+          {
+            "id": "eindtest-0265",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3904448263923313,
+            "ms": 28.52
+          },
+          {
+            "id": "eindtest-0266",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.3175036291529947,
+            "ms": 21.92
+          },
+          {
+            "id": "eindtest-0267",
+            "verwacht": "planning",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.194534731141931,
+            "ms": 27.95
+          },
+          {
+            "id": "eindtest-0268",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.404978690505322,
+            "ms": 25.52
+          },
+          {
+            "id": "eindtest-0269",
+            "verwacht": "nazorg",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.3051841426497117,
+            "ms": 25.53
+          },
+          {
+            "id": "eindtest-0270",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.260583186288138,
+            "ms": 25.47
+          },
+          {
+            "id": "eindtest-0271",
+            "verwacht": "nazorg",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.36071089965301734,
+            "ms": 29.24
+          },
+          {
+            "id": "eindtest-0272",
+            "verwacht": "onderdelen",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.2894168859538581,
+            "ms": 25.11
+          },
+          {
+            "id": "eindtest-0273",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.3508281948596984,
+            "ms": 25.54
+          },
+          {
+            "id": "eindtest-0274",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2709036633067347,
+            "ms": 28.5
+          },
+          {
+            "id": "eindtest-0275",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.31932423684792277,
+            "ms": 29.49
+          },
+          {
+            "id": "eindtest-0276",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.41746345024276044,
+            "ms": 27.48
+          },
+          {
+            "id": "eindtest-0277",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.40381875657871963,
+            "ms": 26.67
+          },
+          {
+            "id": "eindtest-0278",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2840251458612764,
+            "ms": 25.93
+          },
+          {
+            "id": "eindtest-0279",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.2814203467898731,
+            "ms": 21.04
+          },
+          {
+            "id": "eindtest-0280",
+            "verwacht": "onderdelen",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.24003529840204715,
+            "ms": 28.19
+          },
+          {
+            "id": "eindtest-0281",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.4561354312824084,
+            "ms": 26.66
+          },
+          {
+            "id": "eindtest-0282",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.45787386043113154,
+            "ms": 25.58
+          },
+          {
+            "id": "eindtest-0283",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.426951969582684,
+            "ms": 26.23
+          },
+          {
+            "id": "eindtest-0284",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.35017445801043595,
+            "ms": 26.63
+          },
+          {
+            "id": "eindtest-0285",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3006700440665695,
+            "ms": 28.85
+          },
+          {
+            "id": "eindtest-0286",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.3084918904857387,
+            "ms": 25.58
+          },
+          {
+            "id": "eindtest-0287",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.2255296084595908,
+            "ms": 25.21
+          },
+          {
+            "id": "eindtest-0288",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4316777792175881,
+            "ms": 28.53
+          },
+          {
+            "id": "eindtest-0289",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.37098366937420973,
+            "ms": 27.06
+          },
+          {
+            "id": "eindtest-0290",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.428153698652175,
+            "ms": 25.93
+          },
+          {
+            "id": "eindtest-0291",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.2944232400991069,
+            "ms": 21.34
+          },
+          {
+            "id": "eindtest-0292",
+            "verwacht": "nazorg",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.2890350030364742,
+            "ms": 21.12
+          },
+          {
+            "id": "eindtest-0293",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.34211809592552617,
+            "ms": 26.41
+          },
+          {
+            "id": "eindtest-0294",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2962967042145548,
+            "ms": 25.11
+          },
+          {
+            "id": "eindtest-0295",
+            "verwacht": "facturatie",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.27088519163509944,
+            "ms": 25.03
+          },
+          {
+            "id": "eindtest-0296",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.28635650428439574,
+            "ms": 26.03
+          },
+          {
+            "id": "eindtest-0297",
+            "verwacht": "planning",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.2555792744201436,
+            "ms": 25.93
+          },
+          {
+            "id": "eindtest-0298",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.31198024019930093,
+            "ms": 27.84
+          },
+          {
+            "id": "eindtest-0299",
+            "verwacht": "planning",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.26511716140354213,
+            "ms": 25.23
+          },
+          {
+            "id": "eindtest-0300",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.34232387054122176,
+            "ms": 25.91
+          }
+        ]
+      },
+      "met_drempel": {
+        "goed": 51,
+        "totaal": 300,
+        "aantallen": {
+          "onnodig_klantenservice": 249,
+          "terecht_twijfel": 18,
+          "goed_klantenservice": 32,
+          "goed_specialist": 1
+        },
+        "ongeldige_codes": 0,
+        "mediaan_ms": 25.6,
+        "foutpunten": 249,
+        "foutpunten_per_100": 83.0
+      }
+    },
+    {
+      "model": "reparatiemail-getraind",
+      "drempel": 100,
+      "zonder_drempel": {
+        "goed": 185,
+        "totaal": 300,
+        "aantallen": {
+          "goed_specialist": 178,
+          "verkeerde_specialist": 115,
+          "goed_klantenservice": 6,
+          "terecht_twijfel": 1
+        },
+        "ongeldige_codes": 0,
+        "mediaan_ms": 25.9,
+        "foutpunten": 575,
+        "foutpunten_per_100": 191.7,
+        "resultaten": [
+          {
+            "id": "eindtest-0001",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9915229077984788,
+            "ms": 25.18
+          },
+          {
+            "id": "eindtest-0002",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8282703802946867,
+            "ms": 26.18
+          },
+          {
+            "id": "eindtest-0003",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9994283318693744,
+            "ms": 25.73
+          },
+          {
+            "id": "eindtest-0004",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.7332418637177057,
+            "ms": 22.22
+          },
+          {
+            "id": "eindtest-0005",
+            "verwacht": "planning",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9808071261798826,
+            "ms": 25.39
+          },
+          {
+            "id": "eindtest-0006",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9986214637177395,
+            "ms": 25.84
+          },
+          {
+            "id": "eindtest-0007",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.877190889002184,
+            "ms": 25.88
+          },
+          {
+            "id": "eindtest-0008",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9987877011629934,
+            "ms": 25.34
+          },
+          {
+            "id": "eindtest-0009",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9707880617091554,
+            "ms": 28.55
+          },
+          {
+            "id": "eindtest-0010",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9878928063273597,
+            "ms": 25.39
+          },
+          {
+            "id": "eindtest-0011",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9997453093412777,
+            "ms": 25.83
+          },
+          {
+            "id": "eindtest-0012",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9693333510317095,
+            "ms": 21.72
+          },
+          {
+            "id": "eindtest-0013",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9993575215491158,
+            "ms": 26.75
+          },
+          {
+            "id": "eindtest-0014",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8069055689405269,
+            "ms": 25.38
+          },
+          {
+            "id": "eindtest-0015",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9064457433712698,
+            "ms": 26.68
+          },
+          {
+            "id": "eindtest-0016",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.5374753511543652,
+            "ms": 21.74
+          },
+          {
+            "id": "eindtest-0017",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8300024281073137,
+            "ms": 28.69
+          },
+          {
+            "id": "eindtest-0018",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.7969647108124198,
+            "ms": 25.35
+          },
+          {
+            "id": "eindtest-0019",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.969249903301578,
+            "ms": 25.38
+          },
+          {
+            "id": "eindtest-0020",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9183021794878744,
+            "ms": 26.14
+          },
+          {
+            "id": "eindtest-0021",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9860655068486633,
+            "ms": 25.42
+          },
+          {
+            "id": "eindtest-0022",
+            "verwacht": "klantenservice",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9994712472204427,
+            "ms": 29.16
+          },
+          {
+            "id": "eindtest-0023",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.8387704538529676,
+            "ms": 25.84
+          },
+          {
+            "id": "eindtest-0024",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9995828270824899,
+            "ms": 26.58
+          },
+          {
+            "id": "eindtest-0025",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.7395827149203557,
+            "ms": 26.57
+          },
+          {
+            "id": "eindtest-0026",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9984295964485843,
+            "ms": 25.26
+          },
+          {
+            "id": "eindtest-0027",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9998168349250179,
+            "ms": 26.08
+          },
+          {
+            "id": "eindtest-0028",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9959737657664195,
+            "ms": 27.16
+          },
+          {
+            "id": "eindtest-0029",
+            "verwacht": "klantenservice",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.954069016708803,
+            "ms": 26.54
+          },
+          {
+            "id": "eindtest-0030",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.5670595119884145,
+            "ms": 25.21
+          },
+          {
+            "id": "eindtest-0031",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.999094486214248,
+            "ms": 21.18
+          },
+          {
+            "id": "eindtest-0032",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9472858309542572,
+            "ms": 26.65
+          },
+          {
+            "id": "eindtest-0033",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9932030440814219,
+            "ms": 25.39
+          },
+          {
+            "id": "eindtest-0034",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9981527924834671,
+            "ms": 25.32
+          },
+          {
+            "id": "eindtest-0035",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9545400730082358,
+            "ms": 26.08
+          },
+          {
+            "id": "eindtest-0036",
+            "verwacht": "klantenservice",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9565013648318924,
+            "ms": 25.16
+          },
+          {
+            "id": "eindtest-0037",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9848034382895507,
+            "ms": 21.7
+          },
+          {
+            "id": "eindtest-0038",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8941032275045976,
+            "ms": 21.69
+          },
+          {
+            "id": "eindtest-0039",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9834282989949913,
+            "ms": 29.1
+          },
+          {
+            "id": "eindtest-0040",
+            "verwacht": "planning",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9811789388417033,
+            "ms": 25.54
+          },
+          {
+            "id": "eindtest-0041",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8552499442668215,
+            "ms": 21.83
+          },
+          {
+            "id": "eindtest-0042",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9970337152076278,
+            "ms": 25.96
+          },
+          {
+            "id": "eindtest-0043",
+            "verwacht": "klantenservice",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9995135069002272,
+            "ms": 25.86
+          },
+          {
+            "id": "eindtest-0044",
+            "verwacht": "klantenservice",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9866874813098713,
+            "ms": 25.41
+          },
+          {
+            "id": "eindtest-0045",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9906637666859586,
+            "ms": 25.55
+          },
+          {
+            "id": "eindtest-0046",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9993708729935783,
+            "ms": 21.51
+          },
+          {
+            "id": "eindtest-0047",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8559263305500091,
+            "ms": 29.23
+          },
+          {
+            "id": "eindtest-0048",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9998764991776763,
+            "ms": 26.32
+          },
+          {
+            "id": "eindtest-0049",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.6042501845702359,
+            "ms": 26.06
+          },
+          {
+            "id": "eindtest-0050",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9977705478357032,
+            "ms": 27.0
+          },
+          {
+            "id": "eindtest-0051",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.7408908523710698,
+            "ms": 26.03
+          },
+          {
+            "id": "eindtest-0052",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.998659133902456,
+            "ms": 25.33
+          },
+          {
+            "id": "eindtest-0053",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9815325147447611,
+            "ms": 25.97
+          },
+          {
+            "id": "eindtest-0054",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9934436082381853,
+            "ms": 25.96
+          },
+          {
+            "id": "eindtest-0055",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.6530702137830205,
+            "ms": 26.55
+          },
+          {
+            "id": "eindtest-0056",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9986501336188918,
+            "ms": 25.24
+          },
+          {
+            "id": "eindtest-0057",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9980537891787341,
+            "ms": 21.67
+          },
+          {
+            "id": "eindtest-0058",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8949048491281738,
+            "ms": 25.7
+          },
+          {
+            "id": "eindtest-0059",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9946527478750866,
+            "ms": 28.93
+          },
+          {
+            "id": "eindtest-0060",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9788795105079551,
+            "ms": 25.99
+          },
+          {
+            "id": "eindtest-0061",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.6650062728184545,
+            "ms": 25.27
+          },
+          {
+            "id": "eindtest-0062",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9997791647897828,
+            "ms": 26.69
+          },
+          {
+            "id": "eindtest-0063",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.5320762296420088,
+            "ms": 26.27
+          },
+          {
+            "id": "eindtest-0064",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.6247054328245306,
+            "ms": 29.01
+          },
+          {
+            "id": "eindtest-0065",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9737846256541111,
+            "ms": 26.63
+          },
+          {
+            "id": "eindtest-0066",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8178293105798479,
+            "ms": 26.1
+          },
+          {
+            "id": "eindtest-0067",
+            "verwacht": "nazorg",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.46789166067727156,
+            "ms": 26.72
+          },
+          {
+            "id": "eindtest-0068",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.6921843862428343,
+            "ms": 21.34
+          },
+          {
+            "id": "eindtest-0069",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.949487807052803,
+            "ms": 25.54
+          },
+          {
+            "id": "eindtest-0070",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.8441232996268019,
+            "ms": 28.7
+          },
+          {
+            "id": "eindtest-0071",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9990575909507737,
+            "ms": 25.03
+          },
+          {
+            "id": "eindtest-0072",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.810896870691324,
+            "ms": 25.22
+          },
+          {
+            "id": "eindtest-0073",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9851157070189434,
+            "ms": 22.2
+          },
+          {
+            "id": "eindtest-0074",
+            "verwacht": "klantenservice",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9581415665973487,
+            "ms": 31.35
+          },
+          {
+            "id": "eindtest-0075",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9870429034539622,
+            "ms": 28.2
+          },
+          {
+            "id": "eindtest-0076",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9993145465731562,
+            "ms": 25.34
+          },
+          {
+            "id": "eindtest-0077",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.7087003546018058,
+            "ms": 21.76
+          },
+          {
+            "id": "eindtest-0078",
+            "verwacht": "facturatie",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.6894500208902463,
+            "ms": 25.11
+          },
+          {
+            "id": "eindtest-0079",
+            "verwacht": "nazorg",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.576502577493198,
+            "ms": 25.21
+          },
+          {
+            "id": "eindtest-0080",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9966688753038961,
+            "ms": 26.05
+          },
+          {
+            "id": "eindtest-0081",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9482358108860056,
+            "ms": 22.0
+          },
+          {
+            "id": "eindtest-0082",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9593929638940087,
+            "ms": 26.43
+          },
+          {
+            "id": "eindtest-0083",
+            "verwacht": "planning",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9508643748950333,
+            "ms": 25.75
+          },
+          {
+            "id": "eindtest-0084",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8940024366955908,
+            "ms": 25.98
+          },
+          {
+            "id": "eindtest-0085",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9919975403683862,
+            "ms": 25.84
+          },
+          {
+            "id": "eindtest-0086",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.5149068926967906,
+            "ms": 25.48
+          },
+          {
+            "id": "eindtest-0087",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9793077107208719,
+            "ms": 25.32
+          },
+          {
+            "id": "eindtest-0088",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.5702050231557982,
+            "ms": 24.81
+          },
+          {
+            "id": "eindtest-0089",
+            "verwacht": "nazorg",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.8836799859301658,
+            "ms": 26.29
+          },
+          {
+            "id": "eindtest-0090",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4057693249034974,
+            "ms": 25.98
+          },
+          {
+            "id": "eindtest-0091",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.69660211576599,
+            "ms": 21.53
+          },
+          {
+            "id": "eindtest-0092",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.5990789514556455,
+            "ms": 21.71
+          },
+          {
+            "id": "eindtest-0093",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9987887740255361,
+            "ms": 25.99
+          },
+          {
+            "id": "eindtest-0094",
+            "verwacht": "nazorg",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9062901752586322,
+            "ms": 25.68
+          },
+          {
+            "id": "eindtest-0095",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.7040100769672109,
+            "ms": 25.46
+          },
+          {
+            "id": "eindtest-0096",
+            "verwacht": "facturatie",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.5030757818123833,
+            "ms": 26.28
+          },
+          {
+            "id": "eindtest-0097",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9994020461771563,
+            "ms": 26.85
+          },
+          {
+            "id": "eindtest-0098",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.7040927474937452,
+            "ms": 21.62
+          },
+          {
+            "id": "eindtest-0099",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.30703752783909666,
+            "ms": 26.68
+          },
+          {
+            "id": "eindtest-0100",
+            "verwacht": "klantenservice",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.4662363167416493,
+            "ms": 25.17
+          },
+          {
+            "id": "eindtest-0101",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.98704439356799,
+            "ms": 26.65
+          },
+          {
+            "id": "eindtest-0102",
+            "verwacht": "klantenservice",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.986121356667123,
+            "ms": 25.95
+          },
+          {
+            "id": "eindtest-0103",
+            "verwacht": "planning",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9783527845395903,
+            "ms": 26.14
+          },
+          {
+            "id": "eindtest-0104",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9247748862731812,
+            "ms": 22.17
+          },
+          {
+            "id": "eindtest-0105",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9051485663904355,
+            "ms": 26.47
+          },
+          {
+            "id": "eindtest-0106",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9883203507544776,
+            "ms": 26.96
+          },
+          {
+            "id": "eindtest-0107",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9980713725261887,
+            "ms": 28.42
+          },
+          {
+            "id": "eindtest-0108",
+            "verwacht": "klantenservice",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.8651097973565073,
+            "ms": 21.31
+          },
+          {
+            "id": "eindtest-0109",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9967206121610774,
+            "ms": 28.53
+          },
+          {
+            "id": "eindtest-0110",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9712787269133647,
+            "ms": 26.42
+          },
+          {
+            "id": "eindtest-0111",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9985632299954429,
+            "ms": 25.64
+          },
+          {
+            "id": "eindtest-0112",
+            "verwacht": "nazorg",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.3592713418558737,
+            "ms": 26.24
+          },
+          {
+            "id": "eindtest-0113",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.8847593686953108,
+            "ms": 25.79
+          },
+          {
+            "id": "eindtest-0114",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.5043817299323334,
+            "ms": 26.52
+          },
+          {
+            "id": "eindtest-0115",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9958826303381701,
+            "ms": 25.58
+          },
+          {
+            "id": "eindtest-0116",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9997567534498685,
+            "ms": 28.69
+          },
+          {
+            "id": "eindtest-0117",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9990974664855733,
+            "ms": 25.75
+          },
+          {
+            "id": "eindtest-0118",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9510589243092845,
+            "ms": 28.98
+          },
+          {
+            "id": "eindtest-0119",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9995410442317978,
+            "ms": 26.56
+          },
+          {
+            "id": "eindtest-0120",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9749339817013847,
+            "ms": 25.44
+          },
+          {
+            "id": "eindtest-0121",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9672816389118525,
+            "ms": 26.72
+          },
+          {
+            "id": "eindtest-0122",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.42400559710279495,
+            "ms": 22.65
+          },
+          {
+            "id": "eindtest-0123",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9866587515591122,
+            "ms": 21.95
+          },
+          {
+            "id": "eindtest-0124",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9957193733754152,
+            "ms": 25.37
+          },
+          {
+            "id": "eindtest-0125",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9991931319450479,
+            "ms": 26.77
+          },
+          {
+            "id": "eindtest-0126",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9993696808951481,
+            "ms": 25.54
+          },
+          {
+            "id": "eindtest-0127",
+            "verwacht": "facturatie",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.8133030537874961,
+            "ms": 25.03
+          },
+          {
+            "id": "eindtest-0128",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9676474320371603,
+            "ms": 28.63
+          },
+          {
+            "id": "eindtest-0129",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9996901750699005,
+            "ms": 26.29
+          },
+          {
+            "id": "eindtest-0130",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.999357759930885,
+            "ms": 25.84
+          },
+          {
+            "id": "eindtest-0131",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.2990579133052581,
+            "ms": 25.75
+          },
+          {
+            "id": "eindtest-0132",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9988666772511092,
+            "ms": 25.59
+          },
+          {
+            "id": "eindtest-0133",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9791265721821638,
+            "ms": 27.97
+          },
+          {
+            "id": "eindtest-0134",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9971160888470301,
+            "ms": 21.42
+          },
+          {
+            "id": "eindtest-0135",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9998267292931646,
+            "ms": 25.79
+          },
+          {
+            "id": "eindtest-0136",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.8399425708987606,
+            "ms": 28.74
+          },
+          {
+            "id": "eindtest-0137",
+            "verwacht": "klantenservice",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9892654422155945,
+            "ms": 28.29
+          },
+          {
+            "id": "eindtest-0138",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.989925742263079,
+            "ms": 21.06
+          },
+          {
+            "id": "eindtest-0139",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.994818747027216,
+            "ms": 24.88
+          },
+          {
+            "id": "eindtest-0140",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.4613375119399584,
+            "ms": 25.16
+          },
+          {
+            "id": "eindtest-0141",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9916118387941963,
+            "ms": 21.48
+          },
+          {
+            "id": "eindtest-0142",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9757424589466002,
+            "ms": 26.02
+          },
+          {
+            "id": "eindtest-0143",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.74866753568571,
+            "ms": 21.83
+          },
+          {
+            "id": "eindtest-0144",
+            "verwacht": "klantenservice",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.38444474466442385,
+            "ms": 25.84
+          },
+          {
+            "id": "eindtest-0145",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9991900325082572,
+            "ms": 26.2
+          },
+          {
+            "id": "eindtest-0146",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.7360119247049886,
+            "ms": 26.43
+          },
+          {
+            "id": "eindtest-0147",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.5061752825268974,
+            "ms": 28.76
+          },
+          {
+            "id": "eindtest-0148",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.774015124157744,
+            "ms": 25.18
+          },
+          {
+            "id": "eindtest-0149",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.8324927057641947,
+            "ms": 21.4
+          },
+          {
+            "id": "eindtest-0150",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8719013298003851,
+            "ms": 28.83
+          },
+          {
+            "id": "eindtest-0151",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.999775469310003,
+            "ms": 25.87
+          },
+          {
+            "id": "eindtest-0152",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9789372088772144,
+            "ms": 25.12
+          },
+          {
+            "id": "eindtest-0153",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9883195159111665,
+            "ms": 21.96
+          },
+          {
+            "id": "eindtest-0154",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9628361458678347,
+            "ms": 25.53
+          },
+          {
+            "id": "eindtest-0155",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9509014487626297,
+            "ms": 26.04
+          },
+          {
+            "id": "eindtest-0156",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.829359467064183,
+            "ms": 25.76
+          },
+          {
+            "id": "eindtest-0157",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.7523969456963497,
+            "ms": 25.64
+          },
+          {
+            "id": "eindtest-0158",
+            "verwacht": "klantenservice",
+            "afdeling": "klantenservice",
+            "code": "A",
+            "score": 0.9403087502261249,
+            "ms": 26.18
+          },
+          {
+            "id": "eindtest-0159",
+            "verwacht": "klantenservice",
+            "afdeling": "klantenservice",
+            "code": "A",
+            "score": 0.7491314349197751,
+            "ms": 25.32
+          },
+          {
+            "id": "eindtest-0160",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9768610604798886,
+            "ms": 25.43
+          },
+          {
+            "id": "eindtest-0161",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.999571025381173,
+            "ms": 26.02
+          },
+          {
+            "id": "eindtest-0162",
+            "verwacht": "planning",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9765931363994141,
+            "ms": 26.14
+          },
+          {
+            "id": "eindtest-0163",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9625712042144312,
+            "ms": 28.82
+          },
+          {
+            "id": "eindtest-0164",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9969326256834004,
+            "ms": 26.52
+          },
+          {
+            "id": "eindtest-0165",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9976496100510762,
+            "ms": 25.48
+          },
+          {
+            "id": "eindtest-0166",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9996782541230979,
+            "ms": 21.81
+          },
+          {
+            "id": "eindtest-0167",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.8826365493346886,
+            "ms": 26.01
+          },
+          {
+            "id": "eindtest-0168",
+            "verwacht": "nazorg",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9745084635211803,
+            "ms": 28.81
+          },
+          {
+            "id": "eindtest-0169",
+            "verwacht": "klantenservice",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.6106900501432078,
+            "ms": 25.91
+          },
+          {
+            "id": "eindtest-0170",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.829358812068229,
+            "ms": 29.02
+          },
+          {
+            "id": "eindtest-0171",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9667083630032287,
+            "ms": 21.76
+          },
+          {
+            "id": "eindtest-0172",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9818987845526045,
+            "ms": 26.09
+          },
+          {
+            "id": "eindtest-0173",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9974651336950714,
+            "ms": 25.78
+          },
+          {
+            "id": "eindtest-0174",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9991367459280197,
+            "ms": 26.69
+          },
+          {
+            "id": "eindtest-0175",
+            "verwacht": "facturatie",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.4965042452400132,
+            "ms": 26.03
+          },
+          {
+            "id": "eindtest-0176",
+            "verwacht": "klantenservice",
+            "afdeling": "klantenservice",
+            "code": "A",
+            "score": 0.7173445304872811,
+            "ms": 25.4
+          },
+          {
+            "id": "eindtest-0177",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.8917484314317735,
+            "ms": 26.06
+          },
+          {
+            "id": "eindtest-0178",
+            "verwacht": "klantenservice",
+            "afdeling": "klantenservice",
+            "code": "A",
+            "score": 0.9560750142519585,
+            "ms": 26.39
+          },
+          {
+            "id": "eindtest-0179",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9964535236345798,
+            "ms": 25.67
+          },
+          {
+            "id": "eindtest-0180",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9958851934544882,
+            "ms": 25.96
+          },
+          {
+            "id": "eindtest-0181",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8755625458695125,
+            "ms": 21.82
+          },
+          {
+            "id": "eindtest-0182",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.7731744035077437,
+            "ms": 26.08
+          },
+          {
+            "id": "eindtest-0183",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9517387159860532,
+            "ms": 25.2
+          },
+          {
+            "id": "eindtest-0184",
+            "verwacht": "facturatie",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.8011716621073169,
+            "ms": 25.39
+          },
+          {
+            "id": "eindtest-0185",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.8547171980731849,
+            "ms": 27.3
+          },
+          {
+            "id": "eindtest-0186",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9994581341787581,
+            "ms": 25.98
+          },
+          {
+            "id": "eindtest-0187",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8713435521504715,
+            "ms": 21.7
+          },
+          {
+            "id": "eindtest-0188",
+            "verwacht": "nazorg",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9522354003303328,
+            "ms": 25.95
+          },
+          {
+            "id": "eindtest-0189",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.7834864879777219,
+            "ms": 25.64
+          },
+          {
+            "id": "eindtest-0190",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9338342542249013,
+            "ms": 30.59
+          },
+          {
+            "id": "eindtest-0191",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9520717253279702,
+            "ms": 25.64
+          },
+          {
+            "id": "eindtest-0192",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9758222106189055,
+            "ms": 26.83
+          },
+          {
+            "id": "eindtest-0193",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9950606227590564,
+            "ms": 26.15
+          },
+          {
+            "id": "eindtest-0194",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9110040052744579,
+            "ms": 26.0
+          },
+          {
+            "id": "eindtest-0195",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.6358433345477092,
+            "ms": 25.24
+          },
+          {
+            "id": "eindtest-0196",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9999893903731238,
+            "ms": 21.52
+          },
+          {
+            "id": "eindtest-0197",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9939369557266,
+            "ms": 25.88
+          },
+          {
+            "id": "eindtest-0198",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.870162248527947,
+            "ms": 25.27
+          },
+          {
+            "id": "eindtest-0199",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9979493022686549,
+            "ms": 26.58
+          },
+          {
+            "id": "eindtest-0200",
+            "verwacht": "planning",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9350963257024759,
+            "ms": 25.87
+          },
+          {
+            "id": "eindtest-0201",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9132184971988931,
+            "ms": 25.83
+          },
+          {
+            "id": "eindtest-0202",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.968618156233302,
+            "ms": 24.71
+          },
+          {
+            "id": "eindtest-0203",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9906823633409938,
+            "ms": 25.69
+          },
+          {
+            "id": "eindtest-0204",
+            "verwacht": "facturatie",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.8121930303751249,
+            "ms": 25.43
+          },
+          {
+            "id": "eindtest-0205",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9201595812848401,
+            "ms": 25.32
+          },
+          {
+            "id": "eindtest-0206",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.44748710970690575,
+            "ms": 25.88
+          },
+          {
+            "id": "eindtest-0207",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9966206549657256,
+            "ms": 29.19
+          },
+          {
+            "id": "eindtest-0208",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.503449211738713,
+            "ms": 26.74
+          },
+          {
+            "id": "eindtest-0209",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9996780157230684,
+            "ms": 28.75
+          },
+          {
+            "id": "eindtest-0210",
+            "verwacht": "nazorg",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.7504488127666004,
+            "ms": 26.03
+          },
+          {
+            "id": "eindtest-0211",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.17947113471648124,
+            "ms": 26.55
+          },
+          {
+            "id": "eindtest-0212",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8449405373989767,
+            "ms": 22.14
+          },
+          {
+            "id": "eindtest-0213",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.6404815240873342,
+            "ms": 21.84
+          },
+          {
+            "id": "eindtest-0214",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9948462249961211,
+            "ms": 26.23
+          },
+          {
+            "id": "eindtest-0215",
+            "verwacht": "nazorg",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.7667345936941506,
+            "ms": 25.82
+          },
+          {
+            "id": "eindtest-0216",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.8310530738762184,
+            "ms": 25.97
+          },
+          {
+            "id": "eindtest-0217",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.996101498651194,
+            "ms": 25.83
+          },
+          {
+            "id": "eindtest-0218",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.997439503736156,
+            "ms": 25.29
+          },
+          {
+            "id": "eindtest-0219",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9956282375801453,
+            "ms": 25.95
+          },
+          {
+            "id": "eindtest-0220",
+            "verwacht": "planning",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.5878049232063944,
+            "ms": 25.89
+          },
+          {
+            "id": "eindtest-0221",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.6353392096312575,
+            "ms": 25.72
+          },
+          {
+            "id": "eindtest-0222",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.4953513622175716,
+            "ms": 25.64
+          },
+          {
+            "id": "eindtest-0223",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9778631921134636,
+            "ms": 26.68
+          },
+          {
+            "id": "eindtest-0224",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.998849153498602,
+            "ms": 25.56
+          },
+          {
+            "id": "eindtest-0225",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9997968077631324,
+            "ms": 28.63
+          },
+          {
+            "id": "eindtest-0226",
+            "verwacht": "klantenservice",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.7134641493189648,
+            "ms": 30.13
+          },
+          {
+            "id": "eindtest-0227",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9993676543368972,
+            "ms": 22.98
+          },
+          {
+            "id": "eindtest-0228",
+            "verwacht": "klantenservice",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.5895499137900387,
+            "ms": 21.64
+          },
+          {
+            "id": "eindtest-0229",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.8020183498879715,
+            "ms": 19.46
+          },
+          {
+            "id": "eindtest-0230",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9808292391739326,
+            "ms": 29.1
+          },
+          {
+            "id": "eindtest-0231",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.8521198059577422,
+            "ms": 26.65
+          },
+          {
+            "id": "eindtest-0232",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9984576702472002,
+            "ms": 26.91
+          },
+          {
+            "id": "eindtest-0233",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9973842501808562,
+            "ms": 22.14
+          },
+          {
+            "id": "eindtest-0234",
+            "verwacht": "klantenservice",
+            "afdeling": "klantenservice",
+            "code": "A",
+            "score": 0.7482522232125948,
+            "ms": 21.9
+          },
+          {
+            "id": "eindtest-0235",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9254007337031028,
+            "ms": 25.79
+          },
+          {
+            "id": "eindtest-0236",
+            "verwacht": "onderdelen",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.6005515305505673,
+            "ms": 21.56
+          },
+          {
+            "id": "eindtest-0237",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9995921254114158,
+            "ms": 21.82
+          },
+          {
+            "id": "eindtest-0238",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9995765089985046,
+            "ms": 25.21
+          },
+          {
+            "id": "eindtest-0239",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9686268560857625,
+            "ms": 25.99
+          },
+          {
+            "id": "eindtest-0240",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9883505105172752,
+            "ms": 26.35
+          },
+          {
+            "id": "eindtest-0241",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9988604784356192,
+            "ms": 26.34
+          },
+          {
+            "id": "eindtest-0242",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9868931773091888,
+            "ms": 25.34
+          },
+          {
+            "id": "eindtest-0243",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.5736359803605415,
+            "ms": 26.45
+          },
+          {
+            "id": "eindtest-0244",
+            "verwacht": "nazorg",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9818460341702251,
+            "ms": 29.85
+          },
+          {
+            "id": "eindtest-0245",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9797776338654679,
+            "ms": 27.87
+          },
+          {
+            "id": "eindtest-0246",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9511162052396213,
+            "ms": 26.54
+          },
+          {
+            "id": "eindtest-0247",
+            "verwacht": "klantenservice",
+            "afdeling": "klantenservice",
+            "code": "A",
+            "score": 0.847156045197,
+            "ms": 25.59
+          },
+          {
+            "id": "eindtest-0248",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9998873472225402,
+            "ms": 27.2
+          },
+          {
+            "id": "eindtest-0249",
+            "verwacht": "facturatie",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.6389128628119622,
+            "ms": 26.72
+          },
+          {
+            "id": "eindtest-0250",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.713094717257233,
+            "ms": 24.94
+          },
+          {
+            "id": "eindtest-0251",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.7067924770438383,
+            "ms": 26.09
+          },
+          {
+            "id": "eindtest-0252",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9836273198236594,
+            "ms": 25.28
+          },
+          {
+            "id": "eindtest-0253",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.8428763796021926,
+            "ms": 26.03
+          },
+          {
+            "id": "eindtest-0254",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9959228038988603,
+            "ms": 21.67
+          },
+          {
+            "id": "eindtest-0255",
+            "verwacht": "klantenservice",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9929681418278004,
+            "ms": 21.84
+          },
+          {
+            "id": "eindtest-0256",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9774020901674713,
+            "ms": 28.62
+          },
+          {
+            "id": "eindtest-0257",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.5316073830940015,
+            "ms": 26.02
+          },
+          {
+            "id": "eindtest-0258",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9747260206218327,
+            "ms": 25.55
+          },
+          {
+            "id": "eindtest-0259",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.8567795204984676,
+            "ms": 26.21
+          },
+          {
+            "id": "eindtest-0260",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9916480780080311,
+            "ms": 26.02
+          },
+          {
+            "id": "eindtest-0261",
+            "verwacht": "nazorg",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.37736441925340036,
+            "ms": 28.63
+          },
+          {
+            "id": "eindtest-0262",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9761246442474119,
+            "ms": 25.72
+          },
+          {
+            "id": "eindtest-0263",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9862900374713852,
+            "ms": 21.63
+          },
+          {
+            "id": "eindtest-0264",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.6804400774119853,
+            "ms": 26.2
+          },
+          {
+            "id": "eindtest-0265",
+            "verwacht": "planning",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.8955894092455875,
+            "ms": 28.69
+          },
+          {
+            "id": "eindtest-0266",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9667730943845073,
+            "ms": 21.52
+          },
+          {
+            "id": "eindtest-0267",
+            "verwacht": "planning",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9974939823241085,
+            "ms": 28.4
+          },
+          {
+            "id": "eindtest-0268",
+            "verwacht": "klantenservice",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9981755017622369,
+            "ms": 26.3
+          },
+          {
+            "id": "eindtest-0269",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.993454635029139,
+            "ms": 25.61
+          },
+          {
+            "id": "eindtest-0270",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9623451819047947,
+            "ms": 25.4
+          },
+          {
+            "id": "eindtest-0271",
+            "verwacht": "nazorg",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8487521358890504,
+            "ms": 28.82
+          },
+          {
+            "id": "eindtest-0272",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9979594944928717,
+            "ms": 25.28
+          },
+          {
+            "id": "eindtest-0273",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.98900663896192,
+            "ms": 25.58
+          },
+          {
+            "id": "eindtest-0274",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9977532029085442,
+            "ms": 28.41
+          },
+          {
+            "id": "eindtest-0275",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9776828889370872,
+            "ms": 28.52
+          },
+          {
+            "id": "eindtest-0276",
+            "verwacht": "nazorg",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.9843826894769176,
+            "ms": 27.89
+          },
+          {
+            "id": "eindtest-0277",
+            "verwacht": "planning",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9750381105498845,
+            "ms": 26.61
+          },
+          {
+            "id": "eindtest-0278",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9979552031274188,
+            "ms": 26.28
+          },
+          {
+            "id": "eindtest-0279",
+            "verwacht": "onderdelen",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.5160824642487629,
+            "ms": 21.61
+          },
+          {
+            "id": "eindtest-0280",
+            "verwacht": "onderdelen",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9958930015627131,
+            "ms": 28.27
+          },
+          {
+            "id": "eindtest-0281",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.8715145556288473,
+            "ms": 25.86
+          },
+          {
+            "id": "eindtest-0282",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9851531979205983,
+            "ms": 26.17
+          },
+          {
+            "id": "eindtest-0283",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9680348634835672,
+            "ms": 25.93
+          },
+          {
+            "id": "eindtest-0284",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.995725989475591,
+            "ms": 26.75
+          },
+          {
+            "id": "eindtest-0285",
+            "verwacht": "klantenservice",
+            "afdeling": "klantenservice",
+            "code": "A",
+            "score": 0.900444927702884,
+            "ms": 28.65
+          },
+          {
+            "id": "eindtest-0286",
+            "verwacht": "klantenservice",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9778947230872139,
+            "ms": 26.09
+          },
+          {
+            "id": "eindtest-0287",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.6395329890311352,
+            "ms": 25.62
+          },
+          {
+            "id": "eindtest-0288",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.7225858482322864,
+            "ms": 28.56
+          },
+          {
+            "id": "eindtest-0289",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.6904941159015847,
+            "ms": 26.41
+          },
+          {
+            "id": "eindtest-0290",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.8796468368043426,
+            "ms": 25.42
+          },
+          {
+            "id": "eindtest-0291",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.6507435948566637,
+            "ms": 21.9
+          },
+          {
+            "id": "eindtest-0292",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9995872378286683,
+            "ms": 21.75
+          },
+          {
+            "id": "eindtest-0293",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9816843861550659,
+            "ms": 26.07
+          },
+          {
+            "id": "eindtest-0294",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9962504507073232,
+            "ms": 25.05
+          },
+          {
+            "id": "eindtest-0295",
+            "verwacht": "facturatie",
+            "afdeling": "facturatie",
+            "code": "F",
+            "score": 0.7855943420146074,
+            "ms": 25.85
+          },
+          {
+            "id": "eindtest-0296",
+            "verwacht": "nazorg",
+            "afdeling": "nazorg",
+            "code": "D",
+            "score": 0.9739488967998363,
+            "ms": 26.39
+          },
+          {
+            "id": "eindtest-0297",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.9998192191134296,
+            "ms": 25.79
+          },
+          {
+            "id": "eindtest-0298",
+            "verwacht": "onderdelen",
+            "afdeling": "onderdelen",
+            "code": "E",
+            "score": 0.9875475169705199,
+            "ms": 26.65
+          },
+          {
+            "id": "eindtest-0299",
+            "verwacht": "planning",
+            "afdeling": "planning",
+            "code": "C",
+            "score": 0.872090038005428,
+            "ms": 25.88
+          },
+          {
+            "id": "eindtest-0300",
+            "verwacht": "nieuwe_reparaties",
+            "afdeling": "nieuwe_reparaties",
+            "code": "B",
+            "score": 0.9888317589555611,
+            "ms": 25.69
+          }
+        ]
+      },
+      "met_drempel": {
+        "goed": 50,
+        "totaal": 300,
+        "aantallen": {
+          "onnodig_klantenservice": 250,
+          "terecht_twijfel": 18,
+          "goed_klantenservice": 32
+        },
+        "ongeldige_codes": 0,
+        "mediaan_ms": 25.9,
+        "foutpunten": 250,
+        "foutpunten_per_100": 83.3
+      }
+    }
+  ]
+}
