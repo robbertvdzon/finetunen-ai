@@ -26,7 +26,7 @@ A1 tot A3 bepalen de nulmetingen. B1 tot B3 leren elk vanaf de originele gewicht
 
 Dit werkt de lokale wachtrij en detailpagina’s bij. Na publicatie op de oorspronkelijke GitHub Pages-site verifieert controleer_zeven.py de revisie en de inhoud van de pagina’s.
 
-## Vervolg met zes Nederlandse prompts
+## Qwen vóór en na finetuning
 
 Het [vervolgplan](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/testplan-prompts.html) en de [wachtrij D1–F5](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/#promptproeven) staan los van de afgeronde reeks. De vaste prompts en volgorde staan in `plan_prompt_zeven.py`. Dit publicatiescript start geen metingen.
 
@@ -34,18 +34,21 @@ Het [vervolgplan](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/tes
 .venv/bin/python plan_prompt_zeven.py
 ```
 
-## De promptproeven uitvoeren
+## De metingen uitvoeren
 
-D1 tot en met D6 vergelijken de eerste afdelingskeuze op 935 duidelijke validatiemails. De 65 onduidelijke mails zijn apart zichtbaar. Bij een gedeelde eerste plaats wint de laagste code. E1 en E2 gebruiken de opgeslagen adapter van B2. E3 en F5 gaan alleen door als de beste nieuwe prompt meer goede eerste keuzes oplevert dan D1. De nieuwe adapter begint bij de originele Qwen en we bewaren de eerste stap met de hoogste nauwkeurigheid. De drempel uit de eerdere reeks speelt hier geen rol.
+De vergelijking in het artikel gebruikt D3 en E3 bij de validatie en F2 en F5 bij de eindtest. Bij elke mail telt alleen de eerste afdelingskeuze. E1 en E2 gebruiken de opgeslagen adapter van B2. E3 en F5 gaan door als de hoogste score van D2 tot en met D6 boven die van D1 ligt. De training start bij het basismodel. We bewaren de eerste stap met de hoogste nauwkeurigheid op de 935 eenduidige validatiemails.
 
-Voer na de eerdere B2-training in dezelfde omgeving deze opdrachten uit. De nieuwe eindtest gebruikt eigen scenario’s en de eerder gebruikte opmaak voor synthetische mails. Het script weigert een afwijkende bestaande eindtest te vervangen.
+Voor beide sets vervangt `prompt_duizend.py` de 65 onduidelijke mails. De overige 935 per set en alle 20.000 trainingsmails blijven intact. Na de training meet het script de bewaarde modellen opnieuw op alle 1.000 validatiemails en daarna op 1.000 aparte eindtestmails. De trainingsgrafiek blijft op 935 gebaseerd.
+
+Voer na de eerdere B2-training in dezelfde omgeving deze opdrachten uit.
 
 ```sh
 .venv/bin/python prompt_zeven_data.py
-.venv/bin/python -m unittest test_prompt_zeven
+.venv/bin/python prompt_duizend.py
+.venv/bin/python -m unittest test_prompt_zeven test_prompt_duizend
 caffeinate -i .venv/bin/python -u prompt_zeven_run.py ./basis
 ```
 
-Hervatten kan met dezelfde laatste opdracht. Het hoofdproces gebruikt hetzelfde slot als de vorige reeks en start één proef per keer. Bij onderbreking van een training bewaren we het afgebroken werk apart en begint die training opnieuw. Vóór F1 worden de gebruikte prompts, het nummer van de winnaar en de bestandscontroles van de adapters en de eindtest vastgelegd. De resultaten staan in `proef/prompt-zeven`.
+Hervatten kan met dezelfde laatste opdracht. Het hoofdproces gebruikt hetzelfde slot als de vorige reeks en start één proef per keer. Bij onderbreking van een training bewaren we het afgebroken werk apart en begint die training opnieuw. Vóór F1 worden de instellingen en de bestandscontroles van de adapters en de twee datasets vastgelegd in `proef/prompt-zeven/vast.json`. Voor de metingen op 1.000 mails is `proef/prompt-zeven/duizend/voortgang.json` leidend.
 
-Werk de lokale pagina’s na elke meting bij met `.venv/bin/python publiceer_prompt_zeven.py`. Controleer na het pushen van de HTML met `.venv/bin/python controleer_prompt_zeven.py` of de gepubliceerde inhoud overeenkomt met de lokale commit.
+Werk de lokale pagina’s na elke meting bij met `.venv/bin/python publiceer_prompt_zeven.py` en vanaf de eerste trainingscontrole met `.venv/bin/python blog_lora.py`. Controleer na het pushen van de HTML met `.venv/bin/python controleer_prompt_zeven.py` of de gepubliceerde inhoud overeenkomt met de lokale commit.

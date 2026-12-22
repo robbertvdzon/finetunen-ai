@@ -19,7 +19,7 @@ def overzicht():
 # Eerste betrokken blok, onderdeel binnen of na het blok, uitleg bij de uitvergroting.
 PLAATS = {
     "basis": (None, {}, "De bestaande instructie",
-              "De prompt vertelt Qwen dat C voor Planning staat. Een andere prompt kan het antwoord veranderen. "
+              "De prompt vertelt Qwen dat C voor Planning staat. "
               "De gewichten blijven bij elke mail gelijk."),
     "prompt-tuning": (None, {}, "Vóór blok 1",
                       "We zetten acht geleerde rijen getallen vóór de instructie en de mail. Ze gaan vanaf het begin mee "

@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../qwen/artikel.css?v=qwen-route">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <title>Bestaande LoRA met huidige prompt · Een lokaal model finetunen</title>
+  <title>Adapter B2 · meting D1 · Een lokaal model finetunen</title>
 </head>
 <body>
   <a class="skip" href="#inhoud">Naar de inhoud</a>
@@ -20,13 +20,11 @@
     </nav>
   </header>
   <main id="inhoud" class="wrap story">
-<header class="tutorial-title"><h1>E1 · Bestaande LoRA met huidige prompt</h1>
-    <p>Validatie · <a href="testplan-prompts.html#D1">Prompt D1</a> · <a href="./#promptproeven">Alle proeven</a></p></header>
+<header class="tutorial-title"><h1>E1 · Adapter B2 · meting D1</h1>
+    <p>Validatie · <a href="testplan-prompts.html">Testopzet</a> · <a href="./#promptproeven">Alle proeven</a></p></header>
     <section class="chapter"><h2>716 van de 935 goed (76,6%)</h2>
-    <p>Qwen krijgt het onderwerp en de hele mail. We vergelijken de eerste afdelingskeuze met de vooraf vastgelegde bestemming. Bij 219 mails koos Qwen een andere afdeling. De 65 onduidelijke mails hebben geen juiste afdeling en staan apart vermeld.</p>
+    <p>Qwen krijgt het onderwerp en de hele mail. We vergelijken de eerste afdelingskeuze met de vooraf vastgelegde bestemming. Bij 219 mails koos Qwen een andere afdeling. Voorlopige validatie op de 935 oorspronkelijke mails met één juiste afdeling.</p>
     <div class="table-frame results" role="region" aria-label="Eerste keuze per afdeling" tabindex="0"><table><thead><tr><th scope="col">Verwachte afdeling</th><th scope="col">Mails</th><th scope="col">Goed</th><th scope="col">Fout</th><th scope="col">Goed in %</th></tr></thead><tbody><tr><th scope="row">Inlichtingen</th><td>55</td><td>18</td><td>37</td><td>32,7%</td></tr><tr><th scope="row">Nieuwe reparaties</th><td>165</td><td>118</td><td>47</td><td>71,5%</td></tr><tr><th scope="row">Planning</th><td>165</td><td>165</td><td>0</td><td>100,0%</td></tr><tr><th scope="row">Nazorg</th><td>165</td><td>155</td><td>10</td><td>93,9%</td></tr><tr><th scope="row">Onderdelen</th><td>165</td><td>124</td><td>41</td><td>75,2%</td></tr><tr><th scope="row">Facturatie</th><td>165</td><td>125</td><td>40</td><td>75,8%</td></tr><tr><th scope="row">Klantenservice</th><td>55</td><td>11</td><td>44</td><td>20,0%</td></tr></tbody></table></div>
-    <p>De 65 onduidelijke mails horen bij een medewerker. Als het model toch een van de zeven afdelingen moet kiezen, verdeelt het ze als volgt.</p>
-    <div class="table-frame results" role="region" aria-label="Verdeling van de 65 onduidelijke mails" tabindex="0"><table><thead><tr><th scope="col">Gekozen afdeling</th><th scope="col">Mails</th></tr></thead><tbody><tr><th scope="row">Inlichtingen</th><td>17</td></tr><tr><th scope="row">Nieuwe reparaties</th><td>6</td></tr><tr><th scope="row">Planning</th><td>14</td></tr><tr><th scope="row">Nazorg</th><td>3</td></tr><tr><th scope="row">Onderdelen</th><td>3</td></tr><tr><th scope="row">Facturatie</th><td>15</td></tr><tr><th scope="row">Klantenservice</th><td>7</td></tr></tbody></table></div>
     <p>Mediane rekentijd 41,7 ms per mail in groepen van acht na opwarming, exclusief tokenisatie en HTTP. Meetduur 46 s. Piekgeheugen in MLX 2,12 GB.</p></section>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>

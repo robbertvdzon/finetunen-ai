@@ -12,11 +12,14 @@ import numpy as np
 from plan_prompt_zeven import STAND, PROMPTS, VOLGORDE
 import zeven_run as z
 from zeven_pagina import duur, getal
+import prompt_duizend as nieuw
 
 W = STAND.parent
 VALIDATIE = z.MAP / 'validatie.jsonl'
 TRAIN = z.MAP / 'train.jsonl'
-EIND = W / 'eindtest.jsonl'
+EIND = nieuw.EIND
+HER = W/'duizend'
+HERSTAND = HER/'voortgang.json'
 ADAPTER = z.W / 'B2'
 RESULTAAT = W / 'E3'
 
@@ -40,7 +43,7 @@ def encodeer(tok, records, prompt, training=False):
     return uit
 
 
-def meet(modelpad, code, prompt, adapter=None):
+def meet(modelpad, code, prompt, adapter=None, *, hermeting=False):
     import mlx.core as mx
     import vergelijk as v
     v.AFDELINGEN = z.CODES
@@ -52,8 +55,9 @@ def meet(modelpad, code, prompt, adapter=None):
         q,tok,_ = v.bouw(modelpad, 'basis')
         q.eval()
     test = code.startswith('F')
-    records = z.lees(EIND if test else VALIDATIE)
-    assert Counter(m['afdeling'] for m in records) == z.DOEL
+    records = z.lees(EIND if test else nieuw.VALIDATIE if hermeting else VALIDATIE)
+    verdeling = nieuw.VERDELING if hermeting or test else z.DOEL
+    assert Counter(m['afdeling'] for m in records) == verdeling
     reeksen = encodeer(tok, records, prompt)
     if prompt == 'D1':
         assert reeksen == z.encodeer(tok, records)
@@ -66,8 +70,9 @@ def meet(modelpad, code, prompt, adapter=None):
     eerste = z.tellen(records, antwoorden)
     d = dict(code=code, prompt=prompt, zonder=eerste, ms=statistics.median(ms), duur=tijd,
              gb=mx.get_peak_memory()/1e9)
-    z.schrijf(W/f'{code}.json', d)
-    print(code, eerste['goed'], 'van 935', flush=True)
+    d['set'] = vingerafdruk(EIND if test else nieuw.VALIDATIE if hermeting else VALIDATIE)
+    z.schrijf((HER if hermeting else W)/f'{code}.json', d)
+    print(code, eerste['goed'], 'van', len(records) if hermeting or test else 935, flush=True)
 
 
 def status(code, **velden):
@@ -79,6 +84,9 @@ def status(code, **velden):
 def klaar(code):
     d = z.laad(W/f'{code}.json')
     n = d['zonder']['goed']
+    if code.startswith('F'):
+        status(code,**samenvatting(code,d))
+        return
     tijd = z.laad(RESULTAAT/'training.json')['seconden'] if code=='E3' else d['duur']
     status(code, status='Klaar', direct=getal(100*n/935,1)+'%', aantal=n, missers=935-n,
            ms=getal(d['ms'],1), gb=getal(d['gb'])+' GB', duur=duur(tijd),
@@ -145,10 +153,53 @@ def vingerafdruk(p):
         return h.hexdigest()
 
 
+def samenvatting(code,d):
+    n = d['zonder']['goed']
+    return dict(status='Klaar', direct=getal(n/10,1)+'%', aantal=n, missers=1000-n,
+                ms=getal(d['ms'],1), gb=getal(d['gb'])+' GB', duur=duur(d['duur']),
+                pagina=f'prompt-zeven-{code}.html')
+
+
+def herstatus(code, **velden):
+    stand = z.laad(HERSTAND) if HERSTAND.exists() else {}
+    stand[code] = velden
+    z.schrijf(HERSTAND,stand)
+
+
+def hermeet(pad):
+    # De adapter is bewaard. Geen aanroep van train() in deze fase.
+    HER.mkdir(exist_ok=True)
+    codes = [k for k in VOLGORDE if not k.startswith('F')]
+    beste, extra = winnaar()
+    for code in codes:
+        if code=='E3' and not extra:
+            herstatus(code,status='Overgeslagen')
+            continue
+        p = HER/f'{code}.json'
+        if not p.exists():
+            herstatus(code,status='Bezig',start=time.time())
+            with (HER/f'{code}.log').open('a') as log:
+                subprocess.run([sys.executable,'-u',__file__,str(pad),'hermeet',code],
+                               stdout=log,stderr=subprocess.STDOUT,check=True)
+        d = z.laad(p)
+        assert d['set']==vingerafdruk(nieuw.VALIDATIE)
+        herstatus(code,**samenvatting(code,d))
+    scores = {k:z.laad(HER/f'{k}.json')['zonder']['goed'] for k in PROMPTS}
+    assert max((k for k in scores if k!='D1'),key=scores.get)==beste
+    assert (scores[beste]>scores['D1']) == extra
+
+
+def validatie(pad,code):
+    beste,_ = winnaar()
+    prompt = code if code in PROMPTS else 'D1' if code=='E1' else beste
+    adapter = {'E1':ADAPTER,'E2':ADAPTER,'E3':RESULTAAT}.get(code)
+    meet(pad,code,prompt,adapter,hermeting=True)
+
+
 def vastleggen():
     beste, extra = winnaar()
     instellingen = dict(prompts=PROMPTS, winnaar=beste, training=extra,
-                        mails=vingerafdruk(EIND),adapter=vingerafdruk(ADAPTER/'beste.safetensors'),
+                        validatie=vingerafdruk(nieuw.VALIDATIE),mails=vingerafdruk(EIND),adapter=vingerafdruk(ADAPTER/'beste.safetensors'),
                         nieuw=vingerafdruk(RESULTAAT/'beste.safetensors') if extra else None)
     bestand = W/'vast.json'
     if not bestand.exists():
@@ -183,10 +234,16 @@ def taak(pad,code):
         elif code=='E3' and extra:
             train(pad,beste)
         elif code.startswith('F'):
+            # De seriële hoofdtaak houdt het modelslot vast tijdens de hermetingen.
+            if code=='F1':
+                hermeet(pad)
+            assert HERSTAND.exists()
             vastleggen()
+            herstatus(code,status='Bezig',start=time.time())
             prompt = 'D1' if code in ('F1','F3') else beste
             adapter = {'F3':ADAPTER,'F4':ADAPTER,'F5':RESULTAAT}.get(code)
             meet(pad,code,prompt,adapter)
+            herstatus(code,**samenvatting(code,z.laad(W/f'{code}.json')))
         else:
             raise ValueError(code)
 
@@ -195,5 +252,7 @@ if __name__ == '__main__':
     pad = Path(sys.argv[1])
     if len(sys.argv) == 2:
         serie(pad, VOLGORDE)
+    elif sys.argv[2]=='hermeet':
+        validatie(pad,sys.argv[3])
     else:
         taak(pad,sys.argv[2])

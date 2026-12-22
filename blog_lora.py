@@ -19,6 +19,8 @@ def aantal(n):
 
 def controle(d, code, mails):
     assert d['code']==code and d['prompt']=='D3'
+    from prompt_zeven_run import vingerafdruk
+    assert d['set']==vingerafdruk(EIND if code.startswith('F') else VALIDATIE)
     resultaten = d['zonder']['resultaten']
     assert len(resultaten)==len(mails)==1000
     assert len({m['id'] for m in mails})==1000
@@ -29,7 +31,7 @@ def controle(d, code, mails):
 
 
 def cijfers():
-    stand = lees(STAND)
+    stand = lees(HER/'voortgang.json')
     if stand.get('F5',{}).get('status')=='Klaar':
         from prompt_zeven_run import vingerafdruk
         vast = lees(W/'vast.json')
@@ -39,7 +41,7 @@ def cijfers():
         assert vast['prompts']['D3']==list(PROMPTS['D3'])
         mails = regels(EIND)
         return 'eindtest',1000,*(controle(lees(W/f'{k}.json'),k,mails) for k in ('F2','F5'))
-    if (HER/'E3.json').exists():
+    if stand.get('E3',{}).get('status')=='Klaar':
         mails = regels(VALIDATIE)
         return 'validatie',1000,*(controle(lees(HER/f'{k}.json'),k,mails) for k in ('D3','E3'))
     curve = regels(W/'E3/validatiecurve.jsonl')

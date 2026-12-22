@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PAGINA = 'testplan-prompts.html'
 STAND = ROOT / 'proef' / 'prompt-zeven' / 'voortgang.json'
+HERSTAND = STAND.parent/'duizend/voortgang.json'
 OUD = (ROOT / 'docs/qwen/data/zeven/prompt.txt').read_text().strip()
 LIJST, MAIL = OUD.split('\n\nKlantmail:\n', 1)
 VRAAG = MAIL.split('\n\n', 1)[1]
@@ -41,29 +42,35 @@ PROMPTS = {
 }
 
 FASEN = (
-    ('D · Welke prompt werkt het best zonder training?',
-     'Alle zes proeven gebruiken het oorspronkelijke model en dezelfde 1.000 validatiemails.',
-     [(k, v[0], '1–3 min' if k in ('D5','D6') else '1–2 min') for k,v in PROMPTS.items()]),
-    ('E · Wat voegt LoRA toe?',
-     'E1 en E2 gebruiken dezelfde bewaarde adapter. E3 gaat alleen door als de nieuwe prompt op het basismodel meer goede eerste keuzes maakt dan D1. Dan trainen we een nieuwe adapter met 20.000 mails.',
-     [('E1', 'Bestaande LoRA met huidige prompt', '1–2 min'),
-      ('E2', 'Bestaande LoRA met beste nieuwe prompt', '1–3 min'),
-      ('E3', 'LoRA opnieuw trainen met beste nieuwe prompt', '45–120 min')]),
-    ('F · Welke combinatie werkt op nieuwe mails?',
-     'Vooraf leggen we alle keuzes vast. Elke variant krijgt dezelfde 1.000 nieuwe eindtestmails. F5 volgt alleen na E3.',
-     [('F1', 'Basismodel met huidige prompt', '1–2 min'),
-      ('F2', 'Basismodel met beste nieuwe prompt', '1–3 min'),
-      ('F3', 'Bestaande LoRA met huidige prompt', '1–2 min'),
-      ('F4', 'Bestaande LoRA met beste nieuwe prompt', '1–3 min'),
-      ('F5', 'Nieuwe LoRA met beste nieuwe prompt', '1–3 min')]),
+    ('D · Qwen zonder finetuning',
+     'Qwen kiest voor elke mail één afdeling. D3 is de nulmeting voor het artikel.',
+     [(k, 'Qwen zonder finetuning' if k=='D3' else 'Qwen · '+('Afdelingslijst' if k=='D1' else v[0]),
+       '1–3 min' if k in ('D5','D6') else '1–2 min') for k,v in PROMPTS.items()]),
+    ('E · Qwen met LoRA',
+     'E1 en E2 gebruiken de adapter van proef B2. Voor E3 trainen we een LoRA-adapter op 20.000 mails. De grafiek laat zien hoe vaak Qwen tijdens de training de juiste afdeling kiest.',
+     [('E1', 'Adapter B2 · meting D1', '1–2 min'),
+      ('E2', 'Adapter B2 · meting D3', '1–3 min'),
+      ('E3', 'LoRA trainen op 20.000 mails', '45–120 min')]),
+    ('F · Eindtest op 1.000 mails',
+     'Alle modellen krijgen dezelfde 1.000 eindtestmails. In het artikel vergelijk ik F2 en F5. Beide krijgen dezelfde instructie. Alleen F5 gebruikt de adapter uit E3.',
+     [('F1', 'Qwen · meting D1', '1–2 min'),
+      ('F2', 'Qwen zonder finetuning · D3', '1–3 min'),
+      ('F3', 'Qwen met adapter B2 · E1', '1–2 min'),
+      ('F4', 'Qwen met adapter B2 · E2', '1–3 min'),
+      ('F5', 'Qwen met LoRA · E3', '1–3 min')]),
 )
 VOLGORDE = tuple(code for _, _, taken in FASEN for code, _, _ in taken)
 VOORWAARDELIJK = {'E3', 'F5'}
 
 
 def wachtrij(stand=None):
+    volledig = HERSTAND.exists()
+    bron = HERSTAND if volledig else STAND
     if stand is None:
-        stand = json.loads(STAND.read_text()) if STAND.exists() else {}
+        stand = json.loads(bron.read_text()) if bron.exists() else {}
+    noemer = '1.000' if volledig else '935'
+    uitleg_set = ('Alle getoonde scores zijn gemeten op 1.000 mails per set. Bij iedere mail hoort precies één afdeling.' if volledig
+                  else 'De voorlopige validatiescores en trainingsgrafiek zijn gebaseerd op 935 mails. Na de lopende training meten we alle bewaarde varianten opnieuw op 1.000 validatiemails. Daarna volgt de aparte eindtest op 1.000 andere mails.')
     klaar = sum(r['status'] == 'Klaar' for r in stand.values())
     overgeslagen = sum(r['status'] == 'Overgeslagen' for r in stand.values())
     bezig = [k for k, r in stand.items() if r['status'] == 'Bezig']
@@ -76,16 +83,19 @@ def wachtrij(stand=None):
         status = 'Afgerond'
     elif stand:
         status = 'Gepauzeerd'
+    if volledig:
+        status = 'Nieuwe metingen · ' + status
     aantal = f'{klaar} van {len(VOLGORDE)} proeven klaar'
     if overgeslagen:
         aantal += f' · {overgeslagen} overgeslagen'
     delen = [f'''<section id="promptproeven" class="chapter">
-    <header class="tutorial-title"><h1>Wachtrij voor de nieuwe promptproeven</h1>
+    <header class="tutorial-title"><h1>Qwen vóór en na finetuning</h1>
     <p class="eyebrow">{status} · {aantal}</p>
-    <p>Kan Qwen meer mails goed doorsturen met een andere Nederlandse prompt? En hoeveel voegt LoRA daarna nog toe?</p>
-    <p><a href="{PAGINA}">Testplan en zes prompts</a> · <a href="#inlichtingen">Vorige resultaten met zeven afdelingen</a></p></header>
-    <p>We draaien één proef tegelijk. Twaalf proeven staan vast. Twee hangen af van de eerste resultaten. Reken op ongeveer 12–30 minuten voor de vaste proeven. Met een nieuwe training komt daar naar schatting 46–123 minuten bij. De voorbereiding van de nieuwe eindtest valt buiten die tijden. We tonen de eerste keuze op 935 duidelijke mails. De 65 onduidelijke mails staan apart op de detailpagina’s.</p>''']
-    kolommen = [('aantal','Goed /935'), ('missers','Fout /935'), ('direct','Eerste keuze goed'),
+    <p>Hoeveel vaker kiest Qwen de juiste afdeling na het trainen met LoRA? In het artikel vergelijk ik D3 met E3 tijdens de validatie en F2 met F5 in de eindtest.</p>
+    <p><a href="{PAGINA}">Zo meten we het effect van LoRA</a> · <a href="#inlichtingen">Vorige resultaten met zeven afdelingen</a></p></header>
+    <p>We draaien één proef tegelijk. {uitleg_set} De eerste keuze bepaalt de score.</p>'''
+    ]
+    kolommen = [('aantal',f'Goed /{noemer}'), ('missers',f'Fout /{noemer}'), ('direct','Eerste keuze goed'),
                 ('ms','ms/mail'), ('gb','Piekgeheugen'), ('duur','Duur')]
     for titel, uitleg, taken in FASEN:
         kop = ''.join(f'<th scope="col">{k}</th>' for k in ['Nr.', 'Proef', 'Status', 'Schatting', *(naam for _,naam in kolommen)])
@@ -95,8 +105,11 @@ def wachtrij(stand=None):
         for code, naam, tijd in taken:
             r = stand.get(code, {})
             staat = r.get('status', 'Voorwaardelijk' if code in VOORWAARDELIJK else 'In wachtrij')
-            link = f'{PAGINA}#{code if code in PROMPTS else code[0]}'
-            if code == 'E3' and staat == 'Bezig':
+            link = f'{PAGINA}#{code[0]}'
+            if volledig and code == 'E3':
+                tijd = '1–3 min'
+                naam = 'Qwen met LoRA · validatie'
+            if code == 'E3' and staat == 'Bezig' and not volledig:
                 link = 'prompt-zeven-E3.html'
                 curve = STAND.parent/'E3'/'validatiecurve.jsonl'
                 if curve.exists():
@@ -111,40 +124,18 @@ def wachtrij(stand=None):
 
 
 def artikel():
-    prompts = []
-    for code,(naam, systeem, inhoud) in PROMPTS.items():
-        rol = f'<p>Systeembericht</p><div class="command"><pre><code>{escape(systeem)}</code></pre></div><p>Gebruikersbericht</p>' if systeem else ''
-        prompts.append(f'<h3 id="{code}">{code} · {naam}</h3>{rol}<div class="command"><pre><code>{escape(inhoud)}</code></pre></div>')
-    return f'''<header class="tutorial-title"><h1>Wat kan een betere prompt opleveren?</h1>
-    <p>Kan het bestaande e-mailfilter vaker zelf de juiste afdeling kiezen? We veranderen eerst de instructie en daarna pas de training.</p>
+    return f'''<header class="tutorial-title"><h1>Qwen testen met en zonder LoRA</h1>
+    <p>Hoeveel mails gaan na het finetunen meteen naar de juiste afdeling? Voor die vergelijking krijgt Qwen twee keer dezelfde instructie en dezelfde mails. Eén keer zonder adapter en één keer met de LoRA-adapter.</p>
     <p><a href="./#promptproeven">Bekijk de wachtrij en de resultaten</a></p></header>
-    <section class="chapter"><h2>Waarom deze proef?</h2>
-    <p>Met de bestaande prompt koos het <a href="zeven-C2.html">basismodel in C2</a> bij 147 van de 935 duidelijke mails de juiste afdeling. Met <a href="zeven-C5.html">LoRA in C5</a> waren dat er 636. Kunnen we dat verschil met een betere prompt kleiner maken? En helpt die prompt de getrainde versie ook?</p>
-    <p>In een echt e-mailfilter is een drempel handig om te bepalen wanneer een medewerker moet meekijken. In dit experiment willen we weten hoe vaak Qwen zelf meteen de juiste afdeling kiest. Daarom vergelijken we alleen de eerste keuzes, zonder drempel, strafpunten of correctie voor de voorkeur van Qwen voor bepaalde woorden.</p>
-    <p>De vorige cijfers zijn achtergrondinformatie. Binnen elke fase krijgt elke variant exact dezelfde mails. We werken steeds met Qwen2.5 0,5B Instruct, dezelfde zeven afdelingen en dezelfde zeven mogelijke antwoorden.</p></section>
-    <section class="chapter" id="D"><h2>D · Zes Nederlandse prompts</h2>
-    <p>We veranderen per proef één onderdeel van D1. Alleen D3 vervangt de standaard systeemtekst van Qwen. De andere varianten gebruiken de standaard chatopmaak van het model. De tekst tussen vierkante haken vullen we per mail in. Het antwoord begint telkens met <code>Trefwoord:</code>. MLX vergelijkt daarna de scores van de zeven woorden.</p>
-    {''.join(prompts)}
-    <p>De zeven korte voorbeelden in D6 zijn speciaal voor de instructie geschreven. Ze blijven voor iedere mail gelijk. Bij alle zes prompts passen de volledige trainingsmails en validatiemails binnen de limiet van 512 tokens. De zeven antwoorden passen inclusief de voorafgaande spatie elk in één token.</p></section>
-    <section class="chapter"><h2>Hoe kiezen we de beste prompt?</h2>
-    <p>We gebruiken de bestaande 1.000 validatiemails. Bij 935 daarvan hoort één afdeling. Bij de overige 65 is vooraf bepaald dat er meer informatie nodig is. Qwen kan alleen een van de zeven afdelingen kiezen. Daarom laten we die 65 buiten de score en tonen we ze apart op iedere detailpagina.</p>
-    <p>Het resultaat is het percentage juiste eerste keuzes op de 935 duidelijke mails. Elke mail telt even zwaar. Bij een gedeelde eerste plaats kiezen we het laagste proefnummer. We vergelijken de aantallen vóór het afronden van de percentages.</p>
-    <p><strong>Wanneer trainen we opnieuw?</strong> De beste van D2 tot en met D6 moet meer mails goed indelen dan D1. Bij gelijke of lagere prestaties slaan we E3 en F5 over. We meten dan wel of die beste nieuwe prompt de bestaande adapter helpt.</p></section>
-    <section class="chapter" id="E"><h2>E · Dezelfde adapter of opnieuw trainen?</h2>
-    <p>In E1 gebruiken we de oorspronkelijke prompt met de <a href="zeven-B2.html">LoRA-adapter van stap 1.500</a>. In E2 veranderen we alleen de prompt. De adapter blijft gelijk. We vergelijken het aantal goede eerste keuzes op dezelfde validatieset. De bestaande adapter is in de eerdere reeks geselecteerd met de toenmalige puntentelling.</p>
-    <p>Als de nieuwe prompt aan de voorwaarde voldoet, trainen we in E3 een nieuwe LoRA-adapter vanaf de originele Qwen. We houden dezelfde 20.000 trainingsmails, volgorde en trainingsinstellingen aan. We wijzigen alleen de prompt. We controleren na elke 100 stappen, bewaren de versie met de meeste juiste eerste keuzes op de 935 duidelijke validatiemails en stoppen na minimaal één ronde van 2.500 stappen zodra vijf controles achter elkaar geen verbetering hebben opgeleverd. De bovengrens blijft 50.000 stappen.</p>
-    <p>De vorige LoRA-training duurde 42 minuten en 19 seconden. Voor E3 schatten we 45 tot 120 minuten. Een langere prompt of extra trainingsrondes kunnen de proef langer laten duren.</p></section>
-    <section class="chapter" id="F"><h2>F · De eindtest op 1.000 nieuwe mails</h2>
-    <p>We hebben de fouten van de vorige eindtest al bekeken. Daarom reserveren we voor deze vergelijking een nieuwe set met dezelfde verdeling per afdeling, inclusief 65 mails die handmatige beoordeling vereisen. We controleren de set op overlap met de trainingsmails, validatiemails, eerdere eindtest en promptvoorbeelden. Vóór de eerste eindmeting leggen we de set, de gekozen prompt, de modellen en alle meetinstellingen vast.</p>
-    <ul class="use-cases">
-      <li><strong>F1 en F2.</strong> Hoeveel wint het basismodel met alleen de nieuwe prompt?</li>
-      <li><strong>F3 en F4.</strong> Helpt dezelfde wijziging ook bij de bestaande LoRA-adapter?</li>
-      <li><strong>F2 en F4.</strong> Welk verschil maakt de bestaande adapter bij dezelfde nieuwe prompt?</li>
-      <li><strong>F4 en F5.</strong> Wat levert opnieuw trainen op ten opzichte van hergebruik van de adapter?</li>
-      <li><strong>F2 en F5.</strong> Hoeveel beter werkt een model dat met de nieuwe prompt is getraind dan het basismodel met diezelfde prompt?</li>
-    </ul>
-    <p>Na elke proef werken we de wachtrij bij. We tonen het aantal en percentage juiste eerste keuzes, het aantal fouten, de duur, de mediane rekentijd en het piekgeheugen. Per proef tonen we de resultaten per afdeling en de verdeling van de 65 onduidelijke mails. Bij E3 komen ook de beste stap, de uitgevoerde stappen en de validatiegrafiek.</p>
-    <p><a href="./#promptproeven">Naar de wachtrij</a></p></section>'''
+    <section class="chapter" id="D"><h2>De nulmeting</h2>
+    <p>In proef D3 krijgt Qwen2.5 0,5B Instruct de <a href="../#modelkeuze">instructie van de reparatiedienst</a>, het onderwerp en de hele mail. Qwen kiest uit zeven afdelingen. We kijken per mail of die keuze overeenkomt met de afdeling die vooraf bij de mail is vastgelegd. Elke juiste keuze telt één keer.</p></section>
+    <section class="chapter" id="E"><h2>Welke versie van de adapter bewaren we?</h2>
+    <p>In E3 trainen we met 20.000 mails. Na elke 100 stappen leggen we Qwen dezelfde 935 validatiemails voor. We bewaren de eerste versie met het hoogste aantal juiste keuzes. We trainen minstens één ronde van 2.500 stappen. Daarna stoppen we zodra vijf controles achter elkaar geen verbetering hebben opgeleverd.</p>
+    <p>In de trainingsgrafiek blijven de 935 mails van die controles staan. Voor de <a href="../qwen/data/duizend/validatie.jsonl">volledige validatieset</a> hebben we 65 mails met een eenduidige bestemming toegevoegd. We testen het basismodel en de bewaarde adapter ook op die 1.000 mails.</p></section>
+    <section class="chapter" id="F"><h2>De eindtest</h2>
+    <p>De validatiemails hebben geholpen om de adapter te kiezen. Daardoor kan het resultaat op die mails extra gunstig uitvallen. Daarom vergelijken we Qwen zonder finetuning (F2) en Qwen met LoRA (F5) op 1.000 andere mails. Vooraf leggen we de modellen, de instructie en de mails vast.</p>
+    <p>In de eindtest horen 60 mails bij Inlichtingen, 60 bij Klantenservice en 176 bij elk van de vijf andere afdelingen. Op de resultaatpagina van elke proef staat hoeveel mails per afdeling goed en verkeerd zijn ingedeeld.</p>
+    <p><a href="./#promptproeven">Naar alle metingen</a></p></section>'''
 
 
 if __name__ == '__main__':
@@ -155,5 +146,5 @@ if __name__ == '__main__':
     bestaand = index.read_text()
     begin = bestaand.index('<section id="promptproeven"')
     einde = bestaand.index('<section id="inlichtingen"', begin)
-    (DOCS / PAGINA).write_text(pagina('Testplan voor Nederlandse prompts', artikel(), PAGINA))
+    (DOCS / PAGINA).write_text(pagina('Qwen testen met en zonder LoRA', artikel(), PAGINA))
     index.write_text(bestaand[:begin] + wachtrij() + '\n' + bestaand[einde:])

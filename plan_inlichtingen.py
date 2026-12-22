@@ -108,7 +108,7 @@ def wachtrij():
 def artikel():
     voorbeelden = tabel("Afdelingen en voorbeeldmails", ("Afdeling", "Trefwoord", "Voorbeeldmail"), AFDELINGEN)
     return f'''<header class="tutorial-title"><h1>Testplan voor zeven afdelingen</h1>
-    <p>Hoeveel e-mails kan de reparatiedienst veilig automatisch doorsturen? We meten eerst wat een andere prompt oplevert. Daarna onderzoeken we hoeveel extra winst finetuning geeft.</p>
+    <p>Hoeveel e-mails kan de reparatiedienst veilig automatisch doorsturen? We vergelijken het basismodel met de gefinetunede modellen.</p>
     <p><strong>{stand()["moment"]}</strong> · <a href="index.html#inlichtingen">Bekijk de wachtrij en de meetkolommen</a></p></header>
     <section class="chapter"><h2>Waar hoort deze mail?</h2>
     <p>“Wat kost een bezoek?” gaat naar Inlichtingen. Voeg je “En kunnen jullie er een inplannen?” toe, dan moet iemand twee verzoeken coördineren. Dat wordt Klantenservice.</p>

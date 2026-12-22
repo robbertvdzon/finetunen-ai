@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import time
 from urllib.request import urlopen
-from plan_prompt_zeven import STAND, ROOT, PAGINA
+from plan_prompt_zeven import STAND, ROOT, PAGINA, HERSTAND
 
 
 def git(*args):
@@ -16,7 +16,7 @@ def controleer():
     assert git('ls-remote','origin','refs/heads/main').decode().split()[0] == rev
     basis = 'docs/methoden/'
     index = git('show',rev+':'+basis+'index.html').decode()
-    delen = json.loads(STAND.read_text())
+    delen = json.loads((HERSTAND if HERSTAND.exists() else STAND).read_text())
     online = []
     for code,rij in delen.items():
         bestand = f'prompt-zeven-{code}.html'

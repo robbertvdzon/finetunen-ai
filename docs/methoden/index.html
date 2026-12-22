@@ -21,36 +21,36 @@
   </header>
   <main id="inhoud" class="wrap story">
 <section id="promptproeven" class="chapter">
-    <header class="tutorial-title"><h1>Wachtrij voor de nieuwe promptproeven</h1>
+    <header class="tutorial-title"><h1>Qwen vóór en na finetuning</h1>
     <p class="eyebrow">Bezig met E3 · 8 van 14 proeven klaar</p>
-    <p>Kan Qwen meer mails goed doorsturen met een andere Nederlandse prompt? En hoeveel voegt LoRA daarna nog toe?</p>
-    <p><a href="testplan-prompts.html">Testplan en zes prompts</a> · <a href="#inlichtingen">Vorige resultaten met zeven afdelingen</a></p></header>
-    <p>We draaien één proef tegelijk. Twaalf proeven staan vast. Twee hangen af van de eerste resultaten. Reken op ongeveer 12–30 minuten voor de vaste proeven. Met een nieuwe training komt daar naar schatting 46–123 minuten bij. De voorbereiding van de nieuwe eindtest valt buiten die tijden. We tonen de eerste keuze op 935 duidelijke mails. De 65 onduidelijke mails staan apart op de detailpagina’s.</p>
-<h3>D · Welke prompt werkt het best zonder training?</h3><p>Alle zes proeven gebruiken het oorspronkelijke model en dezelfde 1.000 validatiemails.</p>
-        <div class="table-frame results" role="region" aria-label="D · Welke prompt werkt het best zonder training?" tabindex="0">
+    <p>Hoeveel vaker kiest Qwen de juiste afdeling na het trainen met LoRA? In het artikel vergelijk ik D3 met E3 tijdens de validatie en F2 met F5 in de eindtest.</p>
+    <p><a href="testplan-prompts.html">Zo meten we het effect van LoRA</a> · <a href="#inlichtingen">Vorige resultaten met zeven afdelingen</a></p></header>
+    <p>We draaien één proef tegelijk. De voorlopige validatiescores en trainingsgrafiek zijn gebaseerd op 935 mails. Na de lopende training meten we alle bewaarde varianten opnieuw op 1.000 validatiemails. Daarna volgt de aparte eindtest op 1.000 andere mails. De eerste keuze bepaalt de score.</p>
+<h3>D · Qwen zonder finetuning</h3><p>Qwen kiest voor elke mail één afdeling. D3 is de nulmeting voor het artikel.</p>
+        <div class="table-frame results" role="region" aria-label="D · Qwen zonder finetuning" tabindex="0">
         <table><thead><tr><th scope="col">Nr.</th><th scope="col">Proef</th><th scope="col">Status</th><th scope="col">Schatting</th><th scope="col">Goed /935</th><th scope="col">Fout /935</th><th scope="col">Eerste keuze goed</th><th scope="col">ms/mail</th><th scope="col">Piekgeheugen</th><th scope="col">Duur</th></tr></thead><tbody>
-<tr id="D1"><th scope="row"><a href="prompt-zeven-D1.html">D1</a></th><td>Huidige prompt</td><td>Klaar</td><td>1–2 min</td><td>183</td><td>752</td><td>19,6%</td><td>40,3</td><td>1,85 GB</td><td>39 s</td></tr>
-<tr id="D2"><th scope="row"><a href="prompt-zeven-D2.html">D2</a></th><td>Kortere omschrijvingen</td><td>Klaar</td><td>1–2 min</td><td>123</td><td>812</td><td>13,2%</td><td>32,0</td><td>1,71 GB</td><td>31 s</td></tr>
-<tr id="D3"><th scope="row"><a href="prompt-zeven-D3.html">D3</a></th><td>Nederlandse systeemrol</td><td>Klaar</td><td>1–2 min</td><td>269</td><td>666</td><td>28,8%</td><td>44,5</td><td>1,88 GB</td><td>45 s</td></tr>
-<tr id="D4"><th scope="row"><a href="prompt-zeven-D4.html">D4</a></th><td>Eerst de mail, dan de lijst</td><td>Klaar</td><td>1–2 min</td><td>189</td><td>746</td><td>20,2%</td><td>40,0</td><td>1,85 GB</td><td>40 s</td></tr>
-<tr id="D5"><th scope="row"><a href="prompt-zeven-D5.html">D5</a></th><td>Beslisregels voor twijfelgevallen</td><td>Klaar</td><td>1–3 min</td><td>165</td><td>770</td><td>17,6%</td><td>50,3</td><td>1,82 GB</td><td>51 s</td></tr>
-<tr id="D6"><th scope="row"><a href="prompt-zeven-D6.html">D6</a></th><td>Eén voorbeeld per afdeling</td><td>Klaar</td><td>1–3 min</td><td>141</td><td>794</td><td>15,1%</td><td>52,7</td><td>1,85 GB</td><td>53 s</td></tr>
+<tr id="D1"><th scope="row"><a href="prompt-zeven-D1.html">D1</a></th><td>Qwen · Afdelingslijst</td><td>Klaar</td><td>1–2 min</td><td>183</td><td>752</td><td>19,6%</td><td>40,3</td><td>1,85 GB</td><td>39 s</td></tr>
+<tr id="D2"><th scope="row"><a href="prompt-zeven-D2.html">D2</a></th><td>Qwen · Kortere omschrijvingen</td><td>Klaar</td><td>1–2 min</td><td>123</td><td>812</td><td>13,2%</td><td>32,0</td><td>1,71 GB</td><td>31 s</td></tr>
+<tr id="D3"><th scope="row"><a href="prompt-zeven-D3.html">D3</a></th><td>Qwen zonder finetuning</td><td>Klaar</td><td>1–2 min</td><td>269</td><td>666</td><td>28,8%</td><td>44,5</td><td>1,88 GB</td><td>45 s</td></tr>
+<tr id="D4"><th scope="row"><a href="prompt-zeven-D4.html">D4</a></th><td>Qwen · Eerst de mail, dan de lijst</td><td>Klaar</td><td>1–2 min</td><td>189</td><td>746</td><td>20,2%</td><td>40,0</td><td>1,85 GB</td><td>40 s</td></tr>
+<tr id="D5"><th scope="row"><a href="prompt-zeven-D5.html">D5</a></th><td>Qwen · Beslisregels voor twijfelgevallen</td><td>Klaar</td><td>1–3 min</td><td>165</td><td>770</td><td>17,6%</td><td>50,3</td><td>1,82 GB</td><td>51 s</td></tr>
+<tr id="D6"><th scope="row"><a href="prompt-zeven-D6.html">D6</a></th><td>Qwen · Eén voorbeeld per afdeling</td><td>Klaar</td><td>1–3 min</td><td>141</td><td>794</td><td>15,1%</td><td>52,7</td><td>1,85 GB</td><td>53 s</td></tr>
 </tbody></table></div>
-<h3>E · Wat voegt LoRA toe?</h3><p>E1 en E2 gebruiken dezelfde bewaarde adapter. E3 gaat alleen door als de nieuwe prompt op het basismodel meer goede eerste keuzes maakt dan D1. Dan trainen we een nieuwe adapter met 20.000 mails.</p>
-        <div class="table-frame results" role="region" aria-label="E · Wat voegt LoRA toe?" tabindex="0">
+<h3>E · Qwen met LoRA</h3><p>E1 en E2 gebruiken de adapter van proef B2. Voor E3 trainen we een LoRA-adapter op 20.000 mails. De grafiek laat zien hoe vaak Qwen tijdens de training de juiste afdeling kiest.</p>
+        <div class="table-frame results" role="region" aria-label="E · Qwen met LoRA" tabindex="0">
         <table><thead><tr><th scope="col">Nr.</th><th scope="col">Proef</th><th scope="col">Status</th><th scope="col">Schatting</th><th scope="col">Goed /935</th><th scope="col">Fout /935</th><th scope="col">Eerste keuze goed</th><th scope="col">ms/mail</th><th scope="col">Piekgeheugen</th><th scope="col">Duur</th></tr></thead><tbody>
-<tr id="E1"><th scope="row"><a href="prompt-zeven-E1.html">E1</a></th><td>Bestaande LoRA met huidige prompt</td><td>Klaar</td><td>1–2 min</td><td>716</td><td>219</td><td>76,6%</td><td>41,7</td><td>2,12 GB</td><td>46 s</td></tr>
-<tr id="E2"><th scope="row"><a href="prompt-zeven-E2.html">E2</a></th><td>Bestaande LoRA met beste nieuwe prompt</td><td>Klaar</td><td>1–3 min</td><td>709</td><td>226</td><td>75,8%</td><td>47,1</td><td>2,12 GB</td><td>52 s</td></tr>
-<tr id="E3"><th scope="row"><a href="prompt-zeven-E3.html">E3</a></th><td>LoRA opnieuw trainen met beste nieuwe prompt</td><td>Bezig · stap 400</td><td>45–120 min</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr id="E1"><th scope="row"><a href="prompt-zeven-E1.html">E1</a></th><td>Adapter B2 · meting D1</td><td>Klaar</td><td>1–2 min</td><td>716</td><td>219</td><td>76,6%</td><td>41,7</td><td>2,12 GB</td><td>46 s</td></tr>
+<tr id="E2"><th scope="row"><a href="prompt-zeven-E2.html">E2</a></th><td>Adapter B2 · meting D3</td><td>Klaar</td><td>1–3 min</td><td>709</td><td>226</td><td>75,8%</td><td>47,1</td><td>2,12 GB</td><td>52 s</td></tr>
+<tr id="E3"><th scope="row"><a href="prompt-zeven-E3.html">E3</a></th><td>LoRA trainen op 20.000 mails</td><td>Bezig · stap 1000</td><td>45–120 min</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 </tbody></table></div>
-<h3>F · Welke combinatie werkt op nieuwe mails?</h3><p>Vooraf leggen we alle keuzes vast. Elke variant krijgt dezelfde 1.000 nieuwe eindtestmails. F5 volgt alleen na E3.</p>
-        <div class="table-frame results" role="region" aria-label="F · Welke combinatie werkt op nieuwe mails?" tabindex="0">
+<h3>F · Eindtest op 1.000 mails</h3><p>Alle modellen krijgen dezelfde 1.000 eindtestmails. In het artikel vergelijk ik F2 en F5. Beide krijgen dezelfde instructie. Alleen F5 gebruikt de adapter uit E3.</p>
+        <div class="table-frame results" role="region" aria-label="F · Eindtest op 1.000 mails" tabindex="0">
         <table><thead><tr><th scope="col">Nr.</th><th scope="col">Proef</th><th scope="col">Status</th><th scope="col">Schatting</th><th scope="col">Goed /935</th><th scope="col">Fout /935</th><th scope="col">Eerste keuze goed</th><th scope="col">ms/mail</th><th scope="col">Piekgeheugen</th><th scope="col">Duur</th></tr></thead><tbody>
-<tr id="F1"><th scope="row"><a href="testplan-prompts.html#F">F1</a></th><td>Basismodel met huidige prompt</td><td>In wachtrij</td><td>1–2 min</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr id="F2"><th scope="row"><a href="testplan-prompts.html#F">F2</a></th><td>Basismodel met beste nieuwe prompt</td><td>In wachtrij</td><td>1–3 min</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr id="F3"><th scope="row"><a href="testplan-prompts.html#F">F3</a></th><td>Bestaande LoRA met huidige prompt</td><td>In wachtrij</td><td>1–2 min</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr id="F4"><th scope="row"><a href="testplan-prompts.html#F">F4</a></th><td>Bestaande LoRA met beste nieuwe prompt</td><td>In wachtrij</td><td>1–3 min</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr id="F5"><th scope="row"><a href="testplan-prompts.html#F">F5</a></th><td>Nieuwe LoRA met beste nieuwe prompt</td><td>Voorwaardelijk</td><td>1–3 min</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr id="F1"><th scope="row"><a href="testplan-prompts.html#F">F1</a></th><td>Qwen · meting D1</td><td>In wachtrij</td><td>1–2 min</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr id="F2"><th scope="row"><a href="testplan-prompts.html#F">F2</a></th><td>Qwen zonder finetuning · D3</td><td>In wachtrij</td><td>1–3 min</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr id="F3"><th scope="row"><a href="testplan-prompts.html#F">F3</a></th><td>Qwen met adapter B2 · E1</td><td>In wachtrij</td><td>1–2 min</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr id="F4"><th scope="row"><a href="testplan-prompts.html#F">F4</a></th><td>Qwen met adapter B2 · E2</td><td>In wachtrij</td><td>1–3 min</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr id="F5"><th scope="row"><a href="testplan-prompts.html#F">F5</a></th><td>Qwen met LoRA · E3</td><td>Voorwaardelijk</td><td>1–3 min</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 </tbody></table></div></section>
 <section id="inlichtingen" class="chapter"><header class="tutorial-title"><h2>Meetresultaten van de vorige reeks</h2><p class="eyebrow" data-fase="Afgerond">17 van 17 stappen klaar</p><p><strong>Afgerond</strong></p><p>Zeven afdelingen · 20.000 trainingsmails · 1.000 validatiemails · 1.000 eindtestmails</p><p><a href="testplan-inlichtingen.html">Testplan en prompt</a> · <a href="../zelf-aan-de-slag.html">Zelf proberen</a> · <a href="archief.html">Archief met eerdere proeven</a></p></header>
 <h3>C · Eén eindtest met acht varianten</h3>
