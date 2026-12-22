@@ -49,7 +49,7 @@ def tabel(titel, koppen, rijen):
 
 def wachtrij():
     delen = ['<section id="inlichtingen" class="chapter"><h2>Zeven afdelingen met Inlichtingen</h2>',
-             f'<p><strong>Gepland.</strong> Deze reeks start apart. Fase 4 van de vergelijking met zes afdelingen blijft gepauzeerd. <a href="{PLAN}">Lees het testplan en de prompt</a>.</p>']
+             f'<p><strong>Gepland.</strong> Deze reeks start apart. <a href="{PLAN}">Lees het testplan en de prompt</a>.</p>']
     for titel, kop, taken in FASEN:
         velden = ()
         if titel.startswith(("A ", "C ")):

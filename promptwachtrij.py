@@ -18,14 +18,6 @@ FORMATEN = {
     "json": "JSON met afdeling",
     "reden": "JSON met afdeling en toelichting",
 }
-SLOT = {
-    "train-opnieuw": "Train de gekozen methode vanaf de originele Qwen",
-    "basis-oud": "Basismodel met oorspronkelijke prompt",
-    "basis-nieuw": "Basismodel met nieuwe prompt",
-    "getraind-oud": "Bestaande training met oorspronkelijke prompt",
-    "getraind-nieuw": "Bestaande training met nieuwe prompt",
-    "opnieuw-nieuw": "Nieuwe training met nieuwe prompt",
-}
 
 
 def fasen(namen):
@@ -39,9 +31,6 @@ def fasen(namen):
         ("3. Wat doet de nieuwe instructie met de opgeslagen modellen?",
          "We kiezen de beste nieuwe instructie op validatie en behouden waar nodig de geleerde lettercodes. Een classificatielaag kiest direct een afdeling. We vergelijken alle methoden met hun eerdere validatie, zonder opnieuw te trainen.",
          {"model-"+m: namen[m][0] if m in namen else "Volledig + classificatielaag" for m in WACHTRIJ}),
-        ("4. Levert opnieuw trainen extra winst op?",
-         "We kiezen de methode en drempels op validatie. De nieuwe training begint bij het oorspronkelijke Qwen-model met dezelfde 20.000 trainingsmails. Daarna gebruiken we voor alle vijf vergelijkingen dezelfde 1.000 nieuwe eindtestmails. De nieuwe training krijgt een eigen drempel op validatie.",
-         SLOT),
     ]
 
 
@@ -61,7 +50,7 @@ def promptwachtrij(namen):
         html.append('</tr></thead><tbody>')
         for key, naam in taken.items():
             rij = voortgang.get(key, {})
-            status = rij.get("status", "Gepauzeerd" if key in SLOT else "In wachtrij")
+            status = rij.get("status", "In wachtrij")
             if rij.get("pagina") or (status == "Klaar" and (key in INSTRUCTIES or key.startswith(("vorm-", "model-")))):
                 naam = f'<a href="prompt-{key}.html">{escape(naam)}</a>'
             html.append(f'<tr id="proef-{key}"><th scope="row">{naam}</th><td>{escape(status)}</td>')
