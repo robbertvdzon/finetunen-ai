@@ -121,6 +121,7 @@
 .tutorial-title { margin-top: 2.4rem; }
 .tutorial-code { overflow-x: auto; }
 .tutorial-code pre { white-space: pre; overflow-wrap: normal; }
+.matrix-results table { min-width: 760px; }
 #theorie .command { overflow-x: auto; }
 #theorie .command pre { white-space: pre; overflow-wrap: normal; }
 

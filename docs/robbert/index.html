@@ -19,6 +19,7 @@
     <span class="signature"><span aria-hidden="true">RZ</span> Door Robbert van der Zon</span>
     <nav aria-label="Artikelnavigatie">
       <a href="zelfdoen.html">Zelfstudie</a>
+      <a href="resultaten.html">Meetresultaten</a>
       <a href="../dataset.html">De mails</a>
       <a href="../">Eerste proef</a>
     </nav>
@@ -113,14 +114,15 @@
         <p>In deze proef train ik de classificatielaag tegelijk verder. Die laag kiest de afdeling. De adapter verandert de getallen waarop die keuze gebaseerd is. Meer over de methode staat in de <a href="https://arxiv.org/abs/2106.09685">oorspronkelijke LoRA-publicatie</a>.</p>
 
         <h3>Hoe ziet dat eruit op schijf?</h3>
-        <p>Bij de zelfstudie schrijft de training één bestand, <code>adapter.pt</code>. Daarin zitten de kleine A- en B-matrices, de getrainde classificatielaag en de instellingen die we nodig hebben om dezelfde beslisregel te gebruiken. Het basismodel wordt apart geladen uit de lokale modelcache.</p>
-        <p>Dezelfde soort adapter kan ook in een map met losse bestanden staan. De library PEFT bewaart de getrainde getallen bijvoorbeeld in <code>adapter_model.safetensors</code> en de instellingen in <code>adapter_config.json</code>. <a href="https://huggingface.co/docs/peft/developer_guides/checkpoint">Zo slaat PEFT adapters op.</a></p>
+        <p>In de zelfstudie maakt PEFT een map <code>adapter/</code>. De kleine A- en B-matrices en de getrainde classificatielaag staan in <code>adapter_model.safetensors</code>. In <code>adapter_config.json</code> staat onder meer op welke plekken de adapter hoort. Het basismodel komt uit de lokale modelcache. <a href="https://huggingface.co/docs/peft/developer_guides/checkpoint">Zo slaat PEFT adapters op.</a></p>
         <div class="command"><pre><code>mailrouter/
 ├── router.py        # De trainings- en routercode die je zelf maakt
 ├── train.jsonl      # Voorbeelden met de juiste afdeling
 ├── validatie.jsonl  # Mails om een versie en drempel te kiezen
 ├── eindtest.jsonl   # Aparte toets
-└── adapter.pt       # Ontstaat nadat je het script traint</code></pre></div>
+└── adapter/         # Ontstaat nadat je het script traint
+    ├── adapter_model.safetensors
+    └── adapter_config.json</code></pre></div>
         <p>Als er later een nieuw bericht binnenkomt, laadt het script dezelfde modelversie en brengt het de A- en B-matrices aan op dezelfde plekken als tijdens de training. Het model voert de oorspronkelijke berekening mét correctie uit. De opgeslagen classificatielaag zet de uitkomst om in afdelingsscores. Op dat moment draait alleen de voorspelling.</p>
       </section>
 
@@ -161,7 +163,7 @@
       <section id="modelkeuze" class="chapter">
         <h2>Welk model past bij deze klant?</h2>
         <p>Ik kies <strong>RobBERT-2023 Base</strong>, een Nederlandse encoder met ongeveer <strong>117 miljoen parameters</strong>. Eén mail moet één afdeling opleveren. Daar past een encoder met een classificatielaag goed bij.</p>
-        <p>Dit model is klein vergeleken met veel chatmodellen en kwam voor deze opdracht goed uit de test. De versie met LoRA haalde <strong>93% juiste afdelingen</strong> zonder drempel. Op mijn M1 Max kostte een oordeel mediaan <strong>46,3 milliseconde per losse mail</strong> na opwarming, inclusief tokenisatie en routekeuze. Grotere modellen konden nog meer mails correct doorsturen, tegen een aanzienlijk langere wachttijd per mail. Voor de fictieve klant telden snelheid én weinig verkeerde routes. <a href="https://huggingface.co/DTAI-KULeuven/robbert-2023-dutch-base">Modelkaart</a> · <a href="https://github.com/robbertvdzon/reparatiedienst-ai/blob/main/onderzoek/modelmatrix.md">Alle 18 metingen</a>.</p>
+        <p>Dit model is klein vergeleken met veel chatmodellen en kwam voor deze opdracht goed uit de test. De versie met LoRA haalde <strong>93% juiste afdelingen</strong> zonder drempel. Op mijn M1 Max kostte een oordeel mediaan <strong>46,3 milliseconde per losse mail</strong> na opwarming, inclusief tokenisatie en routekeuze. Grotere modellen konden nog meer mails correct doorsturen, tegen een aanzienlijk langere wachttijd per mail. Voor de fictieve klant telden snelheid én weinig verkeerde routes. <a href="https://huggingface.co/DTAI-KULeuven/robbert-2023-dutch-base">Modelkaart</a> · <a href="resultaten.html">Alle 18 metingen</a>.</p>
       </section>
 
       <section id="resultaten" class="chapter">
@@ -196,8 +198,8 @@
 
       <section id="zelf-doen" class="chapter">
         <h2>Zelf trainen vanaf een lege map</h2>
-        <p>In de zelfstudie maak je zelf één Python-bestand. Je downloadt drie voorbeeldbestanden met mails en labels. Daarna train je de classificatielaag en de LoRA-adapter, bekijk je de afmetingen van de opgeslagen matrices en probeer je een eigen mail.</p>
-        <p>Je gebruikt <strong>uv</strong> voor Python en de pakketten, <strong>Transformers</strong> voor het laden van het model en het omzetten van tekst in tokens, en <strong>PyTorch</strong> om te rekenen en te trainen. De LoRA-code staat in het script dat je zelf aanmaakt.</p>
+        <p>In de zelfstudie maak je zelf één Python-bestand. Je downloadt drie voorbeeldbestanden met mails en labels. Daarna train je de adapter, bekijk je de bestanden in de adaptermap en probeer je een eigen mail.</p>
+        <p>Je gebruikt <strong>uv</strong> voor Python en de pakketten, <strong>PyTorch</strong> om te rekenen, <strong>Trainer</strong> uit Transformers om de training uit te voeren en <strong>PEFT</strong> om de LoRA-adapter toe te voegen en te bewaren. Het script koppelt die bestaande onderdelen aan onze mails.</p>
         <p><a class="text-link" href="zelfdoen.html">Lees de zelfstudie met het volledige script en de commando’s ↗</a></p>
       </section>
 

@@ -16,6 +16,7 @@
     <a class="signature" href="./"><span aria-hidden="true">RZ</span> Het artikel over fine-tuning</a>
     <nav aria-label="Zelfstudienavigatie">
       <a href="./">Artikel</a>
+      <a href="resultaten.html">Meetresultaten</a>
       <a href="../dataset.html">De mails</a>
       <a href="../">Eerste proef</a>
     </nav>
@@ -29,12 +30,13 @@
 
     <section id="voorbereiden" class="chapter">
       <h2>1. Maak de map en installeer de tools</h2>
-      <p>Ik heb dit uitgevoerd op een Mac met Apple Silicon. Installeer <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> en voer de opdrachten uit in Terminal. <strong>PyTorch</strong> doet het rekenwerk. <strong>Transformers</strong> laadt de vastgezette modelversie en de tokenizer. <strong>NumPy</strong> helpt bij de lineaire classificatielaag en de scoreberekening.</p>
+      <p>Ik heb dit uitgevoerd op een Mac met Apple Silicon. Installeer <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> en voer de opdrachten uit in Terminal. <strong>Transformers</strong> laadt het model en regelt de trainingslus met <code>Trainer</code>. <strong>PEFT</strong> voegt de LoRA-matrices toe en bewaart de adapter met de classificatielaag. <strong>PyTorch</strong> doet het rekenwerk.</p>
       <div class="command"><pre><code>mkdir mailrouter
 cd mailrouter
 uv venv --python 3.12
 source .venv/bin/activate
-uv pip install 'torch==2.10.0' 'transformers==5.27.1' 'numpy==2.5.5'
+uv pip install 'torch==2.10.0' 'transformers==5.27.1' \
+  'peft==0.22.0' 'accelerate==1.16.0'
 export PYTORCH_ENABLE_MPS_FALLBACK=1</code></pre></div>
       <p>Bewaar <a href="data/train.jsonl" download>train.jsonl</a>, <a href="data/validatie.jsonl" download>validatie.jsonl</a> en <a href="data/eindtest.jsonl" download>eindtest.jsonl</a> in dezelfde map. Met de volgende Terminal-opdrachten kan dat ook.</p>
       <div class="command"><pre><code>voorbeelddata=https://robbertvdzon.github.io/reparatiedienst-ai/robbert/data
@@ -46,19 +48,19 @@ curl -fLO "$voorbeelddata/eindtest.jsonl"</code></pre></div>
 
     <section id="script" class="chapter">
       <h2>2. Schrijf het script</h2>
-      <p>Maak in de map een nieuw bestand <code>router.py</code> en zet deze code erin. In <code>LoRALaag</code> zie je de oorspronkelijke berekening en de toevoeging <code>self.b(self.a(x))</code>. In <code>train()</code> volgt eerst de classificatielaag en daarna de LoRA-training.</p>
-      <div class="command tutorial-code"><pre><code>"""Train RobBERT met LoRA en gebruik het opgeslagen checkpoint."""
+      <p>Maak in de map een nieuw bestand <code>router.py</code> en zet deze code erin. Het script koppelt de drie voorbeeldbestanden aan <code>Trainer</code> en geeft PEFT de instellingen voor LoRA. Onderaan staat hoe je de opgeslagen adapter laadt en een eigen mail probeert.</p>
+      <div class="command tutorial-code"><pre><code>"""Train een LoRA-mailrouter met Transformers en PEFT."""
 
 import argparse
-from itertools import batched
 import json
 from pathlib import Path
-import random
 
-import numpy as np
 import torch
-from torch import nn
-from transformers import AutoModel, AutoTokenizer
+from peft import LoraConfig, PeftModel, TaskType, get_peft_model
+from transformers import (
+    AutoModelForSequenceClassification, AutoTokenizer, DataCollatorWithPadding,
+    Trainer, TrainingArguments, set_seed,
+)
 
 MODEL = "DTAI-KULeuven/robbert-2023-dutch-base"
 REVISIE = "1164b2df6d3ceb1735900c839da8de9bad1a99f9"
@@ -66,231 +68,95 @@ AFDELINGEN = (
     "klantenservice", "nieuwe_reparaties", "planning",
     "nazorg", "onderdelen", "facturatie",
 )
-CHECKPOINT = Path("adapter.pt")
-APPARAAT = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+ADAPTER = Path("adapter")
 
 
-class LoRALaag(nn.Module):
-    def __init__(self, origineel):
-        super().__init__()
-        self.origineel = origineel
-        self.a = nn.Linear(origineel.in_features, 8, bias=False, device=APPARAAT)
-        self.b = nn.Linear(8, origineel.out_features, bias=False, device=APPARAAT)
-        nn.init.zeros_(self.b.weight)
-
-    def forward(self, x):
-        return self.origineel(x) + 2.5 * self.b(self.a(x))
+def tekst(onderwerp, mail):
+    return f"Onderwerp: {onderwerp}\n\n{mail}"
 
 
-def laad_basis():
-    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISIE)
-    encoder = AutoModel.from_pretrained(
-        MODEL, revision=REVISIE, add_pooling_layer=False, dtype=torch.float32,
-    ).to(APPARAAT).eval()
-    encoder.requires_grad_(False)
-    return tokenizer, encoder
+def laad_model():
+    return AutoModelForSequenceClassification.from_pretrained(
+        MODEL, revision=REVISIE, num_labels=len(AFDELINGEN),
+        id2label=dict(enumerate(AFDELINGEN)),
+    )
 
 
-def voeg_lora_toe(encoder):
-    aandacht = encoder.encoder.layer[-1].attention.self
-    aandacht.query = LoRALaag(aandacht.query)
-    aandacht.value = LoRALaag(aandacht.value)
+def train(tokenizer):
+    def voorbeelden(naam):
+        mails = (json.loads(regel) for regel in Path(f"{naam}.jsonl").read_text(encoding="utf-8").splitlines())
+        return [
+            {**tokenizer(tekst(m["onderwerp"], m["mail"]), truncation=True, max_length=256),
+             "labels": AFDELINGEN.index(m["afdeling"])}
+            for m in mails
+        ]
 
-
-def kenmerken(tokenizer, encoder, mails):
-    tekst = [f"Onderwerp: {mail['onderwerp']}\n\n{mail['mail']}" for mail in mails]
-    batch = tokenizer(tekst, padding=True, truncation=True, max_length=256,
-                      return_tensors="pt").to(APPARAAT)
-    tokens = encoder(**batch).last_hidden_state
-    masker = batch.attention_mask.unsqueeze(-1)
-    gemiddelde = (tokens * masker).sum(dim=1) / masker.sum(dim=1)
-    return torch.cat((gemiddelde, tokens[:, 0]), dim=1)
-
-
-def labels(mails):
-    return np.array([AFDELINGEN.index(mail["afdeling"]) for mail in mails])
-
-
-def lees(naam):
-    return [json.loads(regel) for regel in Path(f"{naam}.jsonl").read_text(encoding="utf-8").splitlines()]
-
-
-def kansen(scores, temperatuur):
-    exp = np.exp((scores - scores.max(axis=1, keepdims=True)) / temperatuur)
-    return exp / exp.sum(axis=1, keepdims=True)
-
-
-def tel(verwacht, gekozen):
-    verkeerd = np.sum((gekozen != 0) &amp; (gekozen != verwacht))
-    onnodig = np.sum((gekozen == 0) &amp; (verwacht != 0))
-    goed = np.sum((gekozen != 0) &amp; (gekozen == verwacht))
-    return int(5 * verkeerd + onnodig), int(verkeerd), int(onnodig), int(goed)
-
-
-def kalibreer(scores, verwacht):
-    temperatuur = float(min(
-        np.geomspace(0.125, 8.0, 141),
-        key=lambda t: -np.log(kansen(scores, t)[np.arange(len(scores)), verwacht].clip(1e-30)).mean(),
+    set_seed(42)
+    model = get_peft_model(laad_model(), LoraConfig(
+        task_type=TaskType.SEQ_CLS, r=8, lora_alpha=16,
+        target_modules=["query", "value"], layers_to_transform=[11], layers_pattern="layer",
+        modules_to_save=["classifier"],
     ))
-    p = kansen(scores, temperatuur)
-    voorstel = p.argmax(axis=1)
-
-    def kosten(drempel):
-        gekozen = np.where(p.max(axis=1) &gt; drempel / 100, voorstel, 0)
-        totaal, verkeerd, _, goed = tel(verwacht, gekozen)
-        return totaal, verkeerd, -goed, drempel
-
-    drempel = min(range(101), key=kosten)
-    return kosten(drempel)[0], temperatuur, drempel
-
-
-def meet(naam, scores, verwacht, temperatuur, drempel):
-    p = kansen(scores, temperatuur)
-    voorstel = p.argmax(axis=1)
-    gekozen = np.where(p.max(axis=1) &gt; drempel / 100, voorstel, 0)
-    totaal, verkeerd, onnodig, goed = tel(verwacht, gekozen)
-    print(f"{naam}: {sum(voorstel == verwacht)}/{len(verwacht)} goed zonder drempel")
-    print(f"  Drempel {drempel}%: {goed} goed naar een specialist, "
-          f"{verkeerd} verkeerd, {onnodig} onnodig naar klantenservice")
-    print(f"  {100 * totaal / len(verwacht):.1f} foutpunten per 100 mails")
-
-
-def train():
-    torch.manual_seed(42)
-    training, validatie, eindtest = (lees(naam) for naam in ("train", "validatie", "eindtest"))
-    tokenizer, encoder = laad_basis()
-
-    @torch.inference_mode()
-    def meet_reeks(mails, functie):
-        return np.concatenate([functie(groep).cpu().numpy() for groep in batched(mails, 24)])
-
-    def lees_mail(mails):
-        return kenmerken(tokenizer, encoder, mails)
-
-    # Train eerst een lineaire classificatielaag op bevroren kenmerken.
-    x = meet_reeks(training, lees_mail)
-    v = meet_reeks(validatie, lees_mail)
-    centrum, schaal = x.mean(axis=0), np.maximum(x.std(axis=0), 0.001)
-    x, v = (x - centrum) / schaal, (v - centrum) / schaal
-    y = np.eye(len(AFDELINGEN), dtype=np.float32)[labels(training)]
-    bias = y.mean(axis=0)
-    gram = x @ x.T
-    ident = np.eye(len(x), dtype=gram.dtype)
-    kandidaten = []
-    for sterkte in (16.0, 64.0, 256.0):
-        gewicht = x.T @ np.linalg.solve(gram + sterkte * ident, y - bias)
-        beleid = kalibreer(v @ gewicht + bias, labels(validatie))
-        kandidaten.append((gewicht, beleid))
-    gewicht, (_, temperatuur, drempel) = min(kandidaten, key=lambda k: k[1][0])
-    scores_basis = ((meet_reeks(eindtest, lees_mail) - centrum) / schaal) @ gewicht + bias
-    meet("Alleen classificatielaag", scores_basis, labels(eindtest), temperatuur, drempel)
-
-    # Voeg A en B toe aan twee berekeningen in het laatste encoderblok.
-    voeg_lora_toe(encoder)
-    kop = nn.Linear(len(centrum), len(AFDELINGEN), device=APPARAAT)
-    centrum, schaal, gewicht, bias = [
-        torch.as_tensor(x, device=APPARAAT) for x in (centrum, schaal, gewicht, bias)
-    ]
-    with torch.no_grad():
-        kop.weight.copy_(gewicht.T)
-        kop.bias.copy_(bias)
-    params = trainbare_gewichten(encoder, kop)
-    optimizer = torch.optim.AdamW(params.values(), lr=0.00015)
-
-    def voorspelling(mails):
-        return kop((lees_mail(mails) - centrum) / schaal)
-
-    generator = random.Random(42)
-    beste = None
-    for ronde in (1, 2):
-        generator.shuffle(training)
-        for groep in batched(training, 8):
-            doel = torch.as_tensor(labels(groep), device=APPARAAT)
-            verlies = nn.functional.cross_entropy(voorspelling(groep), doel)
-            optimizer.zero_grad(set_to_none=True)
-            verlies.backward()
-            optimizer.step()
-        beleid = kalibreer(meet_reeks(validatie, voorspelling), labels(validatie))
-        print(f"Ronde {ronde}: {beleid[0]} foutpunten op validatie")
-        if beste is None or beleid[0] &lt; beste[0][0]:
-            beste = beleid, {naam: p.detach().cpu().clone() for naam, p in params.items()}
-
-    (_, temperatuur, drempel), gewichten = beste
-    herstel(params, gewichten)
-    meet("Classificatielaag plus LoRA", meet_reeks(eindtest, voorspelling),
-         labels(eindtest), temperatuur, drempel)
-    torch.save({
-        "gewichten": gewichten, "centrum": centrum.cpu(), "schaal": schaal.cpu(),
-        "temperatuur": temperatuur, "drempel": drempel, "revisie": REVISIE,
-    }, CHECKPOINT)
-    print(f"Opgeslagen: {CHECKPOINT}")
+    trainer = Trainer(
+        model=model,
+        args=TrainingArguments(
+            output_dir="checkpoints", learning_rate=0.0003, num_train_epochs=8,
+            per_device_train_batch_size=8, per_device_eval_batch_size=16,
+            eval_strategy="epoch", save_strategy="epoch", save_total_limit=1,
+            load_best_model_at_end=True, metric_for_best_model="accuracy",
+            optim="adamw_torch", dataloader_pin_memory=False, report_to="none",
+        ),
+        train_dataset=voorbeelden("train"),
+        eval_dataset=voorbeelden("validatie"),
+        data_collator=DataCollatorWithPadding(tokenizer),
+        compute_metrics=lambda batch: {
+            "accuracy": float((batch.predictions.argmax(axis=-1) == batch.label_ids).mean())
+        },
+    )
+    trainer.train()
+    model.save_pretrained(ADAPTER)
+    uitkomst = trainer.predict(voorbeelden("eindtest"))
+    juist = int((uitkomst.predictions.argmax(axis=-1) == uitkomst.label_ids).sum())
+    print(f"Eindtest: {juist}/{len(uitkomst.label_ids)} juiste afdelingen")
 
 
-def trainbare_gewichten(encoder, kop):
-    return {f"encoder.{naam}": p for naam, p in encoder.named_parameters() if p.requires_grad} | {
-        f"kop.{naam}": p for naam, p in kop.named_parameters()
-    }
-
-
-@torch.no_grad()
-def herstel(params, gewichten):
-    for naam, parameter in params.items():
-        parameter.copy_(gewichten[naam])
-
-
-def routeer(onderwerp, mail, staat):
-    tokenizer, encoder = laad_basis()
-    voeg_lora_toe(encoder)
-    centrum, schaal = staat["centrum"].to(APPARAAT), staat["schaal"].to(APPARAAT)
-    kop = nn.Linear(len(centrum), len(AFDELINGEN), device=APPARAAT).eval()
-    herstel(trainbare_gewichten(encoder, kop), staat["gewichten"])
+def routeer(tokenizer, onderwerp, mail):
+    if not (ADAPTER / "adapter_config.json").is_file():
+        raise SystemExit("Draai eerst: python router.py train")
+    apparaat = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    model = PeftModel.from_pretrained(laad_model(), ADAPTER).to(apparaat).eval()
+    invoer = tokenizer(tekst(onderwerp, mail), truncation=True, max_length=256,
+                       return_tensors="pt").to(apparaat)
     with torch.inference_mode():
-        x = kenmerken(tokenizer, encoder, [{"onderwerp": onderwerp, "mail": mail}])
-        scores = kop((x - centrum) / schaal).cpu().numpy()
-    p = kansen(scores, staat["temperatuur"])[0]
-    voorstel = int(p.argmax())
-    keuze = voorstel if p[voorstel] &gt; staat["drempel"] / 100 else 0
-    print(json.dumps({"afdeling": AFDELINGEN[keuze], "modelvoorstel": AFDELINGEN[voorstel],
-                      "score_pct": round(float(p[voorstel]) * 100, 2),
-                      "drempel_pct": staat["drempel"]}, ensure_ascii=False))
+        scores = model(**invoer).logits
+    print(AFDELINGEN[int(scores.argmax(dim=-1).item())])
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("actie", choices=("train", "inspecteer", "routeer"))
+    parser.add_argument("actie", choices=("train", "routeer"))
     parser.add_argument("--onderwerp", default="")
     parser.add_argument("--mail")
     args = parser.parse_args()
+    if args.actie == "routeer" and not args.mail:
+        parser.error("Geef de mailtekst mee met --mail.")
+    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISIE)
     if args.actie == "train":
-        train()
+        train(tokenizer)
     else:
-        if not CHECKPOINT.is_file():
-            parser.error("Draai eerst: python router.py train")
-        staat = torch.load(CHECKPOINT, map_location="cpu", weights_only=True)
-        if staat["revisie"] != REVISIE:
-            parser.error("Dit checkpoint gebruikt een andere modelrevisie.")
-        if args.actie == "inspecteer":
-            for naam, tensor in staat["gewichten"].items():
-                print(naam, tuple(tensor.shape))
-        elif args.mail:
-            routeer(args.onderwerp, args.mail, staat)
-        else:
-            parser.error("Geef de mailtekst mee met --mail.")</code></pre></div>
+        routeer(tokenizer, args.onderwerp, args.mail)</code></pre></div>
     </section>
 
     <section id="draaien" class="chapter">
-      <h2>3. Train, inspecteer en probeer een mail</h2>
+      <h2>3. Train en probeer een mail</h2>
       <p>Bij de eerste training haalt Transformers het basismodel op. De training en de latere voorspelling draaien op je Mac. Gebruik dezelfde terminal waarin je de Python-omgeving hebt geactiveerd.</p>
       <div class="command"><pre><code>python router.py train
-python router.py inspecteer
+ls adapter
 python router.py routeer --onderwerp 'Re: afspraak' \
   --mail 'De monteur staat al geboekt voor vrijdag. Kunnen jullie die afspraak naar maandag verplaatsen?'</code></pre></div>
-      <p>In mijn herhaling gaf <code>train</code> eerst <strong>248/300</strong> correcte routes zonder drempel en na LoRA <strong>279/300</strong>. <code>inspecteer</code> laat de afmetingen in <code>adapter.pt</code> zien. De regels voor de eerste set LoRA-matrices en de classificatielaag zien er bijvoorbeeld zo uit.</p>
-      <div class="command"><pre><code>encoder.encoder.layer.11.attention.self.query.a.weight (8, 768)
-encoder.encoder.layer.11.attention.self.query.b.weight (768, 8)
-kop.weight (6, 1536)
-kop.bias (6,)</code></pre></div>
-      <p>Het laatste commando laadt het basismodel en <code>adapter.pt</code> opnieuw. Bij de voorbeeldmail koos het script <code>planning</code>. Verander de mailtekst om je eigen voorbeeld te proberen.</p>
+      <p>Na training toont het script hoeveel van de 300 eindtestmails juist zijn ingedeeld. Op mijn Mac gaf de oefening <strong>268 van de 300</strong> juiste afdelingen. Het losse afspraakvoorbeeld ging naar <strong>Planning</strong>.</p>
+      <p>Deze oefening gebruikt de standaardclassificatielaag van Transformers en volgt de eerste keuze van het model. De oorspronkelijke vergelijking gebruikte een eigen classificatielaag en een ingestelde drempel. <a href="resultaten.html">Bekijk de oorspronkelijke testresultaten.</a></p>
+      <p>In <code>adapter/adapter_model.safetensors</code> staan de LoRA-matrices en de getrainde classificatielaag. <code>adapter/adapter_config.json</code> beschrijft waar de matrices in het model horen. Bij <code>routeer</code> laadt PEFT de adapter boven op hetzelfde basismodel. Vervang de mailtekst om je eigen voorbeeld te proberen.</p>
     </section>
   </main>
 

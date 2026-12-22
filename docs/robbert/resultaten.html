@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Snelheid, routeringsfouten en foutkosten voor zes lokale modellen in achttien proeven op dezelfde 300 mails.">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/robbert/resultaten.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="artikel.css">
+  <title>Meetresultaten · Achttien proeven met lokale modellen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="./"><span aria-hidden="true">RZ</span> Het artikel over fine-tuning</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="./">Artikel</a>
+      <a href="zelfdoen.html">Zelfstudie</a>
+      <a href="../dataset.html">De mails</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+    <header class="tutorial-title">
+      <h1>Resultaten<span>.</span></h1>
+      <p>Zes modellen, achttien proeven en telkens dezelfde 300 fictieve eindtestmails. De tabel toont de oorspronkelijke vergelijking met een routeringsdrempel die per proef op validatie is gekozen.</p>
+    </header>
+
+    <section class="chapter" aria-labelledby="modeltabel">
+      <h2 id="modeltabel">Alle achttien proeven</h2>
+      <p><strong>KS</strong> staat voor Klantenservice. Bij <strong>terechte twijfel</strong> hoort de mail volgens de antwoordsleutel bij Klantenservice omdat de vraag onduidelijk is. Eén verkeerde specialist kost vijf foutpunten en onnodige routering naar Klantenservice kost één punt. De tabel toont die foutkosten per 100 mails. Lager is beter.</p>
+      <div class="table-frame results matrix-results" tabindex="0" role="region" aria-label="Vergelijking van 18 routeringsproeven">
+        <table>
+          <caption>Mediane tijd per losse mail na opwarming op een Apple M1 Max. Alle percentages gaan over de 300 eindtestmails.</caption>
+          <thead><tr>
+            <th scope="col">Model</th><th scope="col">Proef</th><th scope="col">Tijd</th>
+            <th scope="col">Goed specialist</th><th scope="col">Terecht KS</th><th scope="col">Terechte twijfel</th>
+            <th scope="col">Verkeerde specialist</th><th scope="col">Onnodig KS</th><th scope="col">Foutpunten</th>
+          </tr></thead>
+          <tbody>
+              <tr><th scope="row">RobBERT-2023 Base</th><td>Prompt</td><td>61,0 ms</td><td>0,3%</td><td>10,7%</td><td>6,0%</td><td>0,0%</td><td>83,0%</td><td>83,0</td></tr>
+              <tr><th scope="row">RobBERT-2023 Base</th><td>Classificatielaag</td><td>41,5 ms</td><td>61,3%</td><td>9,0%</td><td>6,0%</td><td>8,3%</td><td>15,3%</td><td>57,0</td></tr>
+              <tr><th scope="row">RobBERT-2023 Base</th><td>LoRA</td><td>46,3 ms</td><td>70,3%</td><td>10,3%</td><td>5,7%</td><td>1,3%</td><td>12,3%</td><td>19,0</td></tr>
+              <tr><th scope="row">RobBERT-2026</th><td>Prompt</td><td>57,0 ms</td><td>0,0%</td><td>10,7%</td><td>6,0%</td><td>0,0%</td><td>83,3%</td><td>83,3</td></tr>
+              <tr><th scope="row">RobBERT-2026</th><td>Classificatielaag</td><td>37,0 ms</td><td>47,7%</td><td>10,7%</td><td>5,7%</td><td>3,3%</td><td>32,7%</td><td>49,3</td></tr>
+              <tr><th scope="row">RobBERT-2026</th><td>LoRA</td><td>36,1 ms</td><td>49,7%</td><td>10,7%</td><td>5,7%</td><td>1,3%</td><td>32,7%</td><td>39,3</td></tr>
+              <tr><th scope="row">Qwen3.5 0,8B</th><td>Prompt</td><td>88,5 ms</td><td>0,3%</td><td>10,7%</td><td>6,0%</td><td>1,0%</td><td>82,0%</td><td>87,0</td></tr>
+              <tr><th scope="row">Qwen3.5 0,8B</th><td>Classificatielaag</td><td>37,1 ms</td><td>45,7%</td><td>10,3%</td><td>6,0%</td><td>0,7%</td><td>37,3%</td><td>40,7</td></tr>
+              <tr><th scope="row">Qwen3.5 0,8B</th><td>LoRA</td><td>84,3 ms</td><td>0,3%</td><td>10,7%</td><td>6,0%</td><td>0,3%</td><td>82,7%</td><td>84,3</td></tr>
+              <tr><th scope="row">Qwen3.5 2B</th><td>Prompt</td><td>196,1 ms</td><td>1,0%</td><td>10,7%</td><td>6,0%</td><td>0,0%</td><td>82,3%</td><td>82,3</td></tr>
+              <tr><th scope="row">Qwen3.5 2B</th><td>Classificatielaag</td><td>79,3 ms</td><td>64,3%</td><td>10,7%</td><td>6,0%</td><td>4,0%</td><td>15,0%</td><td>35,0</td></tr>
+              <tr><th scope="row">Qwen3.5 2B</th><td>LoRA</td><td>217,6 ms</td><td>1,7%</td><td>10,7%</td><td>6,0%</td><td>0,3%</td><td>81,3%</td><td>83,0</td></tr>
+              <tr><th scope="row">Qwen3.5 4B</th><td>Prompt</td><td>827,1 ms</td><td>67,3%</td><td>10,0%</td><td>6,0%</td><td>4,7%</td><td>12,0%</td><td>35,3</td></tr>
+              <tr><th scope="row">Qwen3.5 4B</th><td>Classificatielaag</td><td>187,3 ms</td><td>72,3%</td><td>10,0%</td><td>6,0%</td><td>2,3%</td><td>9,3%</td><td>21,0</td></tr>
+              <tr><th scope="row">Qwen3.5 4B</th><td>LoRA</td><td>867,3 ms</td><td>73,0%</td><td>10,7%</td><td>5,7%</td><td>2,0%</td><td>8,7%</td><td>18,7</td></tr>
+              <tr><th scope="row">Qwen3.5 9B</th><td>Prompt</td><td>1577,3 ms</td><td>79,0%</td><td>10,0%</td><td>6,0%</td><td>1,7%</td><td>3,3%</td><td>11,7</td></tr>
+              <tr><th scope="row">Qwen3.5 9B</th><td>Classificatielaag</td><td>345,4 ms</td><td>69,7%</td><td>10,7%</td><td>6,0%</td><td>1,3%</td><td>12,3%</td><td>19,0</td></tr>
+              <tr><th scope="row">Qwen3.5 9B</th><td>LoRA</td><td>1574,5 ms</td><td>81,0%</td><td>9,7%</td><td>6,0%</td><td>1,3%</td><td>2,0%</td><td>8,7</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="chapter">
+      <h2>Wat valt op?</h2>
+      <p>RobBERT-2023 Base ging zonder drempel van <strong>248 naar 279 juiste routes</strong> uit 300 toen de classificatielaag verder trainde samen met LoRA. Met drempel duurde een oordeel mediaan <strong>46,3 ms</strong> en gingen vier mails naar een verkeerde specialist.</p>
+      <p>Qwen3.5 9B met LoRA had de laagste gewogen foutkosten. Het stuurde 243 mails correct en vier verkeerd naar een specialist. Zes mails kwamen onnodig bij Klantenservice. De mediaan lag op <strong>1,57 seconde</strong> per mail.</p>
+    </section>
+
+    <section class="chapter">
+      <h2>Hoe is gemeten?</h2>
+      <ul class="method-list">
+        <li>Alle getrainde varianten kregen dezelfde 768 voorbeelden. De prompt, routeringsdrempel en trainingsronde zijn gekozen op 250 aparte validatiemails.</li>
+        <li>RobBERT gebruikt PyTorch MPS in float32. Qwen gebruikt MLX met 4-bit gewichten. Alle proeven draaiden één voor één op dezelfde Mac.</li>
+        <li>De tijd is de mediaan van 36 vooraf gekozen losse eindtestmails na zes opwarmmails, inclusief tokenisatie, modelberekening en routekeuze.</li>
+        <li>De prompttijd van Qwen 4B is herhaald met een begrensde MLX-cache nadat de eerste meting onder geheugendruk draaide.</li>
+      </ul>
+      <p>De <a href="zelfdoen.html">zelfstudie met Trainer en PEFT</a> is een kortere oefening met dezelfde mailbestanden en een eigen eindtestscore.</p>
+    </section>
+  </main>
+  <footer class="wrap footer">
+    <a href="./">Terug naar de uitleg over fine-tuning</a>
+    <span>Robbert van der Zon</span>
+  </footer>
+</body>
+</html>
