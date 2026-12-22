@@ -79,8 +79,9 @@ def status(code, **velden):
 def klaar(code):
     d = z.laad(W/f'{code}.json')
     n = d['zonder']['goed']
+    tijd = z.laad(RESULTAAT/'training.json')['seconden'] if code=='E3' else d['duur']
     status(code, status='Klaar', direct=getal(100*n/935,1)+'%', aantal=n, missers=935-n,
-           ms=getal(d['ms'],1), gb=getal(d['gb'])+' GB', duur=duur(d['duur']),
+           ms=getal(d['ms'],1), gb=getal(d['gb'])+' GB', duur=duur(tijd),
            pagina=f'prompt-zeven-{code}.html')
 
 
@@ -88,6 +89,71 @@ def winnaar():
     scores = {k:z.laad(W/f'{k}.json')['zonder']['goed'] for k in PROMPTS}
     beste = max((k for k in scores if k != 'D1'), key=scores.get)
     return beste, scores[beste] > scores['D1']
+
+
+def train(pad, prompt):
+    import vergelijk as v
+
+    class EersteKeuze(v.Checkpoints):
+        def controleer(self, stap, train_info=None):
+            training = self.model.training
+            self.model.eval()
+            try:
+                antwoorden = self.voorspel()
+                goed = sum(m['afdeling'] == z.CODES[a['code']]
+                           for m,a in zip(self.records,antwoorden,strict=True))
+                punt = dict(stap=stap, goed=goed, prompt=prompt,
+                            train_loss=None if train_info is None else float(train_info['train_loss']))
+                if self.beste is None or goed > self.beste:
+                    self.beste = goed
+                    self.stilstand = 0
+                    v.bewaar_gewichten(self.pad / 'beste.safetensors', self.model)
+                    z.schrijf(self.pad / 'beste.json', punt)
+                elif stap:
+                    self.stilstand += 1
+                punt['stilstand'] = self.stilstand
+                with (self.pad/'validatiecurve.jsonl').open('a') as f:
+                    print(json.dumps(punt, allow_nan=False),file=f)
+                print(f'Stap {stap}: {goed}/935 goed, beste {self.beste}/935',flush=True)
+                if stap >= self.min_stappen and self.stilstand >= v.GEDULD:
+                    raise v.StopOpValidatie()
+            finally:
+                self.model.train(training)
+
+    v.Checkpoints = EersteKeuze
+    v.encodeer = lambda tok,rs,training=False: encodeer(tok,rs,prompt,training)
+    v.uitkomsten = lambda q,t,r: z.kies_codes(*z.logits(q,t,r))
+    v.AFDELINGEN = z.CODES
+    v.CODES = z.router.CODES
+    args = SimpleNamespace(model=pad,methode='lora',basisgewichten=None,uitvoer=RESULTAAT,
+                           validatie=VALIDATIE,trainmails=TRAIN,max_stappen=50000)
+    if not (RESULTAAT/'training.json').is_file():
+        if (RESULTAAT/'validatiecurve.jsonl').exists():
+            RESULTAAT.rename(W/f'E3-afgebroken-{int(time.time())}')
+        v.trainen(args)
+    meet(pad,'E3',prompt,RESULTAAT)
+    d = z.laad(W/'E3.json')
+    assert d['zonder']['goed'] == z.laad(RESULTAAT/'beste.json')['goed']
+
+
+def vingerafdruk(p):
+    from hashlib import sha256
+    with p.open('rb') as f:
+        h = sha256()
+        for blok in iter(lambda: f.read(1024*1024),b''):
+            h.update(blok)
+        return h.hexdigest()
+
+
+def vastleggen():
+    beste, extra = winnaar()
+    instellingen = dict(prompts=PROMPTS, winnaar=beste, training=extra,
+                        mails=vingerafdruk(EIND),adapter=vingerafdruk(ADAPTER/'beste.safetensors'),
+                        nieuw=vingerafdruk(RESULTAAT/'beste.safetensors') if extra else None)
+    bestand = W/'vast.json'
+    if not bestand.exists():
+        z.schrijf(bestand, instellingen)
+    assert z.laad(bestand) == json.loads(json.dumps(instellingen))
 
 
 def serie(pad, codes):
@@ -114,6 +180,13 @@ def taak(pad,code):
         beste, extra = winnaar()
         if code in ('E1','E2'):
             meet(pad,code,'D1' if code=='E1' else beste,ADAPTER)
+        elif code=='E3' and extra:
+            train(pad,beste)
+        elif code.startswith('F'):
+            vastleggen()
+            prompt = 'D1' if code in ('F1','F3') else beste
+            adapter = {'F3':ADAPTER,'F4':ADAPTER,'F5':RESULTAAT}.get(code)
+            meet(pad,code,prompt,adapter)
         else:
             raise ValueError(code)
 
@@ -121,6 +194,6 @@ def taak(pad,code):
 if __name__ == '__main__':
     pad = Path(sys.argv[1])
     if len(sys.argv) == 2:
-        serie(pad, VOLGORDE[:8])
+        serie(pad, VOLGORDE)
     else:
         taak(pad,sys.argv[2])
