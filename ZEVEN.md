@@ -34,4 +34,18 @@ Het [vervolgplan](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/tes
 .venv/bin/python plan_prompt_zeven.py
 ```
 
-Zonder lokale voortgang staan twaalf proeven in de wachtrij en zijn E3 en F5 voorwaardelijk. De publicatie leest desgewenst `proef/prompt-zeven/voortgang.json`, met per proefnummer een object met `status` en eventueel `direct`, `drempel`, `goed`, `fout`, `handmatig`, `cijfer`, `duur` en `pagina`. De oorspronkelijke uitkomsten en de adapter van B2 blijven apart in `proef/zeven`.
+## De promptproeven uitvoeren
+
+D1 tot en met D6 vergelijken de eerste afdelingskeuze op 935 duidelijke validatiemails. De 65 onduidelijke mails zijn apart zichtbaar. Bij een gedeelde eerste plaats wint de laagste code. E1 en E2 gebruiken de opgeslagen adapter van B2. E3 en F5 gaan alleen door als de beste nieuwe prompt meer goede eerste keuzes oplevert dan D1. De nieuwe adapter begint bij de originele Qwen en we bewaren de eerste stap met de hoogste nauwkeurigheid. De drempel uit de eerdere reeks speelt hier geen rol.
+
+Voer na de eerdere B2-training in dezelfde omgeving deze opdrachten uit. De nieuwe eindtest gebruikt eigen scenario’s en de eerder gebruikte opmaak voor synthetische mails. Het script weigert een afwijkende bestaande eindtest te vervangen.
+
+```sh
+.venv/bin/python prompt_zeven_data.py
+.venv/bin/python -m unittest test_prompt_zeven
+caffeinate -i .venv/bin/python -u prompt_zeven_run.py ./basis
+```
+
+Hervatten kan met dezelfde laatste opdracht. Het hoofdproces gebruikt hetzelfde slot als de vorige reeks en start één proef per keer. Bij onderbreking van een training bewaren we het afgebroken werk apart en begint die training opnieuw. Vóór F1 worden de gebruikte prompts, het nummer van de winnaar en de bestandscontroles van de adapters en de eindtest vastgelegd. De resultaten staan in `proef/prompt-zeven`.
+
+Werk de lokale pagina’s na elke meting bij met `.venv/bin/python publiceer_prompt_zeven.py`. Controleer na het pushen van de HTML met `.venv/bin/python controleer_prompt_zeven.py` of de gepubliceerde inhoud overeenkomt met de lokale commit.
