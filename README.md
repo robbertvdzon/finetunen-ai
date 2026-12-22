@@ -47,6 +47,12 @@ Lees [Een lokaal model finetunen](https://robbertvdzon.github.io/reparatiedienst
 
 Eén mail per regel. In een cel staan de oorspronkelijke regeleinden als `\n`. Werk de exports bij met `python3 exporteer_tabellen.py` na het genereren van de JSONL-bestanden.
 
+## Vervolgproef met 20.000 trainingsmails
+
+[train-20000.jsonl](data/train-20000.jsonl) bevat de 4.200 eerder gebruikte Qwen-trainingsmails en 15.800 nieuwe synthetische voorbeelden. Maak de set opnieuw met `python3 maak_train20k.py`. De generator controleert de verdeling en de scheiding met validatie en eindtest.
+
+De [methodepagina's](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/) bevatten de CLI- en REST-stappen. `vergelijk_finetuning.py` voert de proeven na elkaar uit. De lokale meetbestanden staan onder `proef/finetune-vergelijking/`. Draai `python3 exporteer_finetuning.py` om de HTML-pagina's en de grafieken daaruit bij te werken.
+
 ## De lokale proef uitvoeren
 
 Op Apple Silicon vergelijk ik SmolLM2 135M, SmolLM2 360M en Qwen2.5 0,5B met MLX LM op vastgezette modelrevisies. De drie varianten per model gebruiken dezelfde 300 eindmails. Iedere run schrijft eigen resultaten en adapters onder `proef/<model>/`.

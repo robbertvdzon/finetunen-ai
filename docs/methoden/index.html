@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=fizzbuzz">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>Finetunemethoden vergeleken · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../meetresultaten.html">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+
+    <header class="tutorial-title">
+      <h1>Finetunemethoden vergeleken</h1>
+      <p>Dezelfde 20.000 trainingsmails, 250 validatiemails en 300 eindtestmails voor het e-mailfilter. De nulmeting gebruikt alleen de bestaande prompt.</p>
+      <p><a href="voorbereiden.html">Zet de bestanden klaar en speel de proeven zelf na.</a></p>
+    </header>
+    <section class="chapter">
+      <h2>Resultaten per proef</h2>
+      <p>Elke verkeerde specialist kost vijf foutpunten. Onnodig werk bij Klantenservice kost één punt. De score is 10 × (1 − foutpunten ÷ maximaal mogelijke foutpunten). Kijk ook naar het aantal verkeerde specialisten.</p>
+      <p>Met batches van acht duurt één ronde 2.500 stappen. We valideren iedere 100 stappen en stoppen na vijf controles zonder verbetering nadat minstens één ronde doorlopen is. De beste versie komt uit de validatie. Het cijfer hieronder is van de aparte eindtest.</p>
+      <div class="table-frame results" role="region" aria-label="Finetuningproeven op de eindtest" tabindex="0">
+        <table>
+          <caption>Verwachte duur is per trainingsronde. De testduur omvat de REST-meting op validatie en eindtest.</caption>
+          <thead><tr><th scope="col">Proef</th><th scope="col">Schatting per ronde</th><th scope="col">Cijfer /10</th><th scope="col">Verkeerde specialist</th><th scope="col">Rondes tot beste</th><th scope="col">Rondes gedaan</th><th scope="col">Trainingsduur</th><th scope="col">Testduur</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+          <tr><th scope="row"><a href="basis.html">Qwen met de bestaande prompt</a></th><td>0 min</td><td>8,34</td><td>0</td><td></td><td></td><td></td><td></td><td>Klaar</td></tr>
+          <tr><th scope="row"><a href="classificatielaag.html">Classificatielaag</a></th><td>10–25 min</td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr>
+          <tr><th scope="row"><a href="lora.html">LoRA</a></th><td>30–40 min</td><td></td><td></td><td></td><td></td><td></td><td></td><td>Bezig · stap 600</td></tr>
+          <tr><th scope="row"><a href="laatste-lagen.html">Alleen de laatste lagen</a></th><td>30–50 min</td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr>
+          <tr><th scope="row"><a href="qlora.html">QLoRA</a></th><td>30–55 min</td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr>
+          <tr><th scope="row"><a href="adapterlagen.html">Extra adapterlagen</a></th><td>35–55 min</td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr>
+          <tr><th scope="row"><a href="ia3.html">IA³</a></th><td>35–65 min</td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr>
+          <tr><th scope="row"><a href="bitfit.html">Alleen de bias-termen (BitFit)</a></th><td>40–65 min</td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr>
+          <tr><th scope="row"><a href="prompt-tuning.html">Prompt tuning</a></th><td>40–70 min</td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr>
+          <tr><th scope="row"><a href="prefix-tuning.html">Prefix tuning</a></th><td>45–80 min</td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr>
+          <tr><th scope="row"><a href="volledig.html">Het hele model finetunen</a></th><td>60–80 min</td><td></td><td></td><td></td><td></td><td></td><td></td><td>in wachtrij</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+</body>
+</html>

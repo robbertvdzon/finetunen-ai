@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/lora.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=fizzbuzz">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>LoRA · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../meetresultaten.html">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+
+    <header class="tutorial-title"><h1>LoRA</h1><p>We trainen kleine matrices in de laatste vier blokken. De basisgewichten blijven vast. Na de training voegen we de geleerde correcties samen met de originele matrices. <a href="https://arxiv.org/abs/2106.09685">Oorspronkelijke LoRA-publicatie</a></p><p>Bezig · stap 600</p></header>
+    <section class="chapter"><h2>Validatie tijdens training</h2><figure><svg width="900" height="312" viewBox="0 0 900 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="grafiektitel grafiektekst" style="display:block;width:100%;height:auto"><title id="grafiektitel">Validatiecijfer tijdens training</title><desc id="grafiektekst">Validatie van stap 0 tot stap 600. Een lijn met drempel en een lijn zonder drempel.</desc><path d="M58 258.0H856" stroke="#cbd5cd"/><text x="44" y="262.0" fill="#132d31" text-anchor="end">1</text><path d="M58 233.6H856" stroke="#cbd5cd"/><text x="44" y="237.6" fill="#132d31" text-anchor="end">2</text><path d="M58 209.1H856" stroke="#cbd5cd"/><text x="44" y="213.1" fill="#132d31" text-anchor="end">3</text><path d="M58 184.7H856" stroke="#cbd5cd"/><text x="44" y="188.7" fill="#132d31" text-anchor="end">4</text><path d="M58 160.2H856" stroke="#cbd5cd"/><text x="44" y="164.2" fill="#132d31" text-anchor="end">5</text><path d="M58 135.8H856" stroke="#cbd5cd"/><text x="44" y="139.8" fill="#132d31" text-anchor="end">6</text><path d="M58 111.3H856" stroke="#cbd5cd"/><text x="44" y="115.3" fill="#132d31" text-anchor="end">7</text><path d="M58 86.9H856" stroke="#cbd5cd"/><text x="44" y="90.9" fill="#132d31" text-anchor="end">8</text><path d="M58 62.4H856" stroke="#cbd5cd"/><text x="44" y="66.4" fill="#132d31" text-anchor="end">9</text><path d="M58 38.0H856" stroke="#cbd5cd"/><text x="44" y="42.0" fill="#132d31" text-anchor="end">10</text><text x="58.0" y="281" fill="#132d31" text-anchor="middle">0</text><text x="217.6" y="281" fill="#132d31" text-anchor="middle">120</text><text x="377.2" y="281" fill="#132d31" text-anchor="middle">240</text><text x="536.8" y="281" fill="#132d31" text-anchor="middle">360</text><text x="696.4" y="281" fill="#132d31" text-anchor="middle">480</text><text x="856.0" y="281" fill="#132d31" text-anchor="middle">600</text><polyline points="58.0,78.7 191.0,78.5 324.0,72.0 457.0,66.2 590.0,56.2 723.0,53.3 856.0,54.6" fill="none" stroke="#00675e" stroke-width="2.5"/><polyline points="58.0,242.9 191.0,126.8 324.0,101.6 457.0,91.2 590.0,77.1 723.0,60.1 856.0,58.1" fill="none" stroke="#913711" stroke-width="2.5"/><path d="M723.0 38V258" stroke="#00675e" stroke-dasharray="4 4"/><circle cx="723.0" cy="53.3" r="5" fill="#00675e"/><text x="458" y="306" fill="#132d31" text-anchor="middle">Trainingsstappen</text></svg><figcaption>Groen toont het validatiecijfer met drempel. Bruin toont het cijfer van de eerste keuze. Gekozen versie op stap 500.</figcaption></figure></section>
+    <section class="chapter"><h2>De eindtest</h2><p>De eindtestuitslag volgt nadat het checkpoint is gekozen.</p></section>
+    <section class="chapter">
+      <h2>Zelf uitvoeren</h2>
+      <p>Begin met de opdrachten op <a href="voorbereiden.html">de voorbereidingspagina</a>. Voer dan onderstaande stappen uit in die map.</p>
+      <h3>Train en kies een checkpoint</h3><div class="command"><pre><code>python vergelijk.py train lora --uitvoer resultaat/lora</code></pre></div><p>Lees <code>resultaat/lora/validatiecurve.jsonl</code> voor de controlepunten. <code>resultaat/lora/beste.json</code> beschrijft de gekozen versie.</p><h3>Importeer het model in Ollama</h3><div class="command"><pre><code>python vergelijk.py exporteer lora --uitvoer resultaat/lora
+python llama.cpp/convert_hf_to_gguf.py resultaat/lora/model \
+  --outtype f16 --outfile resultaat/lora/model.gguf
+printf 'FROM ./model.gguf\n' &gt; resultaat/lora/Modelfile
+ollama create reparatie-vergelijk-lora -f resultaat/lora/Modelfile</code></pre></div><h3>Doe een REST-call en voer de eindtest uit</h3><div class="command"><pre><code>python meet-finetune.py verzoek reparatie-vergelijk-lora --via ollama &gt; verzoek.json
+curl -fsS http://127.0.0.1:11434/api/chat \
+  -H 'Content-Type: application/json' --data-binary @verzoek.json
+python meet-finetune.py meten reparatie-vergelijk-lora --via ollama &gt; resultaat/lora/meting.json
+ollama stop reparatie-vergelijk-lora</code></pre></div>
+    </section>
+
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+</body>
+</html>

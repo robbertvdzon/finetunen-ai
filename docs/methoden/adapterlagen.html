@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/adapterlagen.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=fizzbuzz">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>Extra adapterlagen · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../meetresultaten.html">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+
+    <header class="tutorial-title"><h1>Extra adapterlagen</h1><p>Na elk van de laatste vier transformerblokken komt een kleine extra laag. Die gaat van 896 naar 32 waarden en terug, met GELU als niet-lineaire stap. De uitkomst wordt bij het oorspronkelijke blok opgeteld. <a href="https://arxiv.org/abs/1902.00751">Publicatie over adapterlagen</a></p><p>in wachtrij</p></header>
+    <section class="chapter"><h2>Validatie tijdens training</h2><p>De grafiek volgt zodra er twee validatiemetingen zijn.</p></section>
+    <section class="chapter"><h2>De eindtest</h2><p>De eindtestuitslag volgt nadat het checkpoint is gekozen.</p></section>
+    <section class="chapter">
+      <h2>Zelf uitvoeren</h2>
+      <p>Begin met de opdrachten op <a href="voorbereiden.html">de voorbereidingspagina</a>. Voer dan onderstaande stappen uit in die map.</p>
+      <h3>Train en kies een checkpoint</h3><div class="command"><pre><code>python vergelijk.py train adapterlagen --uitvoer resultaat/adapterlagen</code></pre></div><p>Lees <code>resultaat/adapterlagen/validatiecurve.jsonl</code> voor de controlepunten. <code>resultaat/adapterlagen/beste.json</code> beschrijft de gekozen versie.</p><h3>Start de lokale REST-server</h3><p>Deze methode gebruikt een extra rekenstap in Python. Het Ollama-chatmodel voert die rekenstap niet uit. Laat de server draaien en voer de REST-call uit in een tweede terminal.</p><div class="command"><pre><code>python serve-finetune.py adapterlagen --uitvoer resultaat/adapterlagen</code></pre></div><div class="command"><pre><code>python meet-finetune.py verzoek adapterlagen --via lokaal &gt; verzoek.json
+curl -fsS http://127.0.0.1:8000/routeer \
+  -H 'Content-Type: application/json' --data-binary @verzoek.json
+python meet-finetune.py meten adapterlagen --via lokaal &gt; resultaat/adapterlagen/meting.json</code></pre></div>
+    </section>
+
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+</body>
+</html>

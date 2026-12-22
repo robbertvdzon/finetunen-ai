@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/basis.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=fizzbuzz">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>Qwen met de bestaande prompt · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../meetresultaten.html">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+
+    <header class="tutorial-title"><h1>Qwen met de bestaande prompt</h1><p>De bestaande Qwen-versie kiest een letter met de systeemprompt. Dit is de nulmeting waartegen we de getrainde varianten afzetten.</p><p>Klaar</p></header>
+    <section class="chapter"><h2>Validatie tijdens training</h2><p>De nulmeting heeft geen trainingsstappen.</p></section>
+    <section class="chapter"><h2>De eindtest</h2><p><strong>8,34/10</strong> op 300 eindtestmails via ollama, met een drempel van 64%. De eerste keuze klopte 49 keer.</p><p>Met drempel gingen 0 mails naar een verkeerde specialist, 249 onnodig naar Klantenservice en 1 goed naar een specialist.</p></section>
+    <section class="chapter">
+      <h2>Zelf uitvoeren</h2>
+      <p>Begin met de opdrachten op <a href="voorbereiden.html">de voorbereidingspagina</a>. Voer dan onderstaande stappen uit in die map.</p>
+      <h3>Importeer het model in Ollama</h3><div class="command"><pre><code>mkdir -p resultaat/basis
+python llama.cpp/convert_hf_to_gguf.py basis \
+  --outtype f16 --outfile resultaat/basis/model.gguf
+printf 'FROM ./model.gguf\n' &gt; resultaat/basis/Modelfile
+ollama create reparatie-vergelijk-basis -f resultaat/basis/Modelfile</code></pre></div><h3>Doe een REST-call en voer de eindtest uit</h3><div class="command"><pre><code>python meet-finetune.py verzoek reparatie-vergelijk-basis --via ollama &gt; verzoek.json
+curl -fsS http://127.0.0.1:11434/api/chat \
+  -H 'Content-Type: application/json' --data-binary @verzoek.json
+python meet-finetune.py meten reparatie-vergelijk-basis --via ollama &gt; resultaat/basis/meting.json
+ollama stop reparatie-vergelijk-basis</code></pre></div>
+    </section>
+
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+</body>
+</html>

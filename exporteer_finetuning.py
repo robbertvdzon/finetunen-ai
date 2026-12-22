@@ -1,0 +1,329 @@
+"""Maak het vergelijkingsoverzicht en de reproduceerbare methodepagina's."""
+
+from html import escape
+import json
+from pathlib import Path
+import re
+from textwrap import dedent
+
+from vergelijk_finetuning import LOKALE_SERVER, ROOT, WERK
+
+
+SITE = "https://robbertvdzon.github.io/reparatiedienst-ai/"
+DOCS = ROOT / "docs" / "methoden"
+
+METHODEN = {
+    "basis": ("Qwen met de bestaande prompt", "0 min",
+              "De bestaande Qwen-versie kiest een letter met de systeemprompt. Dit is de nulmeting waartegen we de getrainde varianten afzetten."),
+    "classificatielaag": ("Classificatielaag", "10–25 min",
+                         "Qwen blijft vast. Van iedere mail bewaren we het gemiddelde en de laatste verborgen uitvoer. Een kleine lineaire laag leert daar zes afdelingsscores van te maken. De representaties worden één keer berekend."),
+    "lora": ("LoRA", "30–40 min",
+             "We trainen kleine matrices in de laatste vier blokken. De basisgewichten blijven vast. Na de training voegen we de geleerde correcties samen met de originele matrices."),
+    "laatste-lagen": ("Alleen de laatste lagen", "30–50 min",
+                      "We trainen alle bestaande gewichten in de laatste vier blokken. De eerdere lagen, de embeddings en de laatste normalisatie blijven vast."),
+    "qlora": ("QLoRA", "30–55 min",
+              "We trainen dezelfde LoRA-configuratie met een vast basismodel in MLX 4-bit affine-kwantisatie. Bij export voegen we de matrices samen met de gedequantiseerde basis en schrijven we GGUF in F16."),
+    "adapterlagen": ("Extra adapterlagen", "35–55 min",
+                     "Na elk van de laatste vier transformerblokken komt een kleine extra laag. Die gaat van 896 naar 32 waarden en terug, met GELU als niet-lineaire stap. De uitkomst wordt bij het oorspronkelijke blok opgeteld."),
+    "ia3": ("IA³", "35–65 min",
+            "We trainen factoren die keys, values en de invoer van de neerwaartse MLP-projectie schalen. Bij export rekenen we die factoren door in de oorspronkelijke lineaire lagen."),
+    "bitfit": ("Alleen de bias-termen (BitFit)", "40–65 min",
+               "We trainen alleen de bestaande bias-termen in Qwen. De grote gewichtsmatrices blijven vast. Dit volgt het idee van BitFit."),
+    "prompt-tuning": ("Prompt tuning", "40–70 min",
+                      "We trainen acht invoervectoren die vóór de tekst komen. Bij export krijgen acht gereserveerde tokens die geleerde embeddings. Het verzoek gebruikt die tokenreeks en de gewone Qwen-chatopmaak in de raw-modus van Ollama."),
+    "prefix-tuning": ("Prefix tuning", "45–80 min",
+                       "We trainen een korte voorloop van keys en values voor het aandachtmechanisme in elk blok. De voorloop wordt bij elke voorspelling in de aandachtcache gezet."),
+    "volledig": ("Het hele model finetunen", "60–80 min",
+                 "We trainen alle bestaande gewichten van Qwen verder, inclusief de embeddings. Het model behoudt zijn Qwen-architectuur zodat we de nieuwe gewichten als gewoon GGUF-bestand kunnen gebruiken."),
+}
+
+BRONNEN = {
+    "lora": ("Oorspronkelijke LoRA-publicatie", "https://arxiv.org/abs/2106.09685"),
+    "qlora": ("Oorspronkelijke QLoRA-publicatie", "https://arxiv.org/abs/2305.14314"),
+    "bitfit": ("Oorspronkelijke BitFit-publicatie", "https://aclanthology.org/2022.acl-short.1/"),
+    "ia3": ("Oorspronkelijke IA³-publicatie", "https://arxiv.org/abs/2205.05638"),
+    "adapterlagen": ("Publicatie over adapterlagen", "https://arxiv.org/abs/1902.00751"),
+    "prompt-tuning": ("Publicatie over prompt tuning", "https://arxiv.org/abs/2104.08691"),
+    "prefix-tuning": ("Publicatie over prefix tuning", "https://aclanthology.org/2021.acl-long.353/"),
+}
+
+
+def jsonbestand(pad):
+    return json.loads(pad.read_text(encoding="utf-8")) if pad.is_file() else {}
+
+
+def lees_curve(methode):
+    pad = WERK / methode / "validatiecurve.jsonl"
+    if not pad.is_file():
+        return []
+    # Tijdens actieve training kan de laatste regel nog onderweg zijn.
+    regels = pad.read_text(encoding="utf-8").splitlines(keepends=True)
+    return [json.loads(regel) for regel in regels if regel.endswith("\n")]
+
+
+def pagina(titel, inhoud, zoekpad):
+    return f'''<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="{SITE}methoden/{zoekpad}">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=fizzbuzz">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>{escape(titel)} · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../meetresultaten.html">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+{inhoud}
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+</body>
+</html>
+'''
+
+
+def code(tekst):
+    return f'<div class="command"><pre><code>{escape(dedent(tekst).strip(), quote=False)}</code></pre></div>'
+
+
+def nummer(x, decimalen=1):
+    return f"{x:.{decimalen}f}".replace(".", ",")
+
+
+def tijd(seconden):
+    aantal = round(seconden)
+    minuten, rest = divmod(aantal, 60)
+    return f"{minuten} min {rest:02} s" if minuten else f"{rest} s"
+
+
+def cijfer(meting):
+    return 10 * (1 - meting["foutpunten"] / (5 * meting["totaal"]))
+
+
+def grafiek(curve, beste, training):
+    if len(curve) < 2:
+        return '<p>De grafiek volgt zodra er twee validatiemetingen zijn.</p>'
+    laatste = curve[-1]["stap"]
+    onder = min(9, max(0, min(p[k] for p in curve for k in ("cijfer", "cijfer_zonder_drempel")) // 1))
+    boven = 10
+    x = lambda stap: 58 + 798 * stap / laatste
+    y = lambda score: 258 - 220 * (score - onder) / (boven - onder)
+    lijntypes = (("cijfer", "#00675e"), ("cijfer_zonder_drempel", "#913711"))
+    svg = [
+        '<svg width="900" height="312" viewBox="0 0 900 312" xmlns="http://www.w3.org/2000/svg" '
+        'role="img" aria-labelledby="grafiektitel grafiektekst" style="display:block;width:100%;height:auto">',
+        '<title id="grafiektitel">Validatiecijfer tijdens training</title>',
+        f'<desc id="grafiektekst">Validatie van stap 0 tot stap {laatste}. Een lijn met drempel en een lijn zonder drempel.</desc>',
+    ]
+    for n in range(int(onder), boven + 1):
+        vert = y(n)
+        svg.append(f'<path d="M58 {vert:.1f}H856" stroke="#cbd5cd"/><text x="44" y="{vert + 4:.1f}" '
+                   f'fill="#132d31" text-anchor="end">{n}</text>')
+    for i in range(6):
+        stap = round(laatste * i / 5)
+        hor = x(stap)
+        svg.append(f'<text x="{hor:.1f}" y="281" fill="#132d31" text-anchor="middle">{stap}</text>')
+    for sleutel, kleur in lijntypes:
+        punten = " ".join(f"{x(p['stap']):.1f},{y(p[sleutel]):.1f}" for p in curve)
+        svg.append(f'<polyline points="{punten}" fill="none" stroke="{kleur}" stroke-width="2.5"/>')
+    if beste:
+        hor, vert = x(beste["stap"]), y(beste["cijfer"])
+        svg.append(f'<path d="M{hor:.1f} 38V258" stroke="#00675e" stroke-dasharray="4 4"/>'
+                   f'<circle cx="{hor:.1f}" cy="{vert:.1f}" r="5" fill="#00675e"/>')
+    svg.extend(['<text x="458" y="306" fill="#132d31" text-anchor="middle">Trainingsstappen</text>', "</svg>"])
+    selectie = f' Gekozen versie op stap {beste["stap"]}.' if beste else ""
+    stop = f' Gestopt op stap {training["uitgevoerde_stappen"]}.' if training else ""
+    return (f'<figure>{"".join(svg)}<figcaption>Groen toont het validatiecijfer met drempel. '
+            f'Bruin toont het cijfer van de eerste keuze.{selectie}{stop}</figcaption></figure>')
+
+
+def voorbereiding():
+    return code(r'''
+    mkdir qwen-vergelijking
+    cd qwen-vergelijking
+    uv venv --python 3.12
+    source .venv/bin/activate
+    uv pip install 'mlx-lm==0.32.2' 'transformers==5.27.1' \
+      'torch==2.10.0' 'sentencepiece==0.2.3' 'protobuf==7.37.1'
+
+    site=https://robbertvdzon.github.io/reparatiedienst-ai/qwen
+    bron=https://raw.githubusercontent.com/robbertvdzon/reparatiedienst-ai/main
+    for bestand in prompt.txt router.py vergelijk.py meet-finetune.py serve-finetune.py; do
+      curl -fLO "$site/$bestand"
+    done
+    curl -fLO "$bron/data/train-20000.jsonl"
+    curl -fLO "$site/data/validatie.jsonl"
+    curl -fLO "$site/data/eindtest.jsonl"
+
+    hf download Qwen/Qwen2.5-0.5B-Instruct \
+      --revision 7ae557604adf67be50417f59c2c2f167def9a775 \
+      --include '*.json' --include '*.safetensors' --include 'merges.txt' --local-dir basis
+
+    omzetter=a1798caa4710c4e0a59bdad63f2e8aae69e1b65f
+    mkdir llama.cpp
+    curl -fsSL "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/$omzetter" \
+      | tar -xz --strip-components=1 -C llama.cpp
+    ''')
+
+
+def stappen(methode):
+    pad, model = f"resultaat/{methode}", f"reparatie-vergelijk-{methode}"
+    blok = ""
+    if methode != "basis":
+        blok = (
+            '<h3>Train en kies een checkpoint</h3>'
+            + code(f"python vergelijk.py train {methode} --uitvoer {pad}")
+            + f'<p>Lees <code>{pad}/validatiecurve.jsonl</code> voor de controlepunten. '
+              f'<code>{pad}/beste.json</code> beschrijft de gekozen versie.</p>'
+        )
+    if methode in LOKALE_SERVER:
+        blok += (
+            '<h3>Start de lokale REST-server</h3>'
+            '<p>Deze methode gebruikt een extra rekenstap in Python. Het Ollama-chatmodel voert die rekenstap niet uit. '
+            'Laat de server draaien en voer de REST-call uit in een tweede terminal.</p>'
+            + code(f"python serve-finetune.py {methode} --uitvoer {pad}")
+            + code(dedent(rf'''
+                python meet-finetune.py verzoek {methode} --via lokaal > verzoek.json
+                curl -fsS http://127.0.0.1:8000/routeer \
+                  -H 'Content-Type: application/json' --data-binary @verzoek.json
+                python meet-finetune.py meten {methode} --via lokaal > {pad}/meting.json
+                '''))
+        )
+    else:
+        bron = "basis" if methode == "basis" else f"{pad}/model"
+        eerste = f"mkdir -p {pad}" if methode == "basis" else f"python vergelijk.py exporteer {methode} --uitvoer {pad}"
+        route = "zachte-prompt" if methode == "prompt-tuning" else "ollama"
+        endpoint = "generate" if methode == "prompt-tuning" else "chat"
+        blok += (
+            '<h3>Importeer het model in Ollama</h3>'
+            + code(eerste + "\n" + dedent(rf'''
+                python llama.cpp/convert_hf_to_gguf.py {bron} \
+                  --outtype f16 --outfile {pad}/model.gguf
+                printf 'FROM ./model.gguf\n' > {pad}/Modelfile
+                ollama create {model} -f {pad}/Modelfile
+                ''').strip())
+            + '<h3>Doe een REST-call en voer de eindtest uit</h3>'
+            + code(dedent(rf'''
+                python meet-finetune.py verzoek {model} --via {route} > verzoek.json
+                curl -fsS http://127.0.0.1:11434/api/{endpoint} \
+                  -H 'Content-Type: application/json' --data-binary @verzoek.json
+                python meet-finetune.py meten {model} --via {route} > {pad}/meting.json
+                ollama stop {model}
+                '''))
+        )
+    return blok
+
+
+def eindresultaat(meting):
+    if not meting:
+        return "<p>De eindtestuitslag volgt nadat het checkpoint is gekozen.</p>"
+    raw, met = meting["zonder_drempel"], meting["met_drempel"]
+    a = met["aantallen"]
+    return (
+        f'<p><strong>{nummer(cijfer(met), 2)}/10</strong> op 300 eindtestmails via {escape(meting.get("runtime", "ollama"))}, '
+        f'met een drempel van {meting["drempel"]}%. De eerste keuze klopte {raw["goed"]} keer.</p>'
+        f'<p>Met drempel gingen {a.get("verkeerde_specialist", 0)} mails naar een verkeerde specialist, '
+        f'{a.get("onnodig_klantenservice", 0)} onnodig naar Klantenservice en {a.get("goed_specialist", 0)} goed naar een specialist.</p>'
+    )
+
+
+def methodepagina(methode, naam, uitleg, meting, status):
+    bron = BRONNEN.get(methode)
+    verwijzing = f' <a href="{bron[1]}">{escape(bron[0])}</a>' if bron else ""
+    curve = lees_curve(methode)
+    beste = jsonbestand(WERK / methode / "beste.json")
+    training = jsonbestand(WERK / methode / "training.json")
+    if methode == "basis":
+        voortgang = "<p>De nulmeting heeft geen trainingsstappen.</p>"
+    else:
+        voortgang = grafiek(curve, beste, training)
+        if training:
+            totaal = training["stappen_per_ronde"]
+            voortgang += (f'<p>Beste versie na {nummer(training["beste_stap"] / totaal, 2)} rondes. '
+                          f'Gedaan: {nummer(training["uitgevoerde_stappen"] / totaal, 2)} rondes. '
+                          f'Trainingsduur: {tijd(training["seconden"])}.</p>')
+    inhoud = f'''
+    <header class="tutorial-title"><h1>{escape(naam)}</h1><p>{escape(uitleg)}{verwijzing}</p><p>{escape(status)}</p></header>
+    <section class="chapter"><h2>Validatie tijdens training</h2>{voortgang}</section>
+    <section class="chapter"><h2>De eindtest</h2>{eindresultaat(meting)}</section>
+    <section class="chapter">
+      <h2>Zelf uitvoeren</h2>
+      <p>Begin met de opdrachten op <a href="voorbereiden.html">de voorbereidingspagina</a>. Voer dan onderstaande stappen uit in die map.</p>
+      {stappen(methode)}
+    </section>
+'''
+    (DOCS / f"{methode}.html").write_text(pagina(naam, inhoud, f"{methode}.html"), encoding="utf-8")
+
+
+def hoofd():
+    DOCS.mkdir(parents=True, exist_ok=True)
+    statussen = jsonbestand(WERK / "voortgang.json")
+    rijen = []
+    for methode, (naam, verwachting, uitleg) in METHODEN.items():
+        meting = jsonbestand(WERK / methode / "meting.json")
+        training = jsonbestand(WERK / methode / "training.json")
+        curve = lees_curve(methode)
+        status = "Klaar" if meting else statussen.get(methode, {}).get("status", "Nog niet gestart")
+        if curve and not meting and status in {"in wachtrij", "eerste run bezig", "trainen"}:
+            status = f"Bezig · stap {curve[-1]['stap']:,}".replace(",", ".")
+        if statussen.get(methode, {}).get("ollama"):
+            status += " · gemeten via lokale REST-server"
+        methodepagina(methode, naam, uitleg, meting, status)
+        cellen = [verwachting]
+        if meting:
+            telling = meting["met_drempel"]
+            cellen += [nummer(cijfer(telling), 2), str(telling["aantallen"].get("verkeerde_specialist", 0))]
+        else:
+            cellen += ["", ""]
+        if training:
+            totaal = training["stappen_per_ronde"]
+            cellen += [nummer(training["beste_stap"] / totaal, 2), nummer(training["uitgevoerde_stappen"] / totaal, 2),
+                       tijd(training["seconden"])]
+        else:
+            cellen += ["", "", ""]
+        cellen += [tijd(meting["testduur_seconden"]) if meting.get("testduur_seconden") else "", status]
+        rijen.append(f'          <tr><th scope="row"><a href="{methode}.html">{escape(naam)}</a></th>'
+                     + "".join(f"<td>{escape(cel)}</td>" for cel in cellen) + "</tr>")
+    tabel = "\n".join(rijen)
+    inhoud = f'''
+    <header class="tutorial-title">
+      <h1>Finetunemethoden vergeleken</h1>
+      <p>Dezelfde 20.000 trainingsmails, 250 validatiemails en 300 eindtestmails voor het e-mailfilter. De nulmeting gebruikt alleen de bestaande prompt.</p>
+      <p><a href="voorbereiden.html">Zet de bestanden klaar en speel de proeven zelf na.</a></p>
+    </header>
+    <section class="chapter">
+      <h2>Resultaten per proef</h2>
+      <p>Elke verkeerde specialist kost vijf foutpunten. Onnodig werk bij Klantenservice kost één punt. De score is 10 × (1 − foutpunten ÷ maximaal mogelijke foutpunten). Kijk ook naar het aantal verkeerde specialisten.</p>
+      <p>Met batches van acht duurt één ronde 2.500 stappen. We valideren iedere 100 stappen en stoppen na vijf controles zonder verbetering nadat minstens één ronde doorlopen is. De beste versie komt uit de validatie. Het cijfer hieronder is van de aparte eindtest.</p>
+      <div class="table-frame results" role="region" aria-label="Finetuningproeven op de eindtest" tabindex="0">
+        <table>
+          <caption>Verwachte duur is per trainingsronde. De testduur omvat de REST-meting op validatie en eindtest.</caption>
+          <thead><tr><th scope="col">Proef</th><th scope="col">Schatting per ronde</th><th scope="col">Cijfer /10</th><th scope="col">Verkeerde specialist</th><th scope="col">Rondes tot beste</th><th scope="col">Rondes gedaan</th><th scope="col">Trainingsduur</th><th scope="col">Testduur</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+{tabel}
+          </tbody>
+        </table>
+      </div>
+    </section>'''
+    (DOCS / "index.html").write_text(pagina("Finetunemethoden vergeleken", inhoud, ""), encoding="utf-8")
+    inhoud = (
+        '<header class="tutorial-title"><h1>Bereid de vergelijking voor</h1>'
+        '<p>De training in MLX LM draait op Apple Silicon. Installeer uv en Ollama en open de Ollama-app. De opdrachten maken een lege map met model, mails en scripts.</p></header>'
+        '<section class="chapter"><h2>Installeer en download</h2>' + voorbereiding()
+        + '<p>Gebruik de overige commando’s op <a href="./">de pagina van de methode die je wilt testen</a>.</p></section>'
+    )
+    (DOCS / "voorbereiden.html").write_text(pagina("Bereid de vergelijking voor", inhoud, "voorbereiden.html"), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    hoofd()

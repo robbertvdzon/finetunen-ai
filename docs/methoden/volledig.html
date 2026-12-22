@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/volledig.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=fizzbuzz">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>Het hele model finetunen · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../meetresultaten.html">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+
+    <header class="tutorial-title"><h1>Het hele model finetunen</h1><p>We trainen alle bestaande gewichten van Qwen verder, inclusief de embeddings. Het model behoudt zijn Qwen-architectuur zodat we de nieuwe gewichten als gewoon GGUF-bestand kunnen gebruiken.</p><p>in wachtrij</p></header>
+    <section class="chapter"><h2>Validatie tijdens training</h2><p>De grafiek volgt zodra er twee validatiemetingen zijn.</p></section>
+    <section class="chapter"><h2>De eindtest</h2><p>De eindtestuitslag volgt nadat het checkpoint is gekozen.</p></section>
+    <section class="chapter">
+      <h2>Zelf uitvoeren</h2>
+      <p>Begin met de opdrachten op <a href="voorbereiden.html">de voorbereidingspagina</a>. Voer dan onderstaande stappen uit in die map.</p>
+      <h3>Train en kies een checkpoint</h3><div class="command"><pre><code>python vergelijk.py train volledig --uitvoer resultaat/volledig</code></pre></div><p>Lees <code>resultaat/volledig/validatiecurve.jsonl</code> voor de controlepunten. <code>resultaat/volledig/beste.json</code> beschrijft de gekozen versie.</p><h3>Importeer het model in Ollama</h3><div class="command"><pre><code>python vergelijk.py exporteer volledig --uitvoer resultaat/volledig
+python llama.cpp/convert_hf_to_gguf.py resultaat/volledig/model \
+  --outtype f16 --outfile resultaat/volledig/model.gguf
+printf 'FROM ./model.gguf\n' &gt; resultaat/volledig/Modelfile
+ollama create reparatie-vergelijk-volledig -f resultaat/volledig/Modelfile</code></pre></div><h3>Doe een REST-call en voer de eindtest uit</h3><div class="command"><pre><code>python meet-finetune.py verzoek reparatie-vergelijk-volledig --via ollama &gt; verzoek.json
+curl -fsS http://127.0.0.1:11434/api/chat \
+  -H 'Content-Type: application/json' --data-binary @verzoek.json
+python meet-finetune.py meten reparatie-vergelijk-volledig --via ollama &gt; resultaat/volledig/meting.json
+ollama stop reparatie-vergelijk-volledig</code></pre></div>
+    </section>
+
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+</body>
+</html>

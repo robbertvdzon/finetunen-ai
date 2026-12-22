@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/voorbereiden.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=fizzbuzz">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>Bereid de vergelijking voor · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../meetresultaten.html">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+<header class="tutorial-title"><h1>Bereid de vergelijking voor</h1><p>De training in MLX LM draait op Apple Silicon. Installeer uv en Ollama en open de Ollama-app. De opdrachten maken een lege map met model, mails en scripts.</p></header><section class="chapter"><h2>Installeer en download</h2><div class="command"><pre><code>mkdir qwen-vergelijking
+cd qwen-vergelijking
+uv venv --python 3.12
+source .venv/bin/activate
+uv pip install 'mlx-lm==0.32.2' 'transformers==5.27.1' \
+  'torch==2.10.0' 'sentencepiece==0.2.3' 'protobuf==7.37.1'
+
+site=https://robbertvdzon.github.io/reparatiedienst-ai/qwen
+bron=https://raw.githubusercontent.com/robbertvdzon/reparatiedienst-ai/main
+for bestand in prompt.txt router.py vergelijk.py meet-finetune.py serve-finetune.py; do
+  curl -fLO "$site/$bestand"
+done
+curl -fLO "$bron/data/train-20000.jsonl"
+curl -fLO "$site/data/validatie.jsonl"
+curl -fLO "$site/data/eindtest.jsonl"
+
+hf download Qwen/Qwen2.5-0.5B-Instruct \
+  --revision 7ae557604adf67be50417f59c2c2f167def9a775 \
+  --include '*.json' --include '*.safetensors' --include 'merges.txt' --local-dir basis
+
+omzetter=a1798caa4710c4e0a59bdad63f2e8aae69e1b65f
+mkdir llama.cpp
+curl -fsSL "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/$omzetter" \
+  | tar -xz --strip-components=1 -C llama.cpp</code></pre></div><p>Gebruik de overige commando’s op <a href="./">de pagina van de methode die je wilt testen</a>.</p></section>
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/qlora.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=fizzbuzz">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>QLoRA · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../meetresultaten.html">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+
+    <header class="tutorial-title"><h1>QLoRA</h1><p>We trainen dezelfde LoRA-configuratie met een vast basismodel in MLX 4-bit affine-kwantisatie. Bij export voegen we de matrices samen met de gedequantiseerde basis en schrijven we GGUF in F16. <a href="https://arxiv.org/abs/2305.14314">Oorspronkelijke QLoRA-publicatie</a></p><p>in wachtrij</p></header>
+    <section class="chapter"><h2>Validatie tijdens training</h2><p>De grafiek volgt zodra er twee validatiemetingen zijn.</p></section>
+    <section class="chapter"><h2>De eindtest</h2><p>De eindtestuitslag volgt nadat het checkpoint is gekozen.</p></section>
+    <section class="chapter">
+      <h2>Zelf uitvoeren</h2>
+      <p>Begin met de opdrachten op <a href="voorbereiden.html">de voorbereidingspagina</a>. Voer dan onderstaande stappen uit in die map.</p>
+      <h3>Train en kies een checkpoint</h3><div class="command"><pre><code>python vergelijk.py train qlora --uitvoer resultaat/qlora</code></pre></div><p>Lees <code>resultaat/qlora/validatiecurve.jsonl</code> voor de controlepunten. <code>resultaat/qlora/beste.json</code> beschrijft de gekozen versie.</p><h3>Importeer het model in Ollama</h3><div class="command"><pre><code>python vergelijk.py exporteer qlora --uitvoer resultaat/qlora
+python llama.cpp/convert_hf_to_gguf.py resultaat/qlora/model \
+  --outtype f16 --outfile resultaat/qlora/model.gguf
+printf 'FROM ./model.gguf\n' &gt; resultaat/qlora/Modelfile
+ollama create reparatie-vergelijk-qlora -f resultaat/qlora/Modelfile</code></pre></div><h3>Doe een REST-call en voer de eindtest uit</h3><div class="command"><pre><code>python meet-finetune.py verzoek reparatie-vergelijk-qlora --via ollama &gt; verzoek.json
+curl -fsS http://127.0.0.1:11434/api/chat \
+  -H 'Content-Type: application/json' --data-binary @verzoek.json
+python meet-finetune.py meten reparatie-vergelijk-qlora --via ollama &gt; resultaat/qlora/meting.json
+ollama stop reparatie-vergelijk-qlora</code></pre></div>
+    </section>
+
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+</body>
+</html>
