@@ -69,16 +69,21 @@ def train(tokenizer):
     print(f"Eindtest: {juist}/{len(uitkomst.label_ids)} juiste afdelingen")
 
 
-def routeer(tokenizer, onderwerp, mail):
+def laad_router():
     if not (ADAPTER / "adapter_config.json").is_file():
         raise SystemExit("Draai eerst: python router.py train")
     apparaat = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISIE)
     model = PeftModel.from_pretrained(laad_model(), ADAPTER).to(apparaat).eval()
+    return model, tokenizer
+
+
+def routeer(model, tokenizer, onderwerp, mail):
     invoer = tokenizer(tekst(onderwerp, mail), truncation=True, max_length=256,
-                       return_tensors="pt").to(apparaat)
+                       return_tensors="pt").to(model.device)
     with torch.inference_mode():
         scores = model(**invoer).logits
-    print(AFDELINGEN[int(scores.argmax(dim=-1).item())])
+    return AFDELINGEN[int(scores.argmax(dim=-1).item())]
 
 
 if __name__ == "__main__":
@@ -89,8 +94,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.actie == "routeer" and not args.mail:
         parser.error("Geef de mailtekst mee met --mail.")
-    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISIE)
     if args.actie == "train":
+        tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISIE)
         train(tokenizer)
     else:
-        routeer(tokenizer, args.onderwerp, args.mail)
+        model, tokenizer = laad_router()
+        print(routeer(model, tokenizer, args.onderwerp, args.mail))

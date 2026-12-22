@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Maak in een lege map je eigen lokale mailrouter. Train, bekijk en gebruik een LoRA-adapter met Python en PyTorch.">
+  <meta name="description" content="Maak in een lege map je eigen lokale mailrouter. Train een LoRA-adapter en gebruik die via een lokale REST-API.">
   <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/robbert/zelfdoen.html">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
@@ -25,7 +25,7 @@
     <header class="tutorial-title">
       <p class="eyebrow">Praktische zelfstudie</p>
       <h1>Train je eigen mailrouter<span>.</span></h1>
-      <p>Begin met een lege map. Je zet het volledige script hieronder zelf in <code>router.py</code>. De trainings-, validatie- en eindtestmails staan klaar als drie losse bestanden.</p>
+      <p>Begin met een lege map. Je maakt zelf <code>router.py</code> voor het model en <code>server.py</code> voor de REST-API. De trainings-, validatie- en eindtestmails staan klaar als drie losse bestanden.</p>
     </header>
 
     <section id="voorbereiden" class="chapter">
@@ -43,7 +43,7 @@ export PYTORCH_ENABLE_MPS_FALLBACK=1</code></pre></div>
 curl -fLO "$voorbeelddata/train.jsonl"
 curl -fLO "$voorbeelddata/validatie.jsonl"
 curl -fLO "$voorbeelddata/eindtest.jsonl"</code></pre></div>
-      <p>Elke regel bevat één fictieve mail met de gewenste afdeling. De eindtest is bedoeld voor de eindmeting. De training gebruikt de trainingslabels om te leren en de validatielabels om een trainingsronde en drempel te kiezen.</p>
+      <p>Elke regel bevat één fictieve mail met de gewenste afdeling. De eindtest is bedoeld voor de eindmeting. De training gebruikt de trainingslabels om te leren en de validatielabels om de beste trainingsronde te kiezen.</p>
     </section>
 
     <section id="script" class="chapter">
@@ -120,16 +120,21 @@ def train(tokenizer):
     print(f"Eindtest: {juist}/{len(uitkomst.label_ids)} juiste afdelingen")
 
 
-def routeer(tokenizer, onderwerp, mail):
+def laad_router():
     if not (ADAPTER / "adapter_config.json").is_file():
         raise SystemExit("Draai eerst: python router.py train")
     apparaat = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISIE)
     model = PeftModel.from_pretrained(laad_model(), ADAPTER).to(apparaat).eval()
+    return model, tokenizer
+
+
+def routeer(model, tokenizer, onderwerp, mail):
     invoer = tokenizer(tekst(onderwerp, mail), truncation=True, max_length=256,
-                       return_tensors="pt").to(apparaat)
+                       return_tensors="pt").to(model.device)
     with torch.inference_mode():
         scores = model(**invoer).logits
-    print(AFDELINGEN[int(scores.argmax(dim=-1).item())])
+    return AFDELINGEN[int(scores.argmax(dim=-1).item())]
 
 
 if __name__ == "__main__":
@@ -140,11 +145,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.actie == "routeer" and not args.mail:
         parser.error("Geef de mailtekst mee met --mail.")
-    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISIE)
     if args.actie == "train":
+        tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISIE)
         train(tokenizer)
     else:
-        routeer(tokenizer, args.onderwerp, args.mail)</code></pre></div>
+        model, tokenizer = laad_router()
+        print(routeer(model, tokenizer, args.onderwerp, args.mail))</code></pre></div>
     </section>
 
     <section id="draaien" class="chapter">
@@ -157,6 +163,43 @@ python router.py routeer --onderwerp 'Re: afspraak' \
       <p>Na training toont het script hoeveel van de 300 eindtestmails juist zijn ingedeeld. Op mijn Mac gaf de oefening <strong>268 van de 300</strong> juiste afdelingen. Het losse afspraakvoorbeeld ging naar <strong>Planning</strong>.</p>
       <p>Deze oefening gebruikt de standaardclassificatielaag van Transformers en volgt de eerste keuze van het model. De oorspronkelijke vergelijking gebruikte een eigen classificatielaag en een ingestelde drempel. <a href="resultaten.html">Bekijk de oorspronkelijke testresultaten.</a></p>
       <p>In <code>adapter/adapter_model.safetensors</code> staan de LoRA-matrices en de getrainde classificatielaag. <code>adapter/adapter_config.json</code> beschrijft waar de matrices in het model horen. Bij <code>routeer</code> laadt PEFT de adapter boven op hetzelfde basismodel. Vervang de mailtekst om je eigen voorbeeld te proberen.</p>
+    </section>
+
+    <section id="rest" class="chapter">
+      <h2>4. Start het getrainde model en doe een REST-call</h2>
+      <p>Deze zelfstudie gebruikt <strong>Transformers en PEFT</strong> om RobBERT te draaien. RobBERT geeft zes afdelingsscores terug via een getrainde classificatielaag. De REST-server hieronder maakt die voorspelling beschikbaar via HTTP. Voor dit voorbeeld hoef je Ollama niet te starten.</p>
+      <p>Bij een chatmodel waarvoor Ollama adapterimport ondersteunt, kun je het basismodel en de adapter vooraf koppelen in een <code>Modelfile</code>. Een chatcall kiest daarna de naam van die aangemaakte modelvariant. <a href="https://github.com/ollama/ollama/blob/v0.12.0/docs/modelfile.md#adapter">Adapter in een Ollama-Modelfile</a> · <a href="https://docs.ollama.com/api/chat">Ollama-chatcall</a></p>
+      <p>Bij het opstarten haalt Transformers dezelfde versie van het basismodel uit de lokale cache. Daarna laadt PEFT uit <code>adapter/</code> zowel de LoRA-gewichten als de getrainde classificatielaag. De server houdt het samengestelde model in het geheugen. Elke REST-call geeft alleen het onderwerp en de mailtekst mee. Wil je na een nieuwe training de bijgewerkte adapter gebruiken, stop dan de server met <kbd>Ctrl</kbd>+<kbd>C</kbd> en start hem opnieuw.</p>
+      <p>Bij het laden van het basismodel kan Transformers bij <code>classifier.*</code> de melding <code>MISSING</code> tonen. Dat laadrapport gaat over het basismodel. PEFT haalt de getrainde classificatielaag in de volgende laadstap uit de adaptermap.</p>
+      <p>Maak in dezelfde map <code>server.py</code>. Dit bestand hergebruikt de voorspelling uit <code>router.py</code> en geeft de afdeling terug als JSON.</p>
+      <div class="command tutorial-code"><pre><code>from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+from router import laad_router, routeer
+
+model, tokenizer = laad_router()
+app = FastAPI()
+
+
+class Mail(BaseModel):
+    onderwerp: str = ""
+    mail: str = Field(min_length=1)
+
+
+@app.post("/routeer")
+def voorspel(bericht: Mail):
+    afdeling = routeer(model, tokenizer, bericht.onderwerp, bericht.mail)
+    return {"afdeling": afdeling}</code></pre></div>
+      <p>Installeer FastAPI en Uvicorn in de Python-omgeving die je in stap 1 hebt geactiveerd. Start de server vanuit de map met <code>router.py</code>, <code>server.py</code> en <code>adapter/</code>.</p>
+      <div class="command"><pre><code>uv pip install fastapi uvicorn
+python -m uvicorn server:app --host 127.0.0.1 --port 8000</code></pre></div>
+      <p>Laat de server draaien. Open een tweede terminal en stuur een mail naar <code>POST /routeer</code>.</p>
+      <div class="command"><pre><code>curl --fail-with-body http://127.0.0.1:8000/routeer   -H 'Content-Type: application/json'   -d '{
+    "onderwerp": "Re: afspraak",
+    "mail": "De monteur staat al geboekt voor vrijdag. Kunnen jullie die afspraak naar maandag verplaatsen?"
+  }'</code></pre></div>
+      <p>De server antwoordt met de gekozen afdeling.</p>
+      <div class="command"><pre><code>{"afdeling":"planning"}</code></pre></div>
     </section>
   </main>
 
