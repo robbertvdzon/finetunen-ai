@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/testplan-inlichtingen.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=qwen-route">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>Testplan voor zeven afdelingen · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../meetresultaten.html">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+<header class="tutorial-title"><h1>Testplan voor zeven afdelingen</h1>
+    <p>Hoeveel e-mails kan de reparatiedienst veilig automatisch doorsturen? We meten eerst wat een andere prompt oplevert. Daarna onderzoeken we hoeveel extra winst finetuning geeft.</p>
+    <p><strong>Gepland</strong> · <a href="index.html#inlichtingen">Bekijk de wachtrij en de meetkolommen</a></p></header>
+    <section class="chapter"><h2>Waar hoort deze mail?</h2>
+    <p>“Wat kost een bezoek?” gaat naar Inlichtingen. Voeg je “En kunnen jullie er een inplannen?” toe, dan moet iemand twee verzoeken coördineren. Dat wordt Klantenservice.</p>
+    <div class="table-frame results" role="region" aria-label="Afdelingen en voorbeeldmails" tabindex="0"><table><thead><tr><th scope="col">Afdeling</th><th scope="col">Trefwoord</th><th scope="col">Voorbeeldmail</th></tr></thead><tbody><tr><th scope="row">Inlichtingen</th><td>informatie</td><td>Hoe lang geven jullie garantie op een reparatie?</td></tr><tr><th scope="row">Nieuwe reparaties</th><td>storing</td><td>Mijn oven warmt niet meer op. Kan er iemand komen?</td></tr><tr><th scope="row">Planning</th><td>planning</td><td>Kan de afspraak van dinsdag een dag later?</td></tr><tr><th scope="row">Nazorg</th><td>controle</td><td>Sinds jullie bezoek lekt de machine nog steeds.</td></tr><tr><th scope="row">Onderdelen</th><td>bestellen</td><td>Ik wil zelf een nieuw deurrubber bestellen.</td></tr><tr><th scope="row">Facturatie</th><td>geld</td><td>Op mijn factuur staat twee keer voorrijkosten.</td></tr><tr><th scope="row">Klantenservice</th><td>service</td><td>Wat kost een bezoek en kunnen jullie er meteen een inplannen?</td></tr></tbody></table></div>
+    <p>Een specifieke vraag over een bestaande factuur gaat rechtstreeks naar Facturatie. Meerdere details over hetzelfde defect blijven één verzoek. Alleen als verschillende afdelingen nodig zijn, coördineert Klantenservice de afhandeling.</p>
+    <p><strong>Handmatig uitzoeken</strong> is de terugval bij twijfel. Bijvoorbeeld bij “Het gaat weer mis, graag hulp” zonder verdere context. We leggen vooraf vast welke mails echt te weinig informatie bevatten. Zo kunnen we terecht en onnodig handwerk apart tellen.</p></section>
+    <section class="chapter"><h2>Welke gegevens gebruiken we?</h2>
+    <div class="data-grid"><div><strong>20.000 trainingsmails</strong><p>We controleren de oude labels en vullen ontbrekende situaties aan. Alleen deze mails gebruiken we om gewichten te leren.</p></div>
+    <div><strong>1.000 validatiemails</strong><p>We kiezen de modelversie en de drempel per variant. We meten het effect van voorkeurcorrectie apart.</p></div>
+    <div><strong>1.000 nieuwe eindtestmails</strong><p>We bewaren de antwoorden apart tot de instellingen vaststaan. Alle acht varianten krijgen dezelfde mails.</p></div></div>
+    <p>We controleren op dubbele teksten en bijna identieke situaties tussen sets. De voorbeelden omvatten typefouten, lange en korte mails, meerdere verzoeken en ontbrekende informatie. Door de gewijzigde afdelingen meten we ook het basismodel opnieuw.</p></section>
+    <section class="chapter"><h2>A · Wat kan Qwen zonder training?</h2>
+    <p>We gebruiken lokaal Qwen2.5 0,5B Instruct. Eerst vragen we om een letter A tot en met G in de volgorde van de tabel. Daarna gebruiken we de volgende Nederlandse prompt.</p>
+    <div class="command"><pre><code>informatie = algemene vraag over diensten, prijzen of voorwaarden
+storing = eerste reparatie of monteursbezoek aanvragen
+planning = bestaande afspraak afstemmen, wijzigen of annuleren
+controle = probleem na een eerdere reparatie
+bestellen = los onderdeel zoeken, kopen, volgen of ruilen
+geld = bestaande factuur, betaling of terugbetaling
+service = meerdere verzoeken waarvoor verschillende afdelingen nodig zijn
+
+Klantmail:
+[onderwerp]
+[mailtekst]
+
+Kies het juiste trefwoord uit de lijst.</code></pre></div>
+    <p>We laten het antwoord beginnen met <code>Trefwoord:</code> en vergelijken de scores van de zeven toegestane woorden. Vooraf controleren we of elk woord inclusief de spatie één token is.</p>
+    <p>Bij <strong>voorkeurcorrectie</strong> trekken we per woord de gemiddelde ruwe modelscore op een vaste selectie trainingsmails af van de score bij de nieuwe mail. Zo toetsen we of Qwen minder vaak hetzelfde woord kiest. We gebruiken hiervoor geen eindtestmails.</p></section>
+    <section class="chapter"><h2>B · Wat leert het model van voorbeelden?</h2>
+    <p>Elke training begint opnieuw met dezelfde originele Qwen. De classificatielaag leert zeven afdelingsscores. LoRA leert kleine correcties binnen het model. Bij volledig finetunen mogen alle gewichten veranderen. De laatste twee methoden leren het juiste trefwoord te voorspellen.</p>
+    <p>We draaien één proef tegelijk. Met acht mails per stap duurt een ronde 2.500 stappen. Iedere 100 stappen valideren we. Na minimaal één ronde stoppen we zodra vijf controles achter elkaar geen verbetering geven. De beste versie bewaren we. We registreren ook de werkelijk uitgevoerde stappen.</p></section>
+    <section class="chapter"><h2>C · Hoe beoordelen we de acht varianten?</h2>
+    <p>We meten drie basisvarianten, één classificatielaag en twee varianten per generatief getraind model. Voorkeurcorrectie gebruikt dezelfde getrainde gewichten. De drempel kiezen we vooraf op validatie door het aantal foutpunten te minimaliseren.</p>
+    <ul class="use-cases"><li><strong>Modelkwaliteit.</strong> Welk percentage van de direct routeerbare mails krijgt vóór de drempel de juiste afdeling?</li>
+    <li><strong>Werkverdeling.</strong> Van alle 1.000 mails tellen we automatisch goed, automatisch verkeerd, terecht handmatig en onnodig handmatig. We splitsen de uitkomsten ook per afdeling uit.</li>
+    <li><strong>Bedrijfswaarde.</strong> Elke verkeerde automatische route kost vijf foutpunten en onnodig handwerk één. Alles handmatig is het nulpunt. We berekenen 10 × (1 − foutpunten / aantal direct routeerbare mails), met een minimum van 0. Alles goed levert 10 op.</li>
+    <li><strong>Praktijk.</strong> We meten de mediane verwerkingstijd per mail, de totale meetduur, de trainingsduur en waar meetbaar het piekgeheugen.</li></ul>
+    <p><a href="index.html#inlichtingen">Bekijk alle geplande proeven</a></p></section>
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+</body>
+</html>

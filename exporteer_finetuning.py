@@ -8,6 +8,7 @@ from textwrap import dedent
 
 from hermeet_finetuning import EXTRA_PROEF, WACHTRIJ, WERK_HERMETING
 from promptwachtrij import promptwachtrij
+import plan_inlichtingen as plan
 from visualiseer_finetuning import methode_uitleg, route, overzicht
 from vergelijk_finetuning import LOKALE_SERVER, ROOT, WERK
 
@@ -455,6 +456,7 @@ def hoofd():
     inhoud = f'''
     <header class="tutorial-title">
       <h1>Testwachtrij voor de finetunemethoden</h1>
+      {plan.LINK}
       <p>Dezelfde 20.000 trainingsmails, 250 validatiemails en 300 eindtestmails voor het e-mailfilter. De nulmeting gebruikt alleen de bestaande prompt.</p>
       <p><a href="voorbereiden.html">Zet de bestanden klaar en speel de proeven zelf na.</a> · <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a></p>
     </header>
@@ -471,10 +473,11 @@ def hoofd():
           </tbody>
         </table>
       </div>
-    </section>{hermeting()}{promptwachtrij(METHODEN)}
+    </section>{hermeting()}{promptwachtrij(METHODEN)}{plan.wachtrij()}
     <section class="chapter"><h2>Waar in Qwen zit elke methode?</h2>
       {overzicht()}
     </section>'''
+    (DOCS / plan.PLAN).write_text(pagina("Testplan voor zeven afdelingen", plan.artikel(), plan.PLAN), encoding="utf-8")
     (DOCS / "index.html").write_text(pagina("Testwachtrij voor de finetunemethoden", inhoud, ""), encoding="utf-8")
     inhoud = (
         '<header class="tutorial-title"><h1>Bereid de vergelijking voor</h1>'
