@@ -243,10 +243,47 @@ def methodepagina(methode, naam, uitleg, meting, status):
     curve = lees_curve(methode)
     beste = jsonbestand(WERK / methode / "beste.json")
     training = jsonbestand(WERK / methode / "training.json")
+    validatie_titel = "Validatie tijdens training"
     if methode == "basis":
-        voortgang = "<p>De nulmeting heeft geen trainingsstappen.</p>"
+        validatie_titel = "Validatie vóór training"
+        voortgang = "<p>De nulmeting gebruikt het originele Qwen-model met de bestaande prompt.</p>"
+        nulcurve = lees_curve("volledig")
+        if nulcurve and nulcurve[0]["stap"] == 0:
+            nulmeting = nulcurve[0]
+            voortgang += (
+                f'<p>Bij stap 0 van de volledige training scoort het basismodel in MLX '
+                f'<strong>{nummer(nulmeting["cijfer"], 2)}/10</strong> met een drempel van '
+                f'{nulmeting["drempel"]}% en {nummer(nulmeting["cijfer_zonder_drempel"], 2)}/10 '
+                f'zonder drempel. De eerste keuze klopte op {nulmeting["goed_zonder_drempel"]} van de 250 mails.</p>'
+            )
+        validatie = meting.get("validatie")
+        if validatie:
+            met = validatie["met_drempel"]
+            raw = validatie["zonder_drempel"]
+            voortgang += (
+                f'<p>De nulmeting in Ollama op dezelfde {met["totaal"]} mails geeft '
+                f'<strong>{nummer(cijfer(met), 2)}/10</strong> met een drempel van '
+                f'{meting["drempel"]}% en {nummer(cijfer(raw), 2)}/10 zonder drempel.</p>'
+            )
+        elif meting:
+            voortgang += (
+                f'<p>In Ollama is de drempel van {meting["drempel"]}% gekozen op de 250 validatiemails. '
+                f'Van die meting werd alleen de gekozen drempel opgeslagen. '
+                f'Het onderstaande eindtestcijfer komt uit Ollama.</p>'
+            )
     else:
         voortgang = grafiek(curve, beste, training)
+        if methode == "volledig":
+            meetpunten = {punt["stap"]: punt for punt in curve}
+            eerste = meetpunten.get(100, {}).get("aantallen_zonder_drempel")
+            tweede = meetpunten.get(200, {}).get("aantallen_zonder_drempel", {})
+            if eerste == {"onnodig_klantenservice": 208, "goed_klantenservice": 42} and tweede.get("verkeerde_specialist") == 209:
+                voortgang += (
+                    '<p>De bruine lijn meet de eerste keuze zonder drempel. Bij stap 100 stuurde het model '
+                    'alle 250 mails naar Klantenservice, waarvan 208 onnodig. Bij stap 200 stuurde het 209 '
+                    'mails naar een verkeerde specialist. Zo’n fout telt vijf keer zo zwaar. Met de drempel '
+                    'gingen de onzekere keuzes bij stap 200 naar Klantenservice en bleef het cijfer gelijk.</p>'
+                )
         if training:
             totaal = training["stappen_per_ronde"]
             voortgang += (f'<p>Beste versie na {nummer(training["beste_stap"] / totaal, 2)} rondes. '
@@ -254,7 +291,7 @@ def methodepagina(methode, naam, uitleg, meting, status):
                           f'Trainingsduur: {tijd(training["seconden"])}.</p>')
     inhoud = f'''
     <header class="tutorial-title"><h1>{escape(naam)}</h1><p>{escape(uitleg)}{verwijzing}</p><p>{escape(status)}</p></header>
-    <section class="chapter"><h2>Validatie tijdens training</h2>{voortgang}</section>
+    <section class="chapter"><h2>{validatie_titel}</h2>{voortgang}</section>
     <section class="chapter"><h2>De eindtest</h2>{eindresultaat(meting)}</section>
     <section class="chapter">
       <h2>Zelf uitvoeren</h2>

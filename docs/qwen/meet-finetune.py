@@ -74,6 +74,10 @@ def main():
     uitkomsten = [route(mail) for mail in test]
     print(json.dumps({
         "model": args.model, "runtime": args.via, "voorbeeld": voorbeeld, "drempel": drempel,
+        "validatie": {
+            "zonder_drempel": tel(valid, voorstellen),
+            "met_drempel": tel(valid, voorstellen, drempel),
+        },
         "zonder_drempel": tel(test, uitkomsten), "met_drempel": tel(test, uitkomsten, drempel),
         "testduur_seconden": round(time.perf_counter() - start, 2),
     }, ensure_ascii=False, indent=2))
