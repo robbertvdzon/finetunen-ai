@@ -351,3 +351,32 @@ figcaption {
   letter-spacing: -.015em;
 }
 .kanttekening p { margin: .65em 0 0; max-width: 100ch; }
+
+.inbox { margin: 2rem 0; }
+.postroute {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr 1.3fr;
+  align-items: center;
+  gap: 4rem;
+  padding: clamp(1rem, 3vw, 2.1rem);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffcf6;
+}
+.voorbeeldbrief strong { display: block; color: var(--teal); font-size: .85rem; margin-bottom: .7rem; }
+.voorbeeldbrief blockquote { font: 1.25rem/1.45 Georgia, serif; }
+.filter { display: grid; position: relative; text-align: center; padding: 1.3rem .6rem; border-radius: 10px; background: #e6eff6; color: #18476a; }
+.filter strong { font-size: 1.3rem; }
+.filter span { font-size: .85rem; }
+.filter::before, .filter::after { position: absolute; top: 50%; width: 4rem; transform: translateY(-50%); content: "→"; font-size: 2rem; color: var(--teal); }
+.filter::before { right: 100%; }
+.filter::after { left: 100%; }
+.postroute ul { padding: 0; margin: 0; list-style: none; font-size: .93rem; }
+.postroute li { padding: .3rem .8rem; border-bottom: 1px solid var(--line); }
+.postroute .gekozen { border-radius: 5px; background: var(--teal); color: white; font-weight: 700; }
+@media (max-width: 860px) {
+  .postroute { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+  .filter::before, .filter::after { content: "↓"; top: auto; right: auto; left: 50%; height: 3rem; line-height: 3rem; transform: translateX(-50%); }
+  .filter::before { bottom: 100%; }
+  .filter::after { top: 100%; }
+}

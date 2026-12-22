@@ -8,10 +8,22 @@ export OLLAMA_HOST=127.0.0.1:11434
 command -v ollama >/dev/null || export PATH="/Applications/Ollama.app/Contents/Resources:$PATH"
 command -v ollama >/dev/null || stop "Open Ollama en installeer de opdracht ollama via de app."
 curl -fsS --max-time 5 http://127.0.0.1:11434/api/version >/dev/null || stop "Open de Ollama-app en probeer het opnieuw."
-for item in .venv basis adapter afgestemd llama.cpp oefendata router.py prompt.txt *.gguf *.jsonl; do
+for item in .venv qwen basis lora volledig classificatielaag adapter afgestemd llama.cpp oefendata router.py prompt.txt *.gguf *.jsonl; do
   [[ ! -e "$item" ]] || stop "Gebruik een nieuwe map. Hier staat al $item."
 done
+methode=${1:-lora}
+modus=${2:-standaard}
+case "$methode" in
+  lora|volledig|classificatielaag) ;;
+  *) stop "Kies lora, volledig of classificatielaag." ;;
+esac
+case "$modus" in
+  kort) stappen=300 ;;
+  standaard) stappen=50000 ;;
+  *) stop "Kies kort of standaard." ;;
+esac
 echo "Werkmap $PWD"
+echo "$methode" > methode.txt
 echo "1/5 · Python en de trainingssoftware installeren"
 download() { curl --fail --silent --show-error --location --retry 3 "$1" -o "$2"; }
 if ! command -v uv >/dev/null; then
@@ -24,70 +36,63 @@ source .venv/bin/activate
 uv pip install --only-binary :all: 'mlx-lm==0.32.2' 'mlx==0.33.0' 'transformers==5.27.1' \
   'torch==2.10.0' 'sentencepiece==0.2.3' 'protobuf==7.37.1' 'huggingface-hub==2.8.0' requests
 
-echo "2/5 · Voorbeeldmails en Qwen downloaden"
+echo "2/5 · De trainingsset, validatieset en Qwen downloaden"
 site=https://robbertvdzon.github.io/reparatiedienst-ai/qwen
-for pad in router.py prompt.txt data/train.jsonl data/validatie.jsonl data/eindtest.jsonl; do
+for pad in router.py vergelijk.py zeven.py data/zeven/prompt.txt data/zeven/train.jsonl data/zeven/validatie.jsonl; do
   download "$site/$pad" "${pad##*/}"
 done
 shasum -a 256 -c <<'HASHES'
 28a3029a379add1ad526fb87566fd37bb999b4f971534c5a387097a502922560  router.py
-ffe8e0e89bb4b93d1e0c54ddd2763663fe28c9553ed8277cc2d46114d0a7a2d8  prompt.txt
-f1123a5d5419f8e960df6e464538a19621cbfc3c26c3b822cf30956f2c9a99ad  train.jsonl
-bc06c34d2374625d9f59e75a22ef3af7aed26f8e6f4de810e8868c617f15e9d4  validatie.jsonl
-17f0201cab5a0ee01f151e0e149293e03d1f646265b32e1559cb9a82fd3d3aa9  eindtest.jsonl
+eba2ce645745dab4f8f75837d348c82141b6c8492d256fc80d985696311848cf  vergelijk.py
+a8e683cb1c27abe5f1da1824fbe5e4d880246b77e8f1b9972617e8b09bc81a2f  zeven.py
+25c34992ac188b6d97a186c4f9b7f8b94a323dae302055e4fccf326ab2d5ff6d  prompt.txt
+fa9894effeb2e4ebd6e699c22b2d20c0edaa49b1ba16a3908f53cd6f2e38e472  train.jsonl
+88c52c2daf9ea87a9e34a79d975d573daac8a2e658ccd2315ff6733cbcbfd739  validatie.jsonl
 HASHES
-python router.py voorbereiden
 hf download Qwen/Qwen2.5-0.5B-Instruct \
   --revision 7ae557604adf67be50417f59c2c2f167def9a775 \
-  --include '*.json' --include '*.safetensors' --include 'merges.txt' --local-dir basis
+  --include '*.json' --include '*.safetensors' --include 'merges.txt' --local-dir qwen
 
-echo "3/5 · Trainen met LoRA (250 stappen)"
-mlx_lm.lora --model ./basis --train --data oefendata --mask-prompt \
-  --num-layers 4 --batch-size 8 --iters 250 --learning-rate 0.0001 \
-  --steps-per-eval 125 --save-every 125 --max-seq-length 512 \
-  --seed 42 --adapter-path adapter
-mlx_lm.fuse --model ./basis --adapter-path adapter --save-path afgestemd
+echo "3/5 · Trainen met $methode ($modus)"
+python -u zeven.py train "$methode" --stappen "$stappen"
 
-echo "4/5 · Twee modellen maken voor Ollama"
+echo "4/5 · Op 1.000 validatiemails de drempels kiezen"
+python -u zeven.py valideer basis
+python -u zeven.py valideer "$methode"
+
+echo "5/5 · Eerst de eindtest, daarna de modellen voor eigen mails"
+download "$site/data/zeven/eindtest.jsonl" eindtest.jsonl
+echo "24be81be51b0ed92d7de50349e93561f76889c89ca9ee147934fdfe74a7aac7a  eindtest.jsonl" | shasum -a 256 -c -
+python -u zeven.py test basis
+python -u zeven.py test "$methode"
+python zeven.py resultaat "$methode" | tee resultaat.txt
+echo "Je resultaten staan in $PWD/resultaat.txt"
+if [[ "$methode" == classificatielaag ]]; then
+  echo 'De classificatielaag gebruikt MLX. Probeer python zeven.py mail classificatielaag'
+  exit 0
+fi
+echo "Beide varianten in Ollama installeren"
+python zeven.py exporteer "$methode"
 omzetter=a1798caa4710c4e0a59bdad63f2e8aae69e1b65f
 download "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/$omzetter" llama.tar.gz
 mkdir llama.cpp
 tar -xzf llama.tar.gz --strip-components=1 -C llama.cpp
 serie=$(date +%Y%m%d-%H%M%S)
-for variant in basis afgestemd; do
-  python llama.cpp/convert_hf_to_gguf.py "$variant" --outtype f16 --outfile "$variant.gguf"
+for variant in basis "$methode"; do
+  bron=qwen
+  if [[ "$variant" != basis ]]; then bron="$methode/model"; fi
+  python llama.cpp/convert_hf_to_gguf.py "$bron" --outtype f16 --outfile "$variant.gguf"
   printf 'FROM ./%s.gguf\n' "$variant" > "Modelfile.$variant"
   naam="reparatiemail-$variant-$serie"
   ollama create "$naam" -f "Modelfile.$variant"
   echo "$naam" > "$variant.naam"
 done
-
-echo "5/5 · Dezelfde 300 mails per model testen in Ollama"
-python -u - <<'PY' | tee resultaat.txt
-import json, subprocess
-from pathlib import Path
-import router
-
-mails = router.lees('eindtest.jsonl')
-scores = []
-for versie in ('basis', 'afgestemd'):
-    naam = Path(versie + '.naam').read_text().strip()
-    print(naam)
-    rijen = []
-    try:
-        for i, mail in enumerate(mails, 1):
-            antwoord = router.routeer(naam, mail)
-            gekozen = router.AFDELINGEN.get(antwoord['code'], 'ongeldig')
-            rijen.append(dict(id=mail['id'], verwacht=mail['afdeling'], gekozen=gekozen))
-            if i % 100 == 0:
-                print(f'  {i} mails verwerkt')
-    finally:
-        subprocess.run(['ollama', 'stop', naam], check=False)
-    Path(versie + '.json').write_text(json.dumps(rijen, indent=2))
-    goed = sum(r['gekozen'] == r['verwacht'] for r in rijen)
-    scores.append(goed)
-    print(f'{versie}  {goed}/{len(mails)} goed ({goed/len(mails):.1%})')
-    print('Mail 0013 over de droger ging naar', rijen[12]['gekozen'], '(gewenst: planning)')
-print(f'Verschil na training  {scores[1]-scores[0]:+d} juiste keuzes op {len(mails)} mails')
-PY
-echo "Klaar. Je vindt de vergelijking in $PWD/resultaat.txt"
+for variant in basis "$methode"; do
+  echo "Voorbeeldmail in Ollama · $variant"
+  python zeven.py verzoek "$variant" > verzoek.json
+  curl -fsS http://127.0.0.1:11434/api/generate -H 'Content-Type: application/json' --data-binary @verzoek.json |
+    python -c 'import json,sys; print("Antwoord:", repr(json.load(sys.stdin)["response"].strip()))'
+  ollama stop "$(cat "$variant.naam")"
+done
+cat resultaat.txt
+echo "Klaar. Werkmap $PWD"

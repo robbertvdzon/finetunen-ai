@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1160" viewBox="0 0 1120 1160" role="img" aria-labelledby="titel uitleg">
+  <title id="titel">Waar grijpt finetuning in bij Qwen2.5 0,5B?</title>
+  <desc id="uitleg">Volg links de tekst via tokens en 24 transformerblokken. Rechts staan de afzonderlijke trainingsproeven bij de plek waar ze iets veranderen. Onderaan staan twee mogelijke uitgangen, een volgend token of een directe afdelingskeuze.</desc>
+  <style>
+    text { font-family: system-ui, sans-serif; font-size: 19px; fill: #183539 }
+    .kop { font: bold 34px Georgia, serif; letter-spacing: -.8px }
+    .label { font-size: 15px; font-weight: 750; letter-spacing: 1.6px }
+    .naam { font-size: 22px; font-weight: 730; letter-spacing: -.4px }
+    .klein { font-size: 17px }
+    .code { font: 600 17px monospace }
+    .groen { fill: #00675e }
+    .blauw { fill: #255279 }
+    .wit { fill: white }
+    .lijn { fill: none; stroke: #395c69; stroke-width: 2; marker-end: url(#pijl) }
+    .aanwijzer { fill: none; stroke: #178071; stroke-width: 2; stroke-dasharray: 4 4; marker-end: url(#punt) }
+  </style>
+  <defs>
+    <marker id="pijl" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4 0 8Z" fill="#395c69"/></marker>
+    <marker id="punt" markerWidth="6" markerHeight="6" refX="3" refY="3"><circle cx="3" cy="3" r="2.5" fill="#178071"/></marker>
+    <g id="vier"><rect width="14" height="37" rx="3"/><rect x="18" width="14" height="37" rx="3"/><rect x="36" width="14" height="37" rx="3"/><rect x="54" width="14" height="37" rx="3"/></g>
+    <g id="matrix">
+      <path d="M0 0h46v42H0z" fill="#d2e3f0"/>
+      <path d="M15 0v42m16 0V0M0 14h46M0 28h46" stroke="white" stroke-width="2"/>
+      <path d="M0 0h14v13H0zm16 15h14v12H16zm16 14h14v13H32z" fill="#6090b1"/>
+    </g>
+  </defs>
+  <rect width="1120" height="1160" rx="20" fill="#fffdf8"/>
+  <text x="36" y="52" class="kop">Waar leert Qwen iets bij?</text>
+  <text x="36" y="86">Eén voorbeeldmail, twee mogelijke uitgangen en een selectie van trainingsmethoden.</text>
+  <text x="36" y="133" class="label blauw">VAN TEKST NAAR EEN VOORSPELLING</text>
+  <text x="633" y="133" class="label groen">WAT TRAINEN WE OP DEZE PLEK?</text>
+  <rect x="36" y="152" width="534" height="122" rx="12" fill="#eef5fb" stroke="#bdd5e6"/>
+  <g transform="translate(58 177)" stroke="#255279" fill="none" stroke-width="2.4" stroke-linejoin="round">
+    <rect width="42" height="29" rx="4"/><path d="m1 3 20 15L41 3"/>
+  </g>
+  <text x="116" y="199" class="naam">“Kan mijn afspraak naar maandag?”</text>
+  <text x="58" y="232">Qwen knipt de instructie en de mail in tokens.</text>
+  <text x="58" y="257">Het zoekt per token een rij van 896 getallen op.</text>
+  <path class="lijn" d="M303 274v37"/>
+  <path class="aanwijzer" d="M618 294H304"/>
+  <rect x="613" y="152" width="471" height="168" rx="12" fill="#e9f4ed"/>
+  <text x="635" y="184" class="naam groen">Volledig finetunen</text>
+  <text x="635" y="211" class="klein">De opzoektabel, alle 24 blokken en de gewichten</text>
+  <text x="635" y="234" class="klein">aan de uitgang kunnen veranderen.</text>
+  <text x="635" y="270" class="naam groen">Prompt tuning</text>
+  <text x="635" y="296" class="klein">Acht geleerde rijen vóór de tekst, vóór blok 1.</text>
+  <rect x="36" y="314" width="534" height="148" rx="12" fill="#eef5fb" stroke="#bdd5e6"/>
+  <text x="58" y="348" class="naam">24 blokken achter elkaar</text>
+  <g transform="translate(58 369)" fill="#6c92af">
+    <use href="#vier"/><use href="#vier" x="72"/><use href="#vier" x="144"/><use href="#vier" x="216"/><use href="#vier" x="288"/>
+    <use href="#vier" x="360" fill="#00675e"/>
+  </g>
+  <text x="58" y="435" class="klein blauw">Blok 1 t/m 20</text>
+  <text x="452" y="435" text-anchor="middle" class="klein groen">21 t/m 24</text>
+  <path class="aanwijzer" d="M630 388H486"/>
+  <text x="635" y="363" class="naam groen">Laatste lagen</text>
+  <text x="635" y="393" class="klein">Alleen de bestaande gewichten in de vier</text>
+  <text x="635" y="416" class="klein">donkergroene blokken leren verder.</text>
+  <path d="M48 463v22m510-22v22" stroke="#8ba9ba" stroke-width="2" stroke-dasharray="4 4"/>
+  <rect x="36" y="485" width="534" height="363" rx="14" fill="#f3f8fc" stroke="#91b4ca" stroke-width="2"/>
+  <text x="58" y="518" class="label blauw">ÉÉN BLOK · CODE MET EIGEN GEWICHTEN</text>
+  <rect x="57" y="540" width="492" height="122" rx="9" fill="#fff" stroke="#c6d9e5"/>
+  <text x="78" y="572" class="naam">Attention · 4 matrices</text>
+  <text x="78" y="601">Welke eerdere tekst telt mee?</text>
+  <text x="78" y="634" class="klein blauw">Bij ‘maandag’ kan ‘afspraak’ meewegen.</text>
+  <g transform="translate(453 561)"><use href="#matrix" x="-13" y="-12"/><use href="#matrix"/><use href="#matrix" x="13" y="12"/><use href="#matrix" x="26" y="24"/></g>
+  <path class="lijn" d="M303 662v31"/>
+  <rect x="57" y="696" width="492" height="124" rx="9" fill="#fff" stroke="#c6d9e5"/>
+  <text x="78" y="729" class="naam">Feedforward · 3 matrices</text>
+  <text x="78" y="758">Bewerk elke positie afzonderlijk.</text>
+  <text x="78" y="793" class="klein blauw">Combineer kenmerken en geef ze door.</text>
+  <g transform="translate(453 715)"><use href="#matrix"/><use href="#matrix" x="13" y="12"/><use href="#matrix" x="26" y="24"/></g>
+  <rect x="613" y="462" width="471" height="380" rx="12" fill="#e9f4ed"/>
+  <path class="aanwijzer" d="M613 563h-64"/>
+  <text x="635" y="499" class="naam groen">Prefix tuning</text>
+  <text x="635" y="527" class="klein">Geef attention in elk blok acht extra posities</text>
+  <text x="635" y="550" class="klein">waar het informatie uit kan ophalen.</text>
+  <text x="635" y="590" class="naam groen">BitFit</text>
+  <text x="635" y="617" class="klein">Leer in attention welke vaste getallen erbij komen.</text>
+  <path d="M635 641H1062" stroke="#b3d5c6"/>
+  <path class="aanwijzer" d="M613 684h-26v-68h-38M587 684v63h-38"/>
+  <text x="635" y="677" class="naam groen">IA³</text>
+  <text x="635" y="704" class="klein">Versterk of verzwak tussenwaarden in beide</text>
+  <text x="635" y="727" class="klein">delen van elk blok met geleerde factoren.</text>
+  <text x="635" y="765" class="naam groen">LoRA en QLoRA</text>
+  <text x="635" y="792" class="klein">Leer een correctie naast elke grote matrix in</text>
+  <text x="635" y="815" class="klein">blok 21 t/m 24. QLoRA bewaart de basis in 4 bits.</text>
+  <path class="lijn" d="M303 848v25"/>
+  <rect x="36" y="876" width="534" height="64" rx="10" fill="#eef5fb" stroke="#bdd5e6"/>
+  <text x="303" y="915" text-anchor="middle">Naar het volgende blok of, na blok 24, de uitvoer</text>
+  <path class="aanwijzer" d="M629 904h-59"/>
+  <text x="635" y="880" class="naam groen">Extra adapterlagen</text>
+  <text x="635" y="907" class="klein">Corrigeer de uitkomst direct na elk van de</text>
+  <text x="635" y="930" class="klein">laatste vier blokken.</text>
+  <path class="lijn" d="M303 940v44"/><path class="lijn" d="M303 963h544v21"/>
+  <text x="701" y="959" class="label" text-anchor="middle" dy="-6">NA BLOK 24</text>
+  <rect x="36" y="987" width="534" height="146" rx="12" fill="#183c51"/>
+  <text x="59" y="1024" class="naam wit">Gewone taaluitgang</text>
+  <text x="59" y="1054" class="klein wit">De laatste positie geeft scores voor volgende tokens.</text>
+  <text x="59" y="1101" class="naam wit">Trefwoord ‘planning’ → Planning</text>
+  <rect x="613" y="987" width="471" height="146" rx="12" fill="#00675e"/>
+  <text x="635" y="1024" class="naam wit">Classificatielaag</text>
+  <text x="635" y="1054" class="klein wit">Een nieuwe laag leert zeven afdelingsscores.</text>
+  <text x="635" y="1101" class="naam wit">Direct de afdeling → Planning</text>
+</svg>
