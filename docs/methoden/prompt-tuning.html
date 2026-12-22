@@ -37,7 +37,7 @@
       </div>
       <p><strong>Vóór blok 1</strong> We zetten acht geleerde rijen getallen vóór de instructie en de mail. Ze gaan vanaf het begin mee door alle 24 blokken. Je kunt ze vergelijken met een vaste extra instructie die alleen uit getallen bestaat.</p>
       <figcaption>Groen geeft aan waar we iets trainen. De blauwe delen blijven vast. Planning is hier het gewenste antwoord.
-        <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
+        <a href="../assets/qwen-route.svg">De onderzochte methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
       </figcaption>
     </figure>
     <section class="chapter"><h2>Waar staan die acht rijen?</h2><p>De tekst van onze instructie blijft gelijk. Nadat Qwen voor elk token de bijbehorende rij van 896 getallen heeft opgezocht, voegen we vooraan acht even brede rijen toe. Bij iedere trainingsstap mogen alleen de getallen in die acht rijen veranderen.</p><p>Hoe geef je getallen mee aan een tekst-API? In deze proef slaan we de acht rijen voor Ollama op bij acht gereserveerde tokens. Ons programma zet die tokens vóór de tekst. Zo zoekt Ollama vanzelf de aangeleerde rijen op.</p><figure class="matrix-uitleg"><div class="matrix-route"><div class="matrix-stap trainbaar"><strong>Zachte prompt</strong><p>Acht nieuwe rijen van 896 waarden</p><table aria-label="Zachte prompt"><tbody><tr><td>0,12</td><td>−0,07</td><td>…</td></tr><tr><td>0,04</td><td>0,21</td><td>…</td></tr></tbody></table></div><div class="matrix-stap vast"><strong>Daarna de mailtokens</strong><p>De bestaande embeddingtabel levert hun rijen</p><table aria-label="Daarna de mailtokens"><tbody><tr><td>tok 1</td><td>tok 2</td><td>tok 3</td><td>…</td></tr></tbody></table></div><div class="matrix-stap uitvoer"><strong>De hele reeks naar blok 1</strong><p>De acht nieuwe posities staan vóór de rest</p><table aria-label="De hele reeks naar blok 1"><tbody><tr><td>p₁ … p₈</td><td>→</td><td>t₁ … tₙ</td></tr></tbody></table></div></div><figcaption>De getallen zijn illustratief. De getoonde uitsnede bevat twee van de acht geleerde rijen.</figcaption></figure><figure class="matrix-uitleg"><div class="matrix-route"><div class="matrix-stap trainbaar"><strong>Geleerde invoerwaarden</strong><p>Vorm 8 × 896. De eerste waarden uit het opgeslagen checkpoint.</p><table aria-label="Geleerde invoerwaarden"><tbody><tr><td>-0,12988</td><td>-0,03064</td><td>0,15234</td><td>0,00800</td></tr><tr><td>-0,24609</td><td>0,27148</td><td>-0,12891</td><td>0,17969</td></tr><tr><td>0,00970</td><td>0,18457</td><td>0,05493</td><td>0,17480</td></tr></tbody></table></div></div><figcaption>Dit zijn werkelijke gewichten uit de proef. Het rekenvoorbeeld hierboven gebruikt kleine, afgeronde voorbeeldgetallen.</figcaption></figure><p><a href="basis.html">Bekijk waar deze berekening in Qwen zit.</a></p></section>
@@ -45,7 +45,7 @@
     <section class="chapter"><h2>De eindtest</h2><p><strong>8,61/10</strong> op 300 eindtestmails via zachte-prompt, met een drempel van 82%. De eerste keuze klopte 147 keer.</p><p>Met drempel gingen 4 mails naar een verkeerde specialist, 189 onnodig naar Klantenservice en 57 goed naar een specialist.</p></section>
     <section class="chapter">
       <h2>Zelf uitvoeren</h2>
-      <p>Begin met de opdrachten op <a href="voorbereiden.html">de voorbereidingspagina</a>. Voer dan onderstaande stappen uit in die map.</p>
+      <p>Deze proef gebruikt 20.000 trainingsmails en zes afdelingen. Begin met <a href="voorbereiden.html">de voorbereiding</a> en voer de blokken in volgorde uit. Voor een korte LoRA-proef met één commando kun je naar <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>.</p>
       <h3>Train en kies een checkpoint</h3><div class="command"><pre><code>python vergelijk.py train prompt-tuning --uitvoer resultaat/prompt-tuning</code></pre></div><p>Lees <code>resultaat/prompt-tuning/validatiecurve.jsonl</code> voor de controlepunten. <code>resultaat/prompt-tuning/beste.json</code> beschrijft de gekozen versie.</p><h3>Importeer het model in Ollama</h3><div class="command"><pre><code>python vergelijk.py exporteer prompt-tuning --uitvoer resultaat/prompt-tuning
 python llama.cpp/convert_hf_to_gguf.py resultaat/prompt-tuning/model \
   --outtype f16 --outfile resultaat/prompt-tuning/model.gguf
@@ -54,7 +54,14 @@ ollama create reparatie-vergelijk-prompt-tuning -f resultaat/prompt-tuning/Model
 curl -fsS http://127.0.0.1:11434/api/generate \
   -H 'Content-Type: application/json' --data-binary @verzoek.json
 python meet-finetune.py meten reparatie-vergelijk-prompt-tuning --via zachte-prompt &gt; resultaat/prompt-tuning/meting.json
-ollama stop reparatie-vergelijk-prompt-tuning</code></pre></div>
+ollama stop reparatie-vergelijk-prompt-tuning</code></pre></div><h3>Bekijk je eigen resultaat</h3><div class="command"><pre><code>python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+m = json.loads(Path("resultaat/prompt-tuning/meting.json").read_text())
+print("Eerste keuze goed", m["zonder_drempel"]["goed"], "van", m["zonder_drempel"]["totaal"])
+print("Drempel", m["drempel"], "%")
+print("Met drempel", m["met_drempel"]["aantallen"])
+PY</code></pre></div>
     </section>
 
   </main>

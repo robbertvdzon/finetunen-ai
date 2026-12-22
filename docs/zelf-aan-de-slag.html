@@ -7,7 +7,7 @@
   <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/zelf-aan-de-slag.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="qwen/artikel.css?v=fizzbuzz">
+  <link rel="stylesheet" href="qwen/artikel.css?v=experiment">
   <title>Zelf aan de slag · Qwen fine-tunen en draaien in Ollama</title>
 </head>
 <body>
@@ -22,218 +22,88 @@
   </header>
   <main id="inhoud" class="wrap story">
     <header class="tutorial-title">
-      <h1>Zelf aan de slag<span>.</span></h1>
-      <p>Maak vanaf een lege map een nulmeting in Ollama. Train vervolgens een LoRA-adapter op je Mac en probeer via dezelfde REST-API de getrainde versie. Je gebruikt twee eigen bestanden, <code>prompt.txt</code> en <code>router.py</code>, en drie downloads met voorbeeldmails.</p>
-      <p><a href="methoden/">Doe de vervolgproef per finetunemethode.</a></p>
+      <h1>Train je eigen Qwen met LoRA</h1>
+      <p>Begin met een draaiende Ollama-app op een <strong>Mac met Apple Silicon</strong> (M1 of nieuwer). Kopieer het eerste blok in Terminal. Daarna kun je de laptop zijn werk laten doen. Je krijgt twee lokale modellen en een vergelijking op 300 e-mails.</p>
+      <p>We doen de eerste proef met zes afdelingen. Je hoeft geen repository te klonen, Python te installeren of de wiskunde achter LoRA te kennen. Het script gebruikt MLX en werkt daardoor in deze vorm niet op Windows of een Intel-Mac.</p>
     </header>
-
     <section class="chapter" id="voorbereiden">
-      <h2>1. Maak de map en zet de voorbeelden klaar</h2>
-      <p>Deze stappen zijn bedoeld voor een Mac met Apple Silicon. Installeer <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> voor Python en <a href="https://docs.ollama.com/quickstart">Ollama</a> om de twee modellen via REST te gebruiken. MLX LM verzorgt de training. Het conversiescript van llama.cpp maakt de GGUF-bestanden voor Ollama.</p>
-      <div class="command"><pre><code>mkdir qwen-mailrouter
-cd qwen-mailrouter
-uv venv --python 3.12
-source .venv/bin/activate
-uv pip install 'mlx-lm==0.32.2' 'transformers==5.27.1' \
-  'torch==2.10.0' 'sentencepiece==0.2.3' 'protobuf==7.37.1'</code></pre></div>
-      <p>Download <a href="qwen/data/train.jsonl" download>train.jsonl</a>, <a href="qwen/data/validatie.jsonl" download>validatie.jsonl</a> en <a href="qwen/data/eindtest.jsonl" download>eindtest.jsonl</a> naar je werkmap. Elke regel bevat één fictieve mail met de gewenste afdeling. De eindtest blijft buiten de training.</p>
-      <div class="command"><pre><code>bron=https://robbertvdzon.github.io/reparatiedienst-ai/qwen
-for bestand in train validatie eindtest; do
-  curl -fLO "$bron/data/$bestand.jsonl"
-done</code></pre></div>
+      <h2>Start de proef</h2>
+      <p>Open Ollama. Druk op ⌘ + spatie, typ <strong>Terminal</strong> en druk op Enter. Zorg voor een internetverbinding en houd voor de downloads en modelkopieën ongeveer 10 GB schijfruimte vrij. Plak dit hele blok en druk op Enter.</p>
+<div class="command"><pre><code>mkdir -p "$HOME/qwen-proef" &amp;&amp;
+cd "$(mktemp -d "$HOME/qwen-proef/run.XXXXXX")" &amp;&amp;
+curl -fsSL https://robbertvdzon.github.io/reparatiedienst-ai/qwen/start.sh -o start.sh &amp;&amp;
+caffeinate -i /bin/bash start.sh</code></pre></div>
+      <p>Je voert hiermee <a href="qwen/start.sh">dit startscript</a> uit. Het haalt zo nodig <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> op, maakt een aparte Python-omgeving en downloadt de software, de modelbestanden en de voorbeeldmails. Het leest je eigen mailbox niet. Ollama en de training draaien lokaal.</p>
+      <p>Laat het venster open en de laptop opengeklapt. Bij een snelle verbinding kun je binnen een paar minuten de melding <code>3/5 · Trainen met LoRA</code> zien. De eerste download van Qwen alleen al is ongeveer 1 GB. De totale tijd hangt af van je verbinding en je Mac.</p>
+      <p>Bij <code>Iter 10</code> heeft de training tien stappen gedaan. Na stap 250 voegt het script de geleerde correcties samen met Qwen. In stap 4 maakt het twee lokale modellen, elk met een tijdstempel in de naam. In stap 5 gaan dezelfde 300 mails eerst naar het origineel en daarna naar de getrainde versie.</p>
     </section>
+    <section class="chapter">
+      <h2>Hoe zie je of het werkt?</h2>
+      <p>Kijk onderaan in Terminal. Bij de oorspronkelijke meting kreeg ik deze aantallen. Je eigen uitkomst kan verschillen.</p>
+<div class="command"><pre><code>basis  49/300 goed (16.3%)
+afgestemd  185/300 goed (61.7%)
+Verschil na training  +136 juiste keuzes op 300 mails</code></pre></div>
+      <p>Elke mail telt één keer. Het script vergelijkt de eerste letter met het gewenste antwoord. Een ongeldige letter telt als fout. Er is hier geen drempel die een medewerker laat ingrijpen. Zo kun je zien wat het model zélf kiest.</p>
+      <p>De uitslag staat ook in <code>resultaat.txt</code>. In <code>basis.json</code> en <code>afgestemd.json</code> vind je per mail de verwachte en gekozen afdeling. Met <code>open .</code> open je de werkmap in Finder. Na een herstart vind je de map via je thuismap onder <code>qwen-proef</code>.</p>
+    </section>
+    <section class="chapter" id="rest">
+      <h2>Probeer een eigen mail</h2>
+      <p>Blijf in hetzelfde Terminal-venster. Verander de tekst tussen de aanhalingstekens bij <code>mail</code> en plak het blok. Het gebruikt dezelfde instructie voor beide modellen. De eerste oproep laadt het model weer in Ollama.</p>
+<div class="command"><pre><code>source .venv/bin/activate
+python - &lt;&lt;'PY'
+from pathlib import Path
+import router
 
+mail = "De monteur komt vrijdag. Kan dat ook maandag?"
+for versie in ("basis", "afgestemd"):
+    naam = Path(versie + ".naam").read_text().strip()
+    antwoord = router.routeer(naam, {"onderwerp": "Vraag", "mail": mail})
+    code = antwoord["code"]
+    print(versie, code, router.AFDELINGEN.get(code, "onbekend"))
+PY</code></pre></div>
+      <p>Ik verwacht hier <strong>C voor Planning</strong>. Probeer daarna ‘Mijn droger is kapot. Kan er maandag een monteur komen?’ Nu verwacht ik B voor Nieuwe reparaties. In beide mails staat maandag. Alleen in de eerste staat al een afspraak.</p>
+      <h3>Dezelfde oproep met curl</h3>
+      <p>Dit voorbeeld maakt een volledig JSON-verzoek voor een vaste afspraakmail. In <code>verzoek.json</code> staan de modelnaam, systeeminstructie en klantmail. Kijk in het antwoord naar <code>message.content</code>.</p>
+<div class="command"><pre><code>source .venv/bin/activate
+python router.py verzoek "$(cat afgestemd.naam)" &gt; verzoek.json
+curl -fsS http://127.0.0.1:11434/api/chat \
+  -H 'Content-Type: application/json' --data-binary @verzoek.json</code></pre></div>
+      <p>De adapter zit al in de getrainde variant. Je hoeft Ollama niet opnieuw te starten en je stuurt geen adapter mee. Vervang <code>afgestemd.naam</code> door <code>basis.naam</code> voor het oorspronkelijke model.</p>
+    </section>
     <section class="chapter" id="prompt">
-      <h2>2. Leg de prompt en de router vast</h2>
-      <p>Zet deze systeemprompt letterlijk in <code>prompt.txt</code>. Het script gebruikt hem voor de trainingsvoorbeelden en voor beide modellen in Ollama. Bij elke REST-call komt de echte mail als apart gebruikersbericht erbij.</p>
-      <div class="command"><pre><code>Kies de eerstvolgende actie bij de klantmail. Antwoord met één letter.
+      <h2>Wat heb je zojuist getraind?</h2>
+      <p>Het bestand <a href="qwen/router.py">router.py</a> zet de <a href="qwen/data/train.jsonl">trainingsmails</a> en <a href="qwen/data/validatie.jsonl">validatiemails</a> om naar gesprekken met drie berichten. De <a href="qwen/data/eindtest.jsonl">eindtest</a> blijft apart. De vaste instructie in <a href="qwen/prompt.txt">prompt.txt</a> is het eerste bericht.</p>
+<div class="command"><pre><code>Kies de eerstvolgende actie bij de klantmail. Antwoord met één letter.
 A Klantenservice: algemene info of doorvragen bij onduidelijkheid of twee losstaande verzoeken.
 B Nieuwe reparaties: nieuw bezoek aanvragen om een defect te verhelpen.
 C Planning: een al geboekt bezoek afstemmen, wijzigen of annuleren.
 D Nazorg: eerder reparatiewerk opnieuw beoordelen.
 E Onderdelen: specifiek los onderdeel zoeken, bestellen, omruilen of navragen.
 F Facturatie: een bestaande nota, betaling of terugbetaling behandelen.</code></pre></div>
-      <p>Maak daarnaast <code>router.py</code> met de code hieronder. Het script maakt de chats voor MLX LM, schrijft voorbeeldrequests en meet de voorspellingen door de lokale API aan te roepen. De instelling <code>num_predict</code> met waarde <code>1</code> in het verzoek beperkt Qwen tot één antwoordtoken.</p>
-      <div class="command tutorial-code"><pre><code>"""Maak LoRA-voorbeelden of meet de mailrouter via de lokale Ollama-API."""
-
-import argparse
-from collections import Counter
-import json
-from math import exp
-from pathlib import Path
-from statistics import median
-from time import perf_counter
-from urllib.request import Request, urlopen
-
-AFDELINGEN = {
-    "A": "klantenservice", "B": "nieuwe_reparaties", "C": "planning",
-    "D": "nazorg", "E": "onderdelen", "F": "facturatie",
-}
-CODES = {afdeling: code for code, afdeling in AFDELINGEN.items()}
-PROMPT = Path(__file__).with_name("prompt.txt").read_text(encoding="utf-8").rstrip("\n")
-URL = "http://127.0.0.1:11434/api/chat"
-VOORBEELD = {
-    "onderwerp": "Re: afspraak",
-    "mail": "De monteur staat al geboekt voor vrijdag. Kunnen jullie die afspraak naar maandag verplaatsen?",
-}
-
-
-def lees(pad):
-    return [json.loads(regel) for regel in Path(pad).read_text(encoding="utf-8").splitlines()]
-
-
-def berichten(mail):
-    return [
-        {"role": "system", "content": PROMPT},
-        {"role": "user", "content": f"Onderwerp: {mail['onderwerp']}\n\n{mail['mail']}"},
-    ]
-
-
-def voorbereiden():
-    data = Path("oefendata")
-    data.mkdir(exist_ok=True)
-    for bron, doel in (("train.jsonl", "train.jsonl"), ("validatie.jsonl", "valid.jsonl")):
-        with (data / doel).open("w", encoding="utf-8") as bestand:
-            for mail in lees(bron):
-                antwoord = {"role": "assistant", "content": CODES[mail["afdeling"]]}
-                regel = {"messages": [*berichten(mail), antwoord]}
-                print(json.dumps(regel, ensure_ascii=False), file=bestand)
-
-
-def verzoek(model, mail):
-    return {
-        "model": model, "messages": berichten(mail), "stream": False, "logprobs": True,
-        "options": {"temperature": 0, "num_predict": 1, "num_ctx": 2048},
-    }
-
-
-def routeer(model, mail):
-    aanvraag = Request(URL, json.dumps(verzoek(model, mail)).encode(),
-                       {"Content-Type": "application/json"})
-    start = perf_counter()
-    with urlopen(aanvraag, timeout=120) as antwoord:
-        resultaat = json.load(antwoord)
-    duur_ms = (perf_counter() - start) * 1000
-    code = resultaat["message"]["content"].strip()
-    tokens = resultaat.get("logprobs", [])
-    score = exp(tokens[0]["logprob"]) if tokens and code in AFDELINGEN else 0
-    return {"code": code, "score": score, "ms": round(duur_ms, 2)}
-
-
-def categorie(verwacht, gekozen, kenmerken):
-    if gekozen != "klantenservice":
-        return "goed_specialist" if gekozen == verwacht else "verkeerde_specialist"
-    if gekozen != verwacht:
-        return "onnodig_klantenservice"
-    return "terecht_twijfel" if "twijfel" in kenmerken else "goed_klantenservice"
-
-
-def tel(records, voorstellen, drempel=0):
-    telling = Counter()
-    resultaten = []
-    for mail, voorstel in zip(records, voorstellen, strict=True):
-        afdeling = AFDELINGEN.get(voorstel["code"], "klantenservice")
-        if voorstel["score"] &lt; drempel / 100:
-            afdeling = "klantenservice"
-        groep = categorie(mail["afdeling"], afdeling, mail.get("kenmerken", []))
-        telling[groep] += 1
-        resultaten.append({"id": mail["id"], "verwacht": mail["afdeling"],
-                           "afdeling": afdeling, **voorstel})
-    fout = telling["verkeerde_specialist"] + telling["onnodig_klantenservice"]
-    foutpunten = 5 * telling["verkeerde_specialist"] + telling["onnodig_klantenservice"]
-    return {
-        "goed": len(records) - fout, "totaal": len(records), "aantallen": dict(telling),
-        "ongeldige_codes": sum(r["code"] not in AFDELINGEN for r in resultaten),
-        "mediaan_ms": round(median(r["ms"] for r in resultaten), 1),
-        "foutpunten": foutpunten,
-        "foutpunten_per_100": round(100 * foutpunten / len(records), 1),
-        "resultaten": resultaten,
-    }
-
-
-def meet(model):
-    validatie = lees("validatie.jsonl")
-    eindtest = lees("eindtest.jsonl")
-    routeer(model, VOORBEELD)  # Laad het model vóór de tijdmeting.
-    validatievoorstellen = [routeer(model, mail) for mail in validatie]
-    drempel = min(range(101), key=lambda p: tel(validatie, validatievoorstellen, p)["foutpunten"])
-    testvoorstellen = [routeer(model, mail) for mail in eindtest]
-    return {"model": model, "drempel": drempel,
-            "zonder_drempel": tel(eindtest, testvoorstellen),
-            "met_drempel": tel(eindtest, testvoorstellen, drempel)}
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("actie", choices=("voorbereiden", "verzoek", "meten"))
-    parser.add_argument("model", nargs="?", default="reparatiemail-basis")
-    args = parser.parse_args()
-    if args.actie == "voorbereiden":
-        voorbereiden()
-    elif args.actie == "verzoek":
-        print(json.dumps(verzoek(args.model, VOORBEELD), ensure_ascii=False, indent=2))
-    else:
-        print(json.dumps(meet(args.model), ensure_ascii=False, indent=2))</code></pre></div>
-    </section>
-
-    <section class="chapter" id="basis">
-      <h2>3. Start de bestaande Qwen-router in Ollama</h2>
-      <p>Open de Ollama-app. Als je zonder app werkt, houd dan een terminal met <code>ollama serve</code> open. Download de vastgezette Qwen-versie in je werkmap. We gebruiken voor de nulmeting en de getrainde versie dezelfde GGUF-conversie naar F16.</p>
-      <div class="command"><pre><code>hf download Qwen/Qwen2.5-0.5B-Instruct \
-  --revision 7ae557604adf67be50417f59c2c2f167def9a775 \
-  --include '*.json' --include '*.safetensors' --include 'merges.txt' --local-dir basis
-
-omzetter=a1798caa4710c4e0a59bdad63f2e8aae69e1b65f
-mkdir llama.cpp
-curl -fsSL "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/$omzetter" \
-  | tar -xz --strip-components=1 -C llama.cpp
-
-python llama.cpp/convert_hf_to_gguf.py basis \
-  --outtype f16 --outfile basis.gguf
-printf 'FROM ./basis.gguf\n' &gt; Modelfile.basis
-ollama create reparatiemail-basis -f Modelfile.basis</code></pre></div>
-      <p><code>ollama create</code> maakt de lokale variant <code>reparatiemail-basis</code>. De eerste REST-call laadt het model. Daarna meet het script één mail per keer op de validatie- en eindtestset.</p>
-      <div class="command"><pre><code>python router.py verzoek reparatiemail-basis &gt; verzoek-basis.json
-curl -fsS http://127.0.0.1:11434/api/chat \
-  -H 'Content-Type: application/json' --data-binary @verzoek-basis.json
-
-python router.py meten reparatiemail-basis &gt; meting-basis.json
-ollama stop reparatiemail-basis</code></pre></div>
-    </section>
-
-    <section class="chapter" id="train">
-      <h2>4. Train en exporteer de adapter</h2>
-      <p>Let op <code>--num-layers 4</code> in het commando hieronder. Qwen blijft alle 24 blokken gebruiken. MLX LM voegt de LoRA-correcties toe in de laatste vier blokken. <a href="methoden/lora.html">Bekijk waar die correcties zitten</a> of <a href="assets/qwen-route.svg">vergelijk alle methoden in één plaat</a>.</p>
-      <p><code>voorbereiden</code> schrijft <code>oefendata/train.jsonl</code> en <code>oefendata/valid.jsonl</code>. Elke chat eindigt met een assistentbericht zoals <code>C</code> voor Planning. Met <code>--mask-prompt</code> telt MLX LM bij de training alleen het antwoord mee voor de foutberekening. Deze proef gebruikt de LoRA-standaardinstellingen van MLX LM met rang 8 en schaal 20, op de laatste vier blokken.</p>
-      <div class="command"><pre><code>python router.py voorbereiden
-mlx_lm.lora --model ./basis --train --data oefendata --mask-prompt \
+      <p>Het tweede bericht is de mail. Het derde is het gewenste antwoord van de assistent, bijvoorbeeld <code>C</code>. In de trainingsbestanden heet die rol <code>assistant</code>.</p>
+      <h3 id="train">Het commando dat de training doet</h3>
+      <p>Dit heeft het script al uitgevoerd. Met <code>--mask-prompt</code> leert Qwen van het gewenste antwoord. De laatste vier van de 24 blokken krijgen LoRA-correcties. Per stap verwerkt de training acht mails uit de voorraad van 4.200 voorbeelden.</p>
+<div class="command"><pre><code>mlx_lm.lora --model ./basis --train --data oefendata --mask-prompt \
   --num-layers 4 --batch-size 8 --iters 250 --learning-rate 0.0001 \
   --steps-per-eval 125 --save-every 125 --max-seq-length 512 \
   --seed 42 --adapter-path adapter</code></pre></div>
-      <p>In <code>adapter/adapters.safetensors</code> staan de getrainde A- en B-matrices. <code>adapter/adapter_config.json</code> beschrijft onder andere waar ze horen. Met <code>mlx_lm.fuse</code> voeg je de correcties samen met precies dezelfde versie van Qwen als tijdens de training.</p>
-      <div class="command"><pre><code>mlx_lm.fuse --model ./basis --adapter-path adapter --save-path afgestemd
-python llama.cpp/convert_hf_to_gguf.py afgestemd \
-  --outtype f16 --outfile afgestemd.gguf
-printf 'FROM ./afgestemd.gguf\n' &gt; Modelfile.afgestemd
-ollama create reparatiemail-getraind -f Modelfile.afgestemd</code></pre></div>
+      <p>De adapter staat in <code>adapter/adapters.safetensors</code>. De bijbehorende instellingen vind je in <code>adapter/adapter_config.json</code>.</p>
+      <h3 id="basis">Van adapter naar Ollama</h3>
+      <p>Hieronder zie je de commando’s voor één model uit het script, met een vaste voorbeeldnaam. Ze zijn alleen nodig als je de export zelf wilt herhalen. <code>mlx_lm.fuse</code> combineert de adapter en het origineel. De omzetter van llama.cpp maakt er een GGUF-bestand van. <a href="https://docs.ollama.com/import">Ollama importeert dat bestand</a> via een Modelfile.</p>
+<div class="command"><pre><code>mlx_lm.fuse --model ./basis --adapter-path adapter --save-path eigen
+python llama.cpp/convert_hf_to_gguf.py eigen --outtype f16 --outfile eigen.gguf
+printf 'FROM ./eigen.gguf\n' &gt; Modelfile.eigen
+ollama create mijn-reparatiemail -f Modelfile.eigen</code></pre></div>
+      <p>Wil je iedere stap zelf uitvoeren? In <a href="qwen/start.sh">start.sh</a> staan alle commando’s in volgorde, inclusief de vastgezette versies, de downloads en de vergelijking. Voor de uitgebreidere proef met 20.000 mails begin je in een nieuwe map met <a href="methoden/voorbereiden.html">deze voorbereiding</a>.</p>
     </section>
-
-    <section class="chapter" id="rest">
-      <h2>5. Gebruik het getrainde model via REST</h2>
-      <p>Ollama laadt <code>reparatiemail-getraind</code> bij de eerste call. De LoRA-correcties zitten al in dat modelbestand. De REST-call kiest de variant met het veld <code>model</code>. In <code>verzoek.json</code> vind je ook de volledige systeemprompt en de voorbeeldmail terug.</p>
-      <div class="command"><pre><code>python router.py verzoek reparatiemail-getraind &gt; verzoek.json
-
-curl -fsS http://127.0.0.1:11434/api/chat \
-  -H 'Content-Type: application/json' --data-binary @verzoek.json</code></pre></div>
-      <p>Kijk in het antwoord naar <code>message.content</code>. Bij de voorbeeldmail over het verplaatsen van een afspraak is dat <code>C</code>, de code voor <strong>Planning</strong>. Hieronder staat alleen het antwoordveld.</p>
-      <div class="command"><pre><code>{"message": {"role": "assistant", "content": "C"}}</code></pre></div>
-      <p>Herhaal de meting voor de nieuwe modelnaam. De uitvoer bevat onder andere het aantal juiste routes zonder drempel, de op validatie gekozen drempel en het resultaat daarmee op de eindtest. <a href="meetresultaten.html">Bekijk de uitslagen van deze proef.</a></p>
-      <div class="command"><pre><code>python router.py meten reparatiemail-getraind &gt; meting-getraind.json</code></pre></div>
+    <section class="chapter">
+      <h2>Als het niet meteen lukt</h2>
+      <p><strong>Geen verbinding met poort 11434?</strong> Open de Ollama-app en controleer met <code>curl http://127.0.0.1:11434/api/version</code> of je een versienummer terugkrijgt. Als Terminal de opdracht <code>ollama</code> niet kent, open dan de app en installeer de opdrachtregeltool wanneer daarom gevraagd wordt.</p>
+      <p><strong>Download onderbroken?</strong> Start opnieuw met het eerste blok. Elke poging maakt een nieuwe map. Een melding dat je zonder Hugging Face-token downloadt is op zichzelf geen fout. Dit model is openbaar.</p>
+      <p><strong>Te weinig geheugen?</strong> Sluit andere zware toepassingen. Als de training blijft vastlopen, kun je in een nieuwe map het script downloaden en <code>--batch-size 8</code> verlagen naar <code>--batch-size 2</code> voordat je het uitvoert. Bij 250 stappen oefen je dan op minder voorbeelden.</p>
+      <p><strong>Opruimen?</strong> Met <code>ollama list</code> zie je de modellen. Verwijder desgewenst alleen je twee proefmodellen met <code>ollama rm "$(cat basis.naam)" "$(cat afgestemd.naam)"</code>. Je kunt daarna je eigen proefmap in Finder weggooien. De downloadcaches van Python en Hugging Face kunnen blijven staan.</p>
     </section>
   </main>
-  <footer class="wrap footer">
-    <span>Robbert van der Zon</span>
-    <a href="eerste-proef.html">Eerdere proef met lokale modellen ↗</a>
-  </footer>
+  <footer class="wrap footer"><span>Robbert van der Zon · Tekst door Astra</span><a href="meetresultaten.html">Meetresultaten ↗</a></footer>
 </body>
 </html>

@@ -37,7 +37,7 @@
       </div><div class="route-label">Uitvergroot · in elk van de blokken 1 t/m 24</div><div class="route-stappen zoom"><div class="leert"><strong>Attention</strong>Waarden schalen</div><div class="leert"><strong>Feedforward</strong>Waarden schalen</div><div class=""><strong>Na het blok</strong>Doorgeven</div></div>
       <p><strong>Op drie plekken per blok</strong> We vermenigvuldigen tussenwaarden met een geleerde factor. Een factor 2 maakt 0,60 tweemaal zo groot en laat 0 gewoon 0. Dit gebeurt op twee plekken in attention en één in feedforward.</p>
       <figcaption>Groen geeft aan waar we iets trainen. De blauwe delen blijven vast. Planning is hier het gewenste antwoord.
-        <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
+        <a href="../assets/qwen-route.svg">De onderzochte methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
       </figcaption>
     </figure>
     <section class="chapter"><h2>Wat doet zo’n factor met een mail?</h2><p>Qwen berekent eerst de gewone tussenwaarden. Wij leren per waarde een factor die voor elke mail dezelfde blijft. Alle factoren beginnen op 1, zodat het model aan het begin dezelfde uitkomsten geeft als voorheen.</p><p>In attention schalen we de getallen waarmee een positie gevonden kan worden (K) en de informatie die ze doorgeeft (V). In feedforward schalen we de waarden vlak voordat de laatste matrix ze terugbrengt naar 896 getallen. We kunnen de factoren voor Ollama al in de gewichten verwerken.</p><figure class="matrix-uitleg"><div class="matrix-route"><div class="matrix-stap vast"><strong>Bestaande projectie</strong><p>Twee uitvoerwaarden van bijvoorbeeld V</p><table aria-label="Bestaande projectie"><tbody><tr><td>2,00</td><td>−1,00</td></tr></tbody></table></div><div class="matrix-stap trainbaar"><strong>Factor per positie</strong><p>128 factoren bij K of V en 4.864 bij de laatste matrix van feedforward</p><table aria-label="Factor per positie"><tbody><tr><td>× 1,25</td><td>× 0,50</td></tr></tbody></table></div><div class="matrix-stap uitvoer"><strong>Geschaalde uitvoer</strong><p>De twee posities worden apart vermenigvuldigd</p><table aria-label="Geschaalde uitvoer"><tbody><tr><td>2,50</td><td>−0,50</td></tr></tbody></table></div></div><figcaption>Illustratieve berekening aan de uitvoer van een value-projectie. Bij down gebeurt de schaal juist vóór de matrix.</figcaption></figure><figure class="matrix-uitleg"><div class="matrix-route"><div class="matrix-stap trainbaar"><strong>Schaalfactoren voor values in het eerste blok</strong><p>Vorm 128. De eerste waarden uit het opgeslagen checkpoint.</p><table aria-label="Schaalfactoren voor values in het eerste blok"><tbody><tr><td>1,00000</td><td>1,00000</td><td>1,00000</td><td>1,00000</td></tr></tbody></table></div></div><figcaption>Dit zijn werkelijke gewichten uit de proef. Het rekenvoorbeeld hierboven gebruikt kleine, afgeronde voorbeeldgetallen.</figcaption></figure><p><a href="basis.html">Bekijk waar deze berekening in Qwen zit.</a></p></section>
@@ -45,7 +45,7 @@
     <section class="chapter"><h2>De eindtest</h2><p><strong>8,34/10</strong> op 300 eindtestmails via ollama, met een drempel van 64%. De eerste keuze klopte 52 keer.</p><p>Met drempel gingen 0 mails naar een verkeerde specialist, 249 onnodig naar Klantenservice en 1 goed naar een specialist.</p></section>
     <section class="chapter">
       <h2>Zelf uitvoeren</h2>
-      <p>Begin met de opdrachten op <a href="voorbereiden.html">de voorbereidingspagina</a>. Voer dan onderstaande stappen uit in die map.</p>
+      <p>Deze proef gebruikt 20.000 trainingsmails en zes afdelingen. Begin met <a href="voorbereiden.html">de voorbereiding</a> en voer de blokken in volgorde uit. Voor een korte LoRA-proef met één commando kun je naar <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>.</p>
       <h3>Train en kies een checkpoint</h3><div class="command"><pre><code>python vergelijk.py train ia3 --uitvoer resultaat/ia3</code></pre></div><p>Lees <code>resultaat/ia3/validatiecurve.jsonl</code> voor de controlepunten. <code>resultaat/ia3/beste.json</code> beschrijft de gekozen versie.</p><h3>Importeer het model in Ollama</h3><div class="command"><pre><code>python vergelijk.py exporteer ia3 --uitvoer resultaat/ia3
 python llama.cpp/convert_hf_to_gguf.py resultaat/ia3/model \
   --outtype f16 --outfile resultaat/ia3/model.gguf
@@ -54,7 +54,14 @@ ollama create reparatie-vergelijk-ia3 -f resultaat/ia3/Modelfile</code></pre></d
 curl -fsS http://127.0.0.1:11434/api/chat \
   -H 'Content-Type: application/json' --data-binary @verzoek.json
 python meet-finetune.py meten reparatie-vergelijk-ia3 --via ollama &gt; resultaat/ia3/meting.json
-ollama stop reparatie-vergelijk-ia3</code></pre></div>
+ollama stop reparatie-vergelijk-ia3</code></pre></div><h3>Bekijk je eigen resultaat</h3><div class="command"><pre><code>python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+m = json.loads(Path("resultaat/ia3/meting.json").read_text())
+print("Eerste keuze goed", m["zonder_drempel"]["goed"], "van", m["zonder_drempel"]["totaal"])
+print("Drempel", m["drempel"], "%")
+print("Met drempel", m["met_drempel"]["aantallen"])
+PY</code></pre></div>
     </section>
 
   </main>

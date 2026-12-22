@@ -37,7 +37,7 @@
       </div><div class="route-label">Uitvergroot · in elk van de blokken 21 t/m 24</div><div class="route-stappen zoom"><div class="leert"><strong>Attention</strong>4 correcties</div><div class="leert"><strong>Feedforward</strong>3 correcties</div><div class=""><strong>Na het blok</strong>Doorgeven</div></div>
       <p><strong>Dezelfde 28 plekken als bij LoRA</strong> De vaste matrix en de kleine correctie krijgen dezelfde invoer. QLoRA bewaart de vaste gewichten tijdens het trainen met minder precisie. Dat bespaart geheugen, al kunnen door het afronden de uitkomsten veranderen.</p>
       <figcaption>Groen geeft aan waar we iets trainen. De blauwe delen blijven vast. Planning is hier het gewenste antwoord.
-        <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
+        <a href="../assets/qwen-route.svg">De onderzochte methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
       </figcaption>
     </figure>
     <section class="chapter"><h2>Hoe past dezelfde training in minder geheugen?</h2><p>Bij gewone LoRA bewaar je veel getallen voor het vaste deel van Qwen. QLoRA bewaart in onze proef per gewicht een code van vier bits. Dat geeft zestien mogelijke codes. Een groep van 64 gewichten deelt twee getallen die bepalen waar die zestien waarden beginnen en hoe groot de afstand ertussen is.</p><p>De training gebruikt die afgeronde basis om de correcties te leren. Voor Ollama rekenen we de codes terug naar getallen en voegen we de geleerde correcties toe. Het uiteindelijke bestand gebruikt hier 16 bits per gewicht. Het geheugenvoordeel van deze proef zit dus in de training.</p><figure class="matrix-uitleg"><div class="matrix-route parallel"><div class="matrix-stap vast"><strong>4-bits basismatrix</strong><p>Uitkomst met de afgeronde gewichten</p><table aria-label="4-bits basismatrix"><tbody><tr><td>0,60</td></tr></tbody></table></div><div class="matrix-stap trainbaar"><strong>Correctie van A en B</strong><p>De kleine matrices voegen hier 0,07 toe</p><table aria-label="Correctie van A en B"><tbody><tr><td>+0,07</td></tr></tbody></table></div><div class="matrix-stap uitvoer"><strong>Samen verder</strong><p>Deze waarde gaat verder door het blok</p><table aria-label="Samen verder"><tbody><tr><td>0,67</td></tr></tbody></table></div></div><figcaption>De twee berekeningen gebruiken dezelfde invoer. De getallen zijn voorbeelden. De optelling gebeurt per uitvoerwaarde.</figcaption></figure><figure class="matrix-uitleg"><div class="matrix-route"><div class="matrix-stap trainbaar"><strong>LoRA-matrix A, getransponeerd opgeslagen</strong><p>Vorm 896 × 8. De eerste waarden uit het opgeslagen checkpoint.</p><table aria-label="LoRA-matrix A, getransponeerd opgeslagen"><tbody><tr><td>0,02171</td><td>-0,03443</td><td>0,00752</td><td>-0,02890</td></tr><tr><td>-0,00414</td><td>0,02722</td><td>0,00216</td><td>-0,00912</td></tr><tr><td>0,03067</td><td>-0,04006</td><td>-0,00247</td><td>0,01387</td></tr></tbody></table></div></div><figcaption>Dit zijn werkelijke gewichten uit de proef. Het rekenvoorbeeld hierboven gebruikt kleine, afgeronde voorbeeldgetallen.</figcaption></figure><p><a href="basis.html">Bekijk waar deze berekening in Qwen zit.</a></p></section>
@@ -45,7 +45,7 @@
     <section class="chapter"><h2>De eindtest</h2><p><strong>8,63/10</strong> op 300 eindtestmails via ollama, met een drempel van 93%. De eerste keuze klopte 241 keer.</p><p>Met drempel gingen 30 mails naar een verkeerde specialist, 56 onnodig naar Klantenservice en 166 goed naar een specialist.</p></section>
     <section class="chapter">
       <h2>Zelf uitvoeren</h2>
-      <p>Begin met de opdrachten op <a href="voorbereiden.html">de voorbereidingspagina</a>. Voer dan onderstaande stappen uit in die map.</p>
+      <p>Deze proef gebruikt 20.000 trainingsmails en zes afdelingen. Begin met <a href="voorbereiden.html">de voorbereiding</a> en voer de blokken in volgorde uit. Voor een korte LoRA-proef met één commando kun je naar <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>.</p>
       <h3>Train en kies een checkpoint</h3><div class="command"><pre><code>python vergelijk.py train qlora --uitvoer resultaat/qlora</code></pre></div><p>Lees <code>resultaat/qlora/validatiecurve.jsonl</code> voor de controlepunten. <code>resultaat/qlora/beste.json</code> beschrijft de gekozen versie.</p><h3>Importeer het model in Ollama</h3><div class="command"><pre><code>python vergelijk.py exporteer qlora --uitvoer resultaat/qlora
 python llama.cpp/convert_hf_to_gguf.py resultaat/qlora/model \
   --outtype f16 --outfile resultaat/qlora/model.gguf
@@ -54,7 +54,14 @@ ollama create reparatie-vergelijk-qlora -f resultaat/qlora/Modelfile</code></pre
 curl -fsS http://127.0.0.1:11434/api/chat \
   -H 'Content-Type: application/json' --data-binary @verzoek.json
 python meet-finetune.py meten reparatie-vergelijk-qlora --via ollama &gt; resultaat/qlora/meting.json
-ollama stop reparatie-vergelijk-qlora</code></pre></div>
+ollama stop reparatie-vergelijk-qlora</code></pre></div><h3>Bekijk je eigen resultaat</h3><div class="command"><pre><code>python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+m = json.loads(Path("resultaat/qlora/meting.json").read_text())
+print("Eerste keuze goed", m["zonder_drempel"]["goed"], "van", m["zonder_drempel"]["totaal"])
+print("Drempel", m["drempel"], "%")
+print("Met drempel", m["met_drempel"]["aantallen"])
+PY</code></pre></div>
     </section>
 
   </main>

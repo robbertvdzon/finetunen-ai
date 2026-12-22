@@ -20,12 +20,17 @@
     </nav>
   </header>
   <main id="inhoud" class="wrap story">
-<header class="tutorial-title"><h1>Bereid de vergelijking voor</h1><p>De training in MLX LM draait op Apple Silicon. Installeer uv en Ollama en open de Ollama-app. De opdrachten maken een lege map met model, mails en scripts.</p></header><section class="chapter"><h2>Installeer en download</h2><div class="command"><pre><code>mkdir qwen-vergelijking
-cd qwen-vergelijking
+<header class="tutorial-title"><h1>Bereid de vergelijking voor</h1><p>Deze vergelijking gebruikt 20.000 trainingsmails en zes afdelingen. Open Ollama en Terminal op een Mac met Apple Silicon. Gebruik een nieuwe map qwen-vergelijking in je thuismap. Het blok installeert zo nodig uv en haalt de software, mails en het model op.</p><p>Wil je eerst een korte proef met automatische vergelijking? Ga dan naar <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>.</p></header><section class="chapter"><h2>Installeer en download</h2><div class="command"><pre><code>mkdir -p "$HOME/qwen-vergelijking" &amp;&amp;
+cd "$HOME/qwen-vergelijking"
+if ! command -v uv &gt;/dev/null; then
+  curl -fsSL https://astral.sh/uv/0.11.26/install.sh -o uv-install.sh &amp;&amp;
+  UV_UNMANAGED_INSTALL="$PWD/.tools" /bin/sh uv-install.sh
+  export PATH="$PWD/.tools:$PATH"
+fi
 uv venv --python 3.12
 source .venv/bin/activate
 uv pip install 'mlx-lm==0.32.2' 'transformers==5.27.1' \
-  'torch==2.10.0' 'sentencepiece==0.2.3' 'protobuf==7.37.1'
+  'torch==2.10.0' 'sentencepiece==0.2.3' 'protobuf==7.37.1' requests
 
 site=https://robbertvdzon.github.io/reparatiedienst-ai/qwen
 bron=https://raw.githubusercontent.com/robbertvdzon/reparatiedienst-ai/main
@@ -43,7 +48,7 @@ hf download Qwen/Qwen2.5-0.5B-Instruct \
 omzetter=a1798caa4710c4e0a59bdad63f2e8aae69e1b65f
 mkdir llama.cpp
 curl -fsSL "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/$omzetter" \
-  | tar -xz --strip-components=1 -C llama.cpp</code></pre></div><p>Gebruik de overige commando’s op <a href="./">de pagina van de methode die je wilt testen</a>.</p></section>
+  | tar -xz --strip-components=1 -C llama.cpp</code></pre></div><p>Laat dit venster open. Kies de stappen voor <a href="lora.html">LoRA</a>, <a href="volledig.html">volledig finetunen</a> of <a href="classificatielaag.html">een classificatielaag</a>. Voor de andere proeven vind je de commando’s onderaan <a href="./">elke methodepagina</a>.</p></section>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
 </body>

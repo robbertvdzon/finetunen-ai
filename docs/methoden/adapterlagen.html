@@ -37,7 +37,7 @@
       </div><div class="route-label">Uitvergroot · in elk van de blokken 21 t/m 24</div><div class="route-stappen zoom"><div class=""><strong>Attention</strong>Context ophalen</div><div class=""><strong>Feedforward</strong>Per positie bewerken</div><div class="leert"><strong>Na het blok</strong>Extra laag</div></div>
       <p><strong>Direct ná elk van de laatste vier blokken</strong> Blok 21 levert eerst zijn gewone resultaat. De adapter berekent daaruit een correctie en telt die erbij. Blok 22 krijgt de aangepaste waarden. Ook na blok 22, 23 en 24 staat zo’n aparte adapter.</p>
       <figcaption>Groen geeft aan waar we iets trainen. De blauwe delen blijven vast. Planning is hier het gewenste antwoord.
-        <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
+        <a href="../assets/qwen-route.svg">De onderzochte methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
       </figcaption>
     </figure>
     <section class="chapter"><h2>Wat doet de extra laag na een blok?</h2><p>De adapter neemt voor ieder token de 896 getallen uit het blok en vat ze samen in 32 getallen. Een vaste functie, GELU, dempt onder meer negatieve waarden. Daarna maakt een tweede matrix van die 32 getallen weer 896 getallen. Zo kunnen we de correctie positie voor positie bij de oorspronkelijke rij optellen.</p><p>LoRA kan zijn correctie vooraf verwerken in een bestaande matrix. De extra rekenfunctie in deze adapter moet bij iedere mail opnieuw draaien. Daarom gebruiken we voor deze proef een lokale MLX-server.</p><figure class="matrix-uitleg"><div class="matrix-route"><div class="matrix-stap vast"><strong>Uit het blok</strong><p>Voorbeeld met twee waarden</p><table aria-label="Uit het blok"><tbody><tr><td>2,00</td><td>−1,00</td></tr></tbody></table></div><div class="matrix-stap trainbaar"><strong>Extra laag</strong><p>De adapter berekent twee correcties</p><table aria-label="Extra laag"><tbody><tr><td>+0,421</td><td>−0,210</td></tr></tbody></table></div><div class="matrix-stap uitvoer"><strong>Na de correctie</strong><p>Voeg de correctie toe per positie</p><table aria-label="Na de correctie"><tbody><tr><td>2,421</td><td>−1,210</td></tr></tbody></table></div></div><figcaption>In de proef heeft de adapter voor elk token 896 invoerwaarden, 32 tussenwaarden en 896 correcties.</figcaption></figure><figure class="matrix-uitleg"><div class="matrix-route"><div class="matrix-stap trainbaar"><strong>Omlaag-matrix van de laatste adapter</strong><p>Vorm 32 × 896. De eerste waarden uit het opgeslagen checkpoint.</p><table aria-label="Omlaag-matrix van de laatste adapter"><tbody><tr><td>0,03979</td><td>-0,00824</td><td>0,04663</td><td>0,02136</td></tr><tr><td>-0,01831</td><td>0,02820</td><td>-0,03345</td><td>0,03418</td></tr><tr><td>0,04761</td><td>0,03052</td><td>-0,00137</td><td>0,00249</td></tr></tbody></table></div></div><figcaption>Dit zijn werkelijke gewichten uit de proef. Het rekenvoorbeeld hierboven gebruikt kleine, afgeronde voorbeeldgetallen.</figcaption></figure><p><a href="basis.html">Bekijk waar deze berekening in Qwen zit.</a></p></section>
@@ -45,11 +45,20 @@
     <section class="chapter"><h2>De eindtest</h2><p><strong>8,69/10</strong> op 300 eindtestmails via lokaal, met een drempel van 92%. De eerste keuze klopte 212 keer.</p><p>Met drempel gingen 15 mails naar een verkeerde specialist, 121 onnodig naar Klantenservice en 117 goed naar een specialist.</p></section>
     <section class="chapter">
       <h2>Zelf uitvoeren</h2>
-      <p>Begin met de opdrachten op <a href="voorbereiden.html">de voorbereidingspagina</a>. Voer dan onderstaande stappen uit in die map.</p>
-      <h3>Train en kies een checkpoint</h3><div class="command"><pre><code>python vergelijk.py train adapterlagen --uitvoer resultaat/adapterlagen</code></pre></div><p>Lees <code>resultaat/adapterlagen/validatiecurve.jsonl</code> voor de controlepunten. <code>resultaat/adapterlagen/beste.json</code> beschrijft de gekozen versie.</p><h3>Start de lokale REST-server</h3><p>Deze methode gebruikt een extra rekenstap in Python. Het Ollama-chatmodel voert die rekenstap niet uit. Laat de server draaien en voer de REST-call uit in een tweede terminal.</p><div class="command"><pre><code>python serve-finetune.py adapterlagen --uitvoer resultaat/adapterlagen</code></pre></div><div class="command"><pre><code>python meet-finetune.py verzoek adapterlagen --via lokaal &gt; verzoek.json
+      <p>Deze proef gebruikt 20.000 trainingsmails en zes afdelingen. Begin met <a href="voorbereiden.html">de voorbereiding</a> en voer de blokken in volgorde uit. Voor een korte LoRA-proef met één commando kun je naar <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>.</p>
+      <h3>Train en kies een checkpoint</h3><div class="command"><pre><code>python vergelijk.py train adapterlagen --uitvoer resultaat/adapterlagen</code></pre></div><p>Lees <code>resultaat/adapterlagen/validatiecurve.jsonl</code> voor de controlepunten. <code>resultaat/adapterlagen/beste.json</code> beschrijft de gekozen versie.</p><h3>Start de lokale REST-server</h3><p>Deze methode gebruikt een extra rekenstap in Python. Het Ollama-chatmodel voert die rekenstap niet uit. Laat de server draaien en voer de REST-call uit in een tweede terminal.</p><div class="command"><pre><code>python serve-finetune.py adapterlagen --uitvoer resultaat/adapterlagen</code></pre></div><div class="command"><pre><code>cd "$HOME/qwen-vergelijking"
+source .venv/bin/activate
+python meet-finetune.py verzoek adapterlagen --via lokaal &gt; verzoek.json
 curl -fsS http://127.0.0.1:8000/routeer \
   -H 'Content-Type: application/json' --data-binary @verzoek.json
-python meet-finetune.py meten adapterlagen --via lokaal &gt; resultaat/adapterlagen/meting.json</code></pre></div>
+python meet-finetune.py meten adapterlagen --via lokaal &gt; resultaat/adapterlagen/meting.json</code></pre></div><h3>Bekijk je eigen resultaat</h3><div class="command"><pre><code>python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+m = json.loads(Path("resultaat/adapterlagen/meting.json").read_text())
+print("Eerste keuze goed", m["zonder_drempel"]["goed"], "van", m["zonder_drempel"]["totaal"])
+print("Drempel", m["drempel"], "%")
+print("Met drempel", m["met_drempel"]["aantallen"])
+PY</code></pre></div>
     </section>
 
   </main>

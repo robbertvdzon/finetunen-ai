@@ -37,14 +37,14 @@
       </div><div class="route-label">Uitvergroot · in elk van de blokken 21 t/m 24</div><div class="route-stappen zoom"><div class="leert"><strong>Attention</strong>4 correcties</div><div class="leert"><strong>Feedforward</strong>3 correcties</div><div class=""><strong>Na het blok</strong>Doorgeven</div></div>
       <p><strong>Naast een matrix, binnen een blok</strong> Dezelfde invoer gaat tegelijk naar de vaste matrix en naar twee kleine matrices achter elkaar. We tellen de uitkomsten op. In deze proef gebeurt dat op zeven plekken in elk van de laatste vier blokken. Zo trainen we 28 paren kleine matrices.</p>
       <figcaption>Groen geeft aan waar we iets trainen. De blauwe delen blijven vast. Planning is hier het gewenste antwoord.
-        <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
+        <a href="../assets/qwen-route.svg">De onderzochte methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
       </figcaption>
     </figure>
     <section class="chapter"><h2>Hoe de correctie naast een Qwen-matrix werkt</h2>
           <p>A maakt acht tussenwaarden omdat ik voor rang 8 heb gekozen. Rang is een instelling. Een grotere rang geeft de correctie meer ruimte, met meer trainbare gewichten. De acht tussenwaarden zijn interne getallen. Dit filter kiest uit zes afdelingen. In het voorbeeld krijgt A dezelfde invoer als de oorspronkelijke matrix W. B rekent de acht waarden terug naar dezelfde breedte als de uitvoer van W. De twee uitkomsten worden opgeteld en gaan verder door het blok.</p>
-          <p>W in de afbeelding is één matrix in één Qwen-blok. Je kunt W vergelijken met W₁ of W₂ uit FizzBuzz.
-          Stel dat W₁ de correctie krijgt. Dan ontvangt W₂ al de aangepaste uitkomst van W₁. Zo werkt het
-          hier ook. De volgende berekening in het blok gaat verder met de som.</p>
+          <p>W in de afbeelding is één matrix in één Qwen-blok. De adapter ontvangt dezelfde invoer als W.
+          De uitkomst van W en de correctie van de adapter tel je bij elkaar op. De volgende berekening
+          in het blok gebruikt die som.</p>
           <figure class="formula-figure">
             <div class="matrix-afbeelding" role="region" aria-label="Gewichtsmatrices, horizontaal te bekijken" tabindex="0">
             <img src="../assets/qwen-lora-gewichten.svg" width="1100" height="1000" loading="lazy"
@@ -59,7 +59,7 @@
     <section class="chapter"><h2>De eindtest</h2><p><strong>8,67/10</strong> op 300 eindtestmails via ollama, met een drempel van 92%. De eerste keuze klopte 242 keer.</p><p>Met drempel gingen 31 mails naar een verkeerde specialist, 44 onnodig naar Klantenservice en 185 goed naar een specialist.</p></section>
     <section class="chapter">
       <h2>Zelf uitvoeren</h2>
-      <p>Begin met de opdrachten op <a href="voorbereiden.html">de voorbereidingspagina</a>. Voer dan onderstaande stappen uit in die map.</p>
+      <p>Deze proef gebruikt 20.000 trainingsmails en zes afdelingen. Begin met <a href="voorbereiden.html">de voorbereiding</a> en voer de blokken in volgorde uit. Voor een korte LoRA-proef met één commando kun je naar <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>.</p>
       <h3>Train en kies een checkpoint</h3><div class="command"><pre><code>python vergelijk.py train lora --uitvoer resultaat/lora</code></pre></div><p>Lees <code>resultaat/lora/validatiecurve.jsonl</code> voor de controlepunten. <code>resultaat/lora/beste.json</code> beschrijft de gekozen versie.</p><h3>Importeer het model in Ollama</h3><div class="command"><pre><code>python vergelijk.py exporteer lora --uitvoer resultaat/lora
 python llama.cpp/convert_hf_to_gguf.py resultaat/lora/model \
   --outtype f16 --outfile resultaat/lora/model.gguf
@@ -68,7 +68,14 @@ ollama create reparatie-vergelijk-lora -f resultaat/lora/Modelfile</code></pre><
 curl -fsS http://127.0.0.1:11434/api/chat \
   -H 'Content-Type: application/json' --data-binary @verzoek.json
 python meet-finetune.py meten reparatie-vergelijk-lora --via ollama &gt; resultaat/lora/meting.json
-ollama stop reparatie-vergelijk-lora</code></pre></div>
+ollama stop reparatie-vergelijk-lora</code></pre></div><h3>Bekijk je eigen resultaat</h3><div class="command"><pre><code>python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+m = json.loads(Path("resultaat/lora/meting.json").read_text())
+print("Eerste keuze goed", m["zonder_drempel"]["goed"], "van", m["zonder_drempel"]["totaal"])
+print("Drempel", m["drempel"], "%")
+print("Met drempel", m["met_drempel"]["aantallen"])
+PY</code></pre></div>
     </section>
 
   </main>

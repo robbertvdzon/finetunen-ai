@@ -37,7 +37,7 @@
       </div><div class="route-label">Uitvergroot · in elk van de blokken 1 t/m 24</div><div class="route-stappen zoom"><div class="leert"><strong>Attention</strong>Eigen gewichten</div><div class="leert"><strong>Feedforward</strong>Eigen gewichten</div><div class=""><strong>Na het blok</strong>Doorgeven</div></div>
       <p><strong>Van de eerste opzoektabel tot de laatste score</strong> Ook de getallen die Qwen voor ‘maandag’ opzoekt kunnen veranderen. We trainen de gewichten van alle blokken én de tabel die Qwen voor het inlezen en voor de uitvoer gebruikt. De code blijft gelijk.</p>
       <figcaption>Groen geeft aan waar we iets trainen. Hier mag elk gewicht veranderen. Planning is hier het gewenste antwoord.
-        <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
+        <a href="../assets/qwen-route.svg">De onderzochte methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
       </figcaption>
     </figure>
     <section class="chapter"><h2>Wat kan er al vóór blok 1 veranderen?</h2><p>De tabel waarin Qwen een token opzoekt heeft 151.936 rijen van 896 getallen. Bij volledig finetunen mag de training ook die getallen wijzigen. Dat werkt op twee plekken door. Qwen gebruikt dezelfde tabel aan het begin om de tekst in te lezen en aan het eind om de volgende tokens te beoordelen.</p><p>Het voorbeeld hieronder volgt twee gewichten in verschillende blokken. Allebei mogen ze veranderen. In het echte model werken veel van zulke getallen tegelijk mee.</p><figure class="matrix-uitleg"><div class="matrix-route"><div class="matrix-stap trainbaar"><strong>Token-embedding</strong><p>De invoertabel wordt meegetraind</p><table aria-label="Token-embedding"><tbody><tr><td>151.936</td><td>×</td><td>896</td></tr></tbody></table></div><div class="matrix-stap trainbaar"><strong>Vroege en late blokken</strong><p>Gewichten op verschillende posities kunnen schuiven</p><table aria-label="Vroege en late blokken"><tbody><tr><td>0,40</td><td>→</td><td>0,45</td></tr><tr><td>0,50</td><td>→</td><td>0,60</td></tr></tbody></table></div><div class="matrix-stap uitvoer"><strong>Nieuwe waarden, dezelfde route</strong><p>Vereenvoudigd voorbeeld met invoerwaarde 1</p><table aria-label="Nieuwe waarden, dezelfde route"><tbody><tr><td>1 × 0,45</td><td>× 0,60</td><td>= 0,27</td></tr></tbody></table></div></div><figcaption>De getallen illustreren het effect van twee aangepaste gewichten. De uitvoer blijft een score per token.</figcaption></figure><figure class="matrix-uitleg"><div class="matrix-route"><div class="matrix-stap trainbaar"><strong>Querymatrix in het eerste blok</strong><p>Vorm 896 × 896. De eerste waarden uit het opgeslagen checkpoint.</p><table aria-label="Querymatrix in het eerste blok"><tbody><tr><td>0,00018</td><td>-0,00522</td><td>0,01904</td><td>0,01300</td></tr><tr><td>0,00903</td><td>0,00157</td><td>0,04346</td><td>0,01880</td></tr><tr><td>-0,01660</td><td>-0,02454</td><td>0,04224</td><td>0,03442</td></tr></tbody></table></div></div><figcaption>Dit zijn werkelijke gewichten uit de proef. Het rekenvoorbeeld hierboven gebruikt kleine, afgeronde voorbeeldgetallen.</figcaption></figure><p><a href="basis.html">Bekijk waar deze berekening in Qwen zit.</a></p></section>
@@ -45,7 +45,7 @@
     <section class="chapter"><h2>De eindtest</h2><p><strong>8,26/10</strong> op 300 eindtestmails via ollama, met een drempel van 99%. De eerste keuze klopte 162 keer.</p><p>Met drempel gingen 13 mails naar een verkeerde specialist, 196 onnodig naar Klantenservice en 49 goed naar een specialist.</p></section>
     <section class="chapter">
       <h2>Zelf uitvoeren</h2>
-      <p>Begin met de opdrachten op <a href="voorbereiden.html">de voorbereidingspagina</a>. Voer dan onderstaande stappen uit in die map.</p>
+      <p>Deze proef gebruikt 20.000 trainingsmails en zes afdelingen. Begin met <a href="voorbereiden.html">de voorbereiding</a> en voer de blokken in volgorde uit. Voor een korte LoRA-proef met één commando kun je naar <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>.</p>
       <h3>Train en kies een checkpoint</h3><div class="command"><pre><code>python vergelijk.py train volledig --uitvoer resultaat/volledig</code></pre></div><p>Lees <code>resultaat/volledig/validatiecurve.jsonl</code> voor de controlepunten. <code>resultaat/volledig/beste.json</code> beschrijft de gekozen versie.</p><h3>Importeer het model in Ollama</h3><div class="command"><pre><code>python vergelijk.py exporteer volledig --uitvoer resultaat/volledig
 python llama.cpp/convert_hf_to_gguf.py resultaat/volledig/model \
   --outtype f16 --outfile resultaat/volledig/model.gguf
@@ -54,7 +54,14 @@ ollama create reparatie-vergelijk-volledig -f resultaat/volledig/Modelfile</code
 curl -fsS http://127.0.0.1:11434/api/chat \
   -H 'Content-Type: application/json' --data-binary @verzoek.json
 python meet-finetune.py meten reparatie-vergelijk-volledig --via ollama &gt; resultaat/volledig/meting.json
-ollama stop reparatie-vergelijk-volledig</code></pre></div>
+ollama stop reparatie-vergelijk-volledig</code></pre></div><h3>Bekijk je eigen resultaat</h3><div class="command"><pre><code>python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+m = json.loads(Path("resultaat/volledig/meting.json").read_text())
+print("Eerste keuze goed", m["zonder_drempel"]["goed"], "van", m["zonder_drempel"]["totaal"])
+print("Drempel", m["drempel"], "%")
+print("Met drempel", m["met_drempel"]["aantallen"])
+PY</code></pre></div>
     </section>
 
   </main>

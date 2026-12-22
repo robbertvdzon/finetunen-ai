@@ -7,7 +7,7 @@ import struct
 
 def overzicht():
     return '''<figure class="formula-figure">
-      <div class="matrix-afbeelding" role="region" aria-label="Alle methoden in Qwen, horizontaal te bekijken" tabindex="0">
+      <div class="matrix-afbeelding" role="region" aria-label="De geteste methoden in Qwen, horizontaal te bekijken" tabindex="0">
         <img src="../assets/qwen-route.svg" width="1120" height="1160" loading="lazy"
              alt="Prompt tuning voegt invoer toe. Prefix tuning en BitFit werken in attention. IA³, LoRA en QLoRA werken ook in feedforward. Adapterlagen volgen op een blok. We kunnen ook de laatste blokken, het hele model of een aparte uitgang trainen.">
       </div>
@@ -95,7 +95,7 @@ def route(methode):
       </div>{zoom}
       <p><strong>{titel}</strong> {uitleg}</p>
       <figcaption>{legenda} Planning is hier het gewenste antwoord.
-        <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
+        <a href="../assets/qwen-route.svg">De onderzochte methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
       </figcaption>
     </figure>'''
 
@@ -307,9 +307,9 @@ def methode_uitleg(methode, checkpoint=None):
         return f'''
         <section class="chapter"><h2>Hoe de correctie naast een Qwen-matrix werkt</h2>
           <p>{LO_RA_RANG}</p>
-          <p>W in de afbeelding is één matrix in één Qwen-blok. Je kunt W vergelijken met W₁ of W₂ uit FizzBuzz.
-          Stel dat W₁ de correctie krijgt. Dan ontvangt W₂ al de aangepaste uitkomst van W₁. Zo werkt het
-          hier ook. De volgende berekening in het blok gaat verder met de som.</p>
+          <p>W in de afbeelding is één matrix in één Qwen-blok. De adapter ontvangt dezelfde invoer als W.
+          De uitkomst van W en de correctie van de adapter tel je bij elkaar op. De volgende berekening
+          in het blok gebruikt die som.</p>
           <figure class="formula-figure">
             <div class="matrix-afbeelding" role="region" aria-label="Gewichtsmatrices, horizontaal te bekijken" tabindex="0">
             <img src="../assets/qwen-lora-gewichten.svg" width="1100" height="1000" loading="lazy"
@@ -323,8 +323,7 @@ def methode_uitleg(methode, checkpoint=None):
     kop, paragrafen, blokken, bijschrift = LES[methode]
     inhoud = "".join(f"<p>{escape(paragraaf)}</p>" for paragraaf in paragrafen)
     referentie = (
-        '<p><a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/main/config.json">Modelconfiguratie van Qwen</a> · '
-        '<a href="https://robbertvdzon.github.io/fizzbuzz-ai/berekening.html">De twee matrices van het FizzBuzz-voorbeeld</a></p>'
+        '<p><a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/main/config.json">Modelconfiguratie van Qwen</a></p>'
         if methode == "basis" else '<p><a href="basis.html">Bekijk waar deze berekening in Qwen zit.</a></p>'
     )
     uitsnede = gewichtsuitsnede(methode, checkpoint)

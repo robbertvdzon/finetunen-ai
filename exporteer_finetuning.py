@@ -169,12 +169,17 @@ def grafiek(curve, beste, training):
 
 def voorbereiding():
     return code(r'''
-    mkdir qwen-vergelijking
-    cd qwen-vergelijking
+    mkdir -p "$HOME/qwen-vergelijking" &&
+    cd "$HOME/qwen-vergelijking"
+    if ! command -v uv >/dev/null; then
+      curl -fsSL https://astral.sh/uv/0.11.26/install.sh -o uv-install.sh &&
+      UV_UNMANAGED_INSTALL="$PWD/.tools" /bin/sh uv-install.sh
+      export PATH="$PWD/.tools:$PATH"
+    fi
     uv venv --python 3.12
     source .venv/bin/activate
     uv pip install 'mlx-lm==0.32.2' 'transformers==5.27.1' \
-      'torch==2.10.0' 'sentencepiece==0.2.3' 'protobuf==7.37.1'
+      'torch==2.10.0' 'sentencepiece==0.2.3' 'protobuf==7.37.1' requests
 
     site=https://robbertvdzon.github.io/reparatiedienst-ai/qwen
     bron=https://raw.githubusercontent.com/robbertvdzon/reparatiedienst-ai/main
@@ -213,6 +218,8 @@ def stappen(methode):
             'Laat de server draaien en voer de REST-call uit in een tweede terminal.</p>'
             + code(f"python serve-finetune.py {methode} --uitvoer {pad}")
             + code(dedent(rf'''
+                cd "$HOME/qwen-vergelijking"
+                source .venv/bin/activate
                 python meet-finetune.py verzoek {methode} --via lokaal > verzoek.json
                 curl -fsS http://127.0.0.1:8000/routeer \
                   -H 'Content-Type: application/json' --data-binary @verzoek.json
@@ -241,7 +248,16 @@ def stappen(methode):
                 ollama stop {model}
                 '''))
         )
-    return blok
+    return blok + '<h3>Bekijk je eigen resultaat</h3>' + code(dedent(f"""
+        python - <<'PY'
+        import json
+        from pathlib import Path
+        m = json.loads(Path("{pad}/meting.json").read_text())
+        print("Eerste keuze goed", m["zonder_drempel"]["goed"], "van", m["zonder_drempel"]["totaal"])
+        print("Drempel", m["drempel"], "%")
+        print("Met drempel", m["met_drempel"]["aantallen"])
+        PY
+        """))
 
 
 def eindresultaat(meting):
@@ -317,7 +333,7 @@ def methodepagina(methode, naam, uitleg, meting, status):
     <section class="chapter"><h2>De eindtest</h2>{eindresultaat(meting)}</section>
     <section class="chapter">
       <h2>Zelf uitvoeren</h2>
-      <p>Begin met de opdrachten op <a href="voorbereiden.html">de voorbereidingspagina</a>. Voer dan onderstaande stappen uit in die map.</p>
+      <p>Deze proef gebruikt 20.000 trainingsmails en zes afdelingen. Begin met <a href="voorbereiden.html">de voorbereiding</a> en voer de blokken in volgorde uit. Voor een korte LoRA-proef met één commando kun je naar <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>.</p>
       {stappen(methode)}
     </section>
 '''
@@ -458,7 +474,7 @@ def hoofd():
       <h1>Testwachtrij voor de finetunemethoden</h1>
       {plan.LINK}
       <p>Dezelfde 20.000 trainingsmails, 250 validatiemails en 300 eindtestmails voor het e-mailfilter. De nulmeting gebruikt alleen de bestaande prompt.</p>
-      <p><a href="voorbereiden.html">Zet de bestanden klaar en speel de proeven zelf na.</a> · <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a></p>
+      <p><a href="voorbereiden.html">Zet de bestanden klaar en speel de proeven zelf na.</a> · <a href="../assets/qwen-route.svg">De onderzochte methoden in één plaat</a></p>
     </header>
     <section class="chapter">
       <h2>Oorspronkelijke proeven</h2>
@@ -479,11 +495,15 @@ def hoofd():
     </section>'''
     (DOCS / plan.PLAN).write_text(pagina("Testplan voor zeven afdelingen", plan.artikel(), plan.PLAN), encoding="utf-8")
     (DOCS / "index.html").write_text(pagina("Testwachtrij voor de finetunemethoden", inhoud, ""), encoding="utf-8")
+    voorbereidingspagina()
+
+
+def voorbereidingspagina():
     inhoud = (
         '<header class="tutorial-title"><h1>Bereid de vergelijking voor</h1>'
-        '<p>De training in MLX LM draait op Apple Silicon. Installeer uv en Ollama en open de Ollama-app. De opdrachten maken een lege map met model, mails en scripts.</p></header>'
+        '<p>Deze vergelijking gebruikt 20.000 trainingsmails en zes afdelingen. Open Ollama en Terminal op een Mac met Apple Silicon. Gebruik een nieuwe map qwen-vergelijking in je thuismap. Het blok installeert zo nodig uv en haalt de software, mails en het model op.</p><p>Wil je eerst een korte proef met automatische vergelijking? Ga dan naar <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>.</p></header>'
         '<section class="chapter"><h2>Installeer en download</h2>' + voorbereiding()
-        + '<p>Gebruik de overige commando’s op <a href="./">de pagina van de methode die je wilt testen</a>.</p></section>'
+        + '<p>Laat dit venster open. Kies de stappen voor <a href="lora.html">LoRA</a>, <a href="volledig.html">volledig finetunen</a> of <a href="classificatielaag.html">een classificatielaag</a>. Voor de andere proeven vind je de commando’s onderaan <a href="./">elke methodepagina</a>.</p></section>'
     )
     (DOCS / "voorbereiden.html").write_text(pagina("Bereid de vergelijking voor", inhoud, "voorbereiden.html"), encoding="utf-8")
 

@@ -37,7 +37,7 @@
       </div><div class="route-label">Uitvergroot · in elk van de blokken 1 t/m 24</div><div class="route-stappen zoom"><div class="leert"><strong>Attention</strong>Vaste getallen optellen</div><div class=""><strong>Feedforward</strong>Per positie bewerken</div><div class=""><strong>Na het blok</strong>Doorgeven</div></div>
       <p><strong>Tijdens het voorbereiden van attention</strong> Stel dat een berekening 0,60 oplevert. Eerst telt Qwen er −0,10 bij op, na training bijvoorbeeld 0,05. Dat nieuwe getal telt voortaan bij iedere mail mee op diezelfde plek.</p>
       <figcaption>Groen geeft aan waar we iets trainen. De blauwe delen blijven vast. Planning is hier het gewenste antwoord.
-        <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
+        <a href="../assets/qwen-route.svg">De onderzochte methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
       </figcaption>
     </figure>
     <section class="chapter"><h2>Wat is een bias?</h2><p>Neem één rij van een matrix. De berekening met de mail levert een getal op. Bij sommige matrices telt Qwen daar nog een vaste waarde bij op. Die extra waarde heet de bias. Elke rij heeft dan zijn eigen bias.</p><p>We trainen alleen die extra getallen bij drie matrices van attention. Die helpen bepalen waar een positie naar zoekt (Q), welke posities daarbij passen (K) en wat ze kunnen doorgeven (V). De matrices zelf blijven gelijk.</p><figure class="matrix-uitleg"><div class="matrix-route"><div class="matrix-stap vast"><strong>Matrix W</strong><p>De bijdrage van de invoer blijft gelijk</p><table aria-label="Matrix W"><tbody><tr><td>0,60</td></tr></tbody></table></div><div class="matrix-stap trainbaar"><strong>Bias b</strong><p>Een startwaarde per uitvoer</p><table aria-label="Bias b"><tbody><tr><td>−0,10</td><td>→</td><td>+0,05</td></tr></tbody></table></div><div class="matrix-stap uitvoer"><strong>Dezelfde optelling</strong><p>De uitvoer van de matrixrij verandert met de bias</p><table aria-label="Dezelfde optelling"><tbody><tr><td>0,60</td><td>+ 0,05</td><td>= 0,65</td></tr></tbody></table></div></div><figcaption>Voorbeeld van één rij van een lineaire bewerking. Ieder biasgewicht verschuift één uitvoerwaarde.</figcaption></figure><figure class="matrix-uitleg"><div class="matrix-route"><div class="matrix-stap trainbaar"><strong>Bias van de queryprojectie in het eerste blok</strong><p>Vorm 896. De eerste waarden uit het opgeslagen checkpoint.</p><table aria-label="Bias van de queryprojectie in het eerste blok"><tbody><tr><td>0,01434</td><td>0,02905</td><td>-0,08545</td><td>-0,14844</td></tr></tbody></table></div></div><figcaption>Dit zijn werkelijke gewichten uit de proef. Het rekenvoorbeeld hierboven gebruikt kleine, afgeronde voorbeeldgetallen.</figcaption></figure><p><a href="basis.html">Bekijk waar deze berekening in Qwen zit.</a></p></section>
@@ -45,7 +45,7 @@
     <section class="chapter"><h2>De eindtest</h2><p><strong>8,36/10</strong> op 300 eindtestmails via ollama, met een drempel van 82%. De eerste keuze klopte 121 keer.</p><p>Met drempel gingen 9 mails naar een verkeerde specialist, 201 onnodig naar Klantenservice en 40 goed naar een specialist.</p></section>
     <section class="chapter">
       <h2>Zelf uitvoeren</h2>
-      <p>Begin met de opdrachten op <a href="voorbereiden.html">de voorbereidingspagina</a>. Voer dan onderstaande stappen uit in die map.</p>
+      <p>Deze proef gebruikt 20.000 trainingsmails en zes afdelingen. Begin met <a href="voorbereiden.html">de voorbereiding</a> en voer de blokken in volgorde uit. Voor een korte LoRA-proef met één commando kun je naar <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>.</p>
       <h3>Train en kies een checkpoint</h3><div class="command"><pre><code>python vergelijk.py train bitfit --uitvoer resultaat/bitfit</code></pre></div><p>Lees <code>resultaat/bitfit/validatiecurve.jsonl</code> voor de controlepunten. <code>resultaat/bitfit/beste.json</code> beschrijft de gekozen versie.</p><h3>Importeer het model in Ollama</h3><div class="command"><pre><code>python vergelijk.py exporteer bitfit --uitvoer resultaat/bitfit
 python llama.cpp/convert_hf_to_gguf.py resultaat/bitfit/model \
   --outtype f16 --outfile resultaat/bitfit/model.gguf
@@ -54,7 +54,14 @@ ollama create reparatie-vergelijk-bitfit -f resultaat/bitfit/Modelfile</code></p
 curl -fsS http://127.0.0.1:11434/api/chat \
   -H 'Content-Type: application/json' --data-binary @verzoek.json
 python meet-finetune.py meten reparatie-vergelijk-bitfit --via ollama &gt; resultaat/bitfit/meting.json
-ollama stop reparatie-vergelijk-bitfit</code></pre></div>
+ollama stop reparatie-vergelijk-bitfit</code></pre></div><h3>Bekijk je eigen resultaat</h3><div class="command"><pre><code>python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+m = json.loads(Path("resultaat/bitfit/meting.json").read_text())
+print("Eerste keuze goed", m["zonder_drempel"]["goed"], "van", m["zonder_drempel"]["totaal"])
+print("Drempel", m["drempel"], "%")
+print("Met drempel", m["met_drempel"]["aantallen"])
+PY</code></pre></div>
     </section>
 
   </main>
