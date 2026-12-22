@@ -73,7 +73,7 @@
         </figure>
 
         <h3 id="modelkeuze">Het model en de exacte prompt</h3>
-        <p>Voor het bestaande filter gebruik ik <strong>Qwen2.5 0,5B Instruct</strong>. Dat is een klein model dat op mijn Mac vlot genoeg draait om beide varianten op honderden afzonderlijke mails te testen. Het basis- en het getrainde model krijgen precies dezelfde instructie. Het onderwerp en de mailtekst volgen in een apart bericht. <a href="https://ollama.com/library/qwen2.5:0.5b">Qwen2.5 in de Ollama-bibliotheek</a></p>
+        <p>De reparatiedienst gebruikt al <strong>Qwen2.5 0,5B Instruct</strong> in het e-mailfilter. We trainen ditzelfde model verder met voorbeelden van juist ingedeelde mails. Bij de vergelijking krijgen beide versies precies dezelfde instructie. Het filter stuurt het onderwerp en de mailtekst in een apart bericht mee. <a href="https://ollama.com/library/qwen2.5:0.5b">Qwen2.5 in de Ollama-bibliotheek</a></p>
         <div class="command"><pre><code>Kies de eerstvolgende actie bij de klantmail. Antwoord met één letter.
 A Klantenservice: algemene info of doorvragen bij onduidelijkheid of twee losstaande verzoeken.
 B Nieuwe reparaties: nieuw bezoek aanvragen om een defect te verhelpen.
@@ -112,7 +112,7 @@ F Facturatie: een bestaande nota, betaling of terugbetaling behandelen.</code></
           <div><span>Dezelfde Qwen na LoRA</span><strong>185 / 300</strong></div>
           <div class="comparison-track"><span style="--score: 61.7%"></span></div>
         </div>
-        <p>Het aantal mails dat naar een verkeerde specialist gaat, daalt van <strong>249 naar 115</strong>. De lokale oproep duurt bij beide versies ongeveer 26 milliseconden per mail op mijn M1 Max.</p>
+        <p>Het aantal mails dat naar een verkeerde specialist gaat, daalt van <strong>249 naar 115</strong>. In de test duurt de lokale oproep bij beide versies ongeveer 26 milliseconden per mail.</p>
         <h3>Een afspraak die al ingepland is</h3>
         <div class="example-body planning-voorbeeld">
           <div class="mail-card">
@@ -136,7 +136,7 @@ F Facturatie: een bestaande nota, betaling of terugbetaling behandelen.</code></
           <li><strong>De laatste lagen trainen.</strong> Dit is een bruikbare vergelijking met LoRA. We kunnen dezelfde trainingsmails en antwoordletters gebruiken. Het resultaat blijft een standaard Qwen-model dat we op dezelfde manier naar GGUF kunnen omzetten. Alleen de bias-termen trainen, zoals bij BitFit, zou ik een lagere prioriteit geven. Daarmee kan het model vooral bestaande berekeningen bijsturen door vaste waarden te verschuiven.</li>
           <li><strong>Een classificatielaag trainen.</strong> Dit past goed bij zes vaste afdelingen. Het Qwen-basismodel zet de mail om in getallen. Een kleine laag leert daar zes scores van maken. Voor die laag hebben we een aparte voorspelling nodig in de applicatie of een eigen server. Het huidige filter leest een antwoordletter uit Ollama.</li>
           <li><strong>Extra adapterlagen, IA³ of een zachte prompt.</strong> Deze methoden kunnen ook voor een classificatietaak worden gebruikt. Voor deze opzet zou ik eerst uitzoeken hoe we de aangeleerde aanpassing kunnen laden of samenvoegen. Een zachte prompt bestaat uit geleerde getallen. De Ollama-chatcall in dit artikel geeft de prompt als tekst door. <a href="https://huggingface.co/docs/peft/main/conceptual_guides/prompting">Zachte prompts</a> · <a href="https://docs.ollama.com/api/chat">Ollama-chat-API</a></li>
-          <li><strong>QLoRA.</strong> Dit is vooral interessant als het basismodel tijdens de training te veel geheugen vraagt. Qwen 0,5B konden we op deze Mac al met gewone LoRA trainen. Met QLoRA zouden we vooral testen hoeveel geheugen de 4-bits gewichten besparen en of de routes even goed blijven. <a href="https://arxiv.org/abs/2305.14314">QLoRA-publicatie</a></li>
+          <li><strong>QLoRA.</strong> Dit is vooral interessant als het basismodel tijdens de training te veel geheugen vraagt. Qwen 0,5B konden we in deze opzet al met gewone LoRA trainen. Met QLoRA zouden we vooral testen hoeveel geheugen de 4-bits gewichten besparen en of de routes even goed blijven. <a href="https://arxiv.org/abs/2305.14314">QLoRA-publicatie</a></li>
         </ul>
         <h3>Waarom trainen we hier niet het hele model?</h3>
         <p>Volledig finetunen kan ook. Qwen 0,5B heeft ongeveer 494 miljoen parameters. Bij LoRA trainen we alleen de extra matrices, in deze proef ongeveer 733.000 parameters. Volledig finetunen geeft de training meer ruimte om Qwen voor deze taak aan te passen. Je betaalt daarvoor met meer rekenwerk en meer trainingsgeheugen, onder meer voor de gegevens die de optimizer per trainbaar gewicht bijhoudt. Na export draait in Ollama dezelfde modelarchitectuur. De extra kosten zitten dus vooral in het trainen. <a href="https://arxiv.org/abs/2106.09685">LoRA-publicatie</a></p>
