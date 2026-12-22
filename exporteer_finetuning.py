@@ -7,6 +7,7 @@ import re
 from textwrap import dedent
 
 from hermeet_finetuning import EXTRA_PROEF, WACHTRIJ, WERK_HERMETING
+from visualiseer_finetuning import methode_uitleg
 from vergelijk_finetuning import LOKALE_SERVER, ROOT, WERK
 
 
@@ -70,7 +71,7 @@ def pagina(titel, inhoud, zoekpad):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="canonical" href="{SITE}methoden/{zoekpad}">
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="../qwen/artikel.css?v=fizzbuzz">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=matrix-uitleg">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <title>{escape(titel)} · Een lokaal model finetunen</title>
 </head>
@@ -292,6 +293,7 @@ def methodepagina(methode, naam, uitleg, meting, status):
                           f'Trainingsduur: {tijd(training["seconden"])}.</p>')
     inhoud = f'''
     <header class="tutorial-title"><h1>{escape(naam)}</h1><p>{escape(uitleg)}{verwijzing}</p><p>{escape(status)}</p></header>
+    {methode_uitleg(methode, WERK / methode / "beste.safetensors")}
     <section class="chapter"><h2>{validatie_titel}</h2>{voortgang}</section>
     <section class="chapter"><h2>De eindtest</h2>{eindresultaat(meting)}</section>
     <section class="chapter">
@@ -345,10 +347,33 @@ def hermeting():
                 'het checkpoint op dezelfde 250 validatiemails als bij <a href="classificatielaag.html">de oorspronkelijke classificatielaag</a>. '
                 'De drempel en eindscore komen uit de grotere meetsets.</p>'
             )
+            uitleg += methode_uitleg("classificatielaag", pad / "beste.safetensors")
             if training:
                 beste = jsonbestand(pad / "beste.json")
                 grafiek_kop = grafiek(lees_curve(methode, WERK_HERMETING), beste, training)
                 uitleg += f'<section class="chapter"><h2>Validatie van de classificatielaag</h2>{grafiek_kop}</section>'
+            uitleg += (
+                '<section class="chapter"><h2>Zelf proberen</h2><p>Begin met de opdrachten van '
+                '<a href="voorbereiden.html">de voorbereidingspagina</a> en bewaar het checkpoint van '
+                '<a href="volledig.html">volledig finetunen</a>. Laat de lokale REST-server draaien terwijl je de laatste '
+                'commando’s in een tweede terminal uitvoert.</p>'
+                + code(r'''
+                python vergelijk.py train classificatielaag --model basis \
+                  --basisgewichten resultaat/volledig/beste.safetensors \
+                  --trainmails train-20000.jsonl --validatie validatie.jsonl \
+                  --uitvoer resultaat/volledig-classificatielaag
+                python serve-finetune.py classificatielaag --model basis \
+                  --basisgewichten resultaat/volledig/beste.safetensors \
+                  --uitvoer resultaat/volledig-classificatielaag
+                ''')
+                + code(r'''
+                site=https://robbertvdzon.github.io/reparatiedienst-ai/qwen
+                curl -fLO "$site/data/validatie-1000.jsonl"
+                curl -fLO "$site/data/eindtest-1000.jsonl"
+                python meet-finetune.py meten volledig-classificatielaag --via lokaal --handmatig \
+                  --validatie validatie-1000.jsonl --eindtest eindtest-1000.jsonl
+                ''') + '</section>'
+            )
         else:
             uitleg = f'<p>Deze hermeting gebruikt de opgeslagen modelversie van <a href="{methode}.html">de oorspronkelijke proef</a>.</p>'
         uitleg += '<p>Een voorspelling onder de drempel gaat naar Handmatig uitzoeken.</p>'
@@ -370,7 +395,7 @@ def hermeting():
         <table>
           <thead><tr>{"".join(f'<th scope="col">{kop}</th>' for kop in koppen)}</tr></thead>
           <tbody>
-{chr(10).join(rijen)}
+{"".join(rijen)}
           </tbody>
         </table>
       </div>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/lora.html">
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="../qwen/artikel.css?v=fizzbuzz">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=matrix-uitleg">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <title>LoRA · Een lokaal model finetunen</title>
 </head>
@@ -22,6 +22,21 @@
   <main id="inhoud" class="wrap story">
 
     <header class="tutorial-title"><h1>LoRA</h1><p>We trainen kleine matrices in de laatste vier blokken. De basisgewichten blijven vast. Na de training voegen we de geleerde correcties samen met de originele matrices. <a href="https://arxiv.org/abs/2106.09685">Oorspronkelijke LoRA-publicatie</a></p><p>Klaar</p></header>
+    <section class="chapter"><h2>Hoe de correctie naast een Qwen-matrix werkt</h2>
+          <p>A maakt acht tussenwaarden omdat ik voor rang 8 heb gekozen. Rang is een instelling. Een grotere rang geeft de correctie meer ruimte, met meer trainbare gewichten. De acht tussenwaarden zijn interne getallen. Dit filter kiest uit zes afdelingen. In het voorbeeld krijgt A dezelfde invoer als de oorspronkelijke matrix W. B rekent de acht waarden terug naar dezelfde breedte als de uitvoer van W. De twee uitkomsten worden opgeteld en gaan verder door het blok.</p>
+          <p>W in de afbeelding is één matrix in één Qwen-blok. De proef past dezelfde constructie toe op de
+          projecties in de laatste vier blokken. Het is dus geen laag na W₂ uit FizzBuzz en ook geen
+          bewerking ná de complete Qwen-uitvoer.</p>
+          <figure class="formula-figure">
+            <div class="matrix-afbeelding" role="region" aria-label="Gewichtsmatrices, horizontaal te bekijken" tabindex="0">
+            <img src="../assets/qwen-lora-gewichten.svg" width="1100" height="1000" loading="lazy"
+                 alt="Dezelfde invoer gaat naar W en naar A. A maakt acht waarden. B rekent terug naar 896 waarden. De uitkomsten van W en B worden opgeteld.">
+            </div>
+            <figcaption>Echte gewichten uit de gebruikte Qwen-adapter. De figuur volgt één berekening in één projectie.</figcaption>
+          </figure>
+          <p>De oorspronkelijke matrix en de adapter zijn bij deze proef vóór de Ollama-export samengevoegd.
+          In het geëxporteerde model is de aangepaste matrix rechtstreeks opgeslagen.</p>
+        </section>
     <section class="chapter"><h2>Validatie tijdens training</h2><figure><svg width="900" height="312" viewBox="0 0 900 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="grafiektitel grafiektekst" style="display:block;width:100%;height:auto"><title id="grafiektitel">Validatiecijfer tijdens training</title><desc id="grafiektekst">Validatie van stap 0 tot stap 2500. Een lijn met drempel en een lijn zonder drempel.</desc><path d="M58 258.0H856" stroke="#cbd5cd"/><text x="44" y="262.0" fill="#132d31" text-anchor="end">1</text><path d="M58 233.6H856" stroke="#cbd5cd"/><text x="44" y="237.6" fill="#132d31" text-anchor="end">2</text><path d="M58 209.1H856" stroke="#cbd5cd"/><text x="44" y="213.1" fill="#132d31" text-anchor="end">3</text><path d="M58 184.7H856" stroke="#cbd5cd"/><text x="44" y="188.7" fill="#132d31" text-anchor="end">4</text><path d="M58 160.2H856" stroke="#cbd5cd"/><text x="44" y="164.2" fill="#132d31" text-anchor="end">5</text><path d="M58 135.8H856" stroke="#cbd5cd"/><text x="44" y="139.8" fill="#132d31" text-anchor="end">6</text><path d="M58 111.3H856" stroke="#cbd5cd"/><text x="44" y="115.3" fill="#132d31" text-anchor="end">7</text><path d="M58 86.9H856" stroke="#cbd5cd"/><text x="44" y="90.9" fill="#132d31" text-anchor="end">8</text><path d="M58 62.4H856" stroke="#cbd5cd"/><text x="44" y="66.4" fill="#132d31" text-anchor="end">9</text><path d="M58 38.0H856" stroke="#cbd5cd"/><text x="44" y="42.0" fill="#132d31" text-anchor="end">10</text><text x="58.0" y="281" fill="#132d31" text-anchor="middle">0</text><text x="217.6" y="281" fill="#132d31" text-anchor="middle">500</text><text x="377.2" y="281" fill="#132d31" text-anchor="middle">1000</text><text x="536.8" y="281" fill="#132d31" text-anchor="middle">1500</text><text x="696.4" y="281" fill="#132d31" text-anchor="middle">2000</text><text x="856.0" y="281" fill="#132d31" text-anchor="middle">2500</text><polyline points="58.0,78.7 89.9,78.5 121.8,72.0 153.8,66.2 185.7,56.2 217.6,53.3 249.5,54.6 281.4,56.4 313.4,58.7 345.3,50.9 377.2,57.6 409.1,64.0 441.0,60.1 473.0,60.5 504.9,55.0 536.8,67.7 568.7,49.7 600.6,55.2 632.6,60.1 664.5,62.6 696.4,52.5 728.3,58.7 760.2,53.6 792.2,52.1 824.1,57.2 856.0,51.1" fill="none" stroke="#00675e" stroke-width="2.5"/><polyline points="58.0,242.9 89.9,126.8 121.8,101.6 153.8,91.2 185.7,77.1 217.6,60.1 249.5,58.1 281.4,72.4 313.4,64.6 345.3,57.9 377.2,62.2 409.1,96.5 441.0,80.6 473.0,64.4 504.9,61.9 536.8,76.7 568.7,61.1 600.6,58.5 632.6,72.0 664.5,76.9 696.4,54.2 728.3,86.7 760.2,61.5 792.2,60.1 824.1,58.1 856.0,58.9" fill="none" stroke="#913711" stroke-width="2.5"/><path d="M568.7 38V258" stroke="#00675e" stroke-dasharray="4 4"/><circle cx="568.7" cy="49.7" r="5" fill="#00675e"/><text x="458" y="306" fill="#132d31" text-anchor="middle">Trainingsstappen</text></svg><figcaption>Groen toont het validatiecijfer met drempel. Bruin toont het cijfer van de eerste keuze. Gekozen versie op stap 1600. Gestopt op stap 2500.</figcaption></figure><p>Beste versie na 0,64 rondes. Gedaan: 1,00 rondes. Trainingsduur: 33 min 10 s.</p></section>
     <section class="chapter"><h2>De eindtest</h2><p><strong>8,67/10</strong> op 300 eindtestmails via ollama, met een drempel van 92%. De eerste keuze klopte 242 keer.</p><p>Met drempel gingen 31 mails naar een verkeerde specialist, 44 onnodig naar Klantenservice en 185 goed naar een specialist.</p></section>
     <section class="chapter">

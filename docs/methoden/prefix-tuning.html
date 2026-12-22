@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/prefix-tuning.html">
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="../qwen/artikel.css?v=fizzbuzz">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=matrix-uitleg">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <title>Prefix tuning · Een lokaal model finetunen</title>
 </head>
@@ -22,6 +22,7 @@
   <main id="inhoud" class="wrap story">
 
     <header class="tutorial-title"><h1>Prefix tuning</h1><p>We trainen een korte voorloop van keys en values voor het aandachtmechanisme in elk blok. De voorloop wordt bij elke voorspelling in de aandachtcache gezet. <a href="https://aclanthology.org/2021.acl-long.353/">Publicatie over prefix tuning</a></p><p>in wachtrij</p></header>
+    <section class="chapter"><h2>Geleerde aandachtinformatie in ieder blok</h2><p>Elk attentionblok krijgt acht extra posities in zijn key- en valuecache. Een key helpt bepalen hoeveel aandacht een invoertoken aan die positie geeft. De value bevat de waarden die met dat gewicht worden meegeteld. De mailtokens blijven op de gewone manier binnenkomen.</p><p>Qwen heeft per blok twee key/value-heads van 64 waarden per positie. Voor ieder blok trainen we dus een key-tabel en een value-tabel van 2 × 8 × 64. Bij prompt tuning komt de extra informatie binnen vóór blok 1. Bij prefix tuning krijgt elk blok rechtstreeks zijn eigen geleerde aandachtgeheugen.</p><figure class="matrix-uitleg"><div class="matrix-route"><div class="matrix-stap vast"><strong>Attention van een mailtoken</strong><p>Een query krijgt scores voor de aanwezige keys</p><table aria-label="Attention van een mailtoken"><tbody><tr><td>query</td><td>→</td><td>scores</td></tr></tbody></table></div><div class="matrix-stap trainbaar"><strong>Extra keys en values</strong><p>Acht posities voor ieder van de 24 blokken</p><table aria-label="Extra keys en values"><tbody><tr><td>K₁ … K₈</td></tr><tr><td>V₁ … V₈</td></tr></tbody></table></div><div class="matrix-stap uitvoer"><strong>Gewogen som</strong><p>Voorbeeldbijdrage van twee waarden naar één positie</p><table aria-label="Gewogen som"><tbody><tr><td>0,75 × 2</td><td>+ 0,25 × 4</td><td>= 2,50</td></tr></tbody></table></div></div><figcaption>De gewichten zijn illustratief en komen na softmax. In een echt blok tellen ook de eigen keys en values van de mail mee.</figcaption></figure><p><a href="basis.html">Bekijk waar deze berekening in Qwen zit.</a></p></section>
     <section class="chapter"><h2>Validatie tijdens training</h2><p>De grafiek volgt zodra er twee validatiemetingen zijn.</p></section>
     <section class="chapter"><h2>De eindtest</h2><p>De eindtestuitslag volgt nadat het checkpoint is gekozen.</p></section>
     <section class="chapter">

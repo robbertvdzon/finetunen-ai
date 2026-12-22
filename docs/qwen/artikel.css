@@ -193,3 +193,77 @@ figcaption {
   h2 { font-size: clamp(34px, 8.5vw, 39px); }
   .chapter + .chapter { margin-top: 44px; padding-top: 28px; }
 }
+
+.matrix-uitleg { margin: 28px 0; }
+.matrix-route {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+}
+.matrix-route:has(> :only-child) { grid-template-columns: minmax(0, 360px); justify-content: center; }
+.matrix-stap {
+  --matrix-rand: #c5d5e0;
+  --matrix-vlak: #eff5f9;
+  --matrix-cel: #dceaf3;
+  --matrix-inkt: #18476a;
+  position: relative;
+  padding: 18px 14px 14px;
+  min-width: 0;
+  border: 1px solid var(--matrix-rand);
+  border-radius: 12px;
+  background: var(--matrix-vlak);
+  color: var(--matrix-inkt);
+}
+.matrix-stap.trainbaar {
+  --matrix-rand: #b7d7c8;
+  --matrix-vlak: #edf6ef;
+  --matrix-cel: #d3ebdd;
+  --matrix-inkt: #105941;
+}
+.matrix-stap.uitvoer {
+  --matrix-rand: #e4c39f;
+  --matrix-vlak: #fcf1e4;
+  --matrix-cel: #f3dfc5;
+  --matrix-inkt: #793b19;
+}
+.matrix-stap:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  top: 50%;
+  right: -25px;
+  translate: 0 -50%;
+  color: var(--muted);
+  font-size: 19px;
+  font-weight: 700;
+}
+.matrix-stap strong { display: block; font-size: 1.04rem; }
+.matrix-stap p {
+  margin: 6px 0 12px;
+  font-size: .88rem;
+  line-height: 1.45;
+}
+.matrix-stap table {
+  width: 100%;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font: 600 .79rem/1.35 var(--mono);
+  color: inherit;
+}
+.matrix-stap td {
+  padding: 5px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--matrix-cel);
+  text-align: center;
+}
+@media (max-width: 680px) {
+  .matrix-route { grid-template-columns: 1fr; gap: 26px; }
+  .matrix-stap:not(:last-child)::after {
+    top: auto;
+    bottom: -27px;
+    right: 50%;
+    translate: 50% 0;
+    rotate: 90deg;
+  }
+}

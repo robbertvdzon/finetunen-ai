@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/1000-volledig-classificatielaag.html">
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="../qwen/artikel.css?v=fizzbuzz">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=matrix-uitleg">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <title>Volledig gefinetunede Qwen + classificatielaag · Een lokaal model finetunen</title>
 </head>
@@ -20,7 +20,17 @@
     </nav>
   </header>
   <main id="inhoud" class="wrap story">
-<header class="tutorial-title"><h1>Volledig gefinetunede Qwen + classificatielaag</h1><p>Hermeting op 1.000 validatiemails en 1.000 eindtestmails · in wachtrij</p></header><p>We laden de gewichten van <a href="volledig.html">de volledig gefinetunede Qwen</a> en zetten ze vast. Daarop trainen we een nieuwe classificatielaag met dezelfde 20.000 trainingsmails en kiezen we het checkpoint op dezelfde 250 validatiemails als bij <a href="classificatielaag.html">de oorspronkelijke classificatielaag</a>. De drempel en eindscore komen uit de grotere meetsets.</p><p>Een voorspelling onder de drempel gaat naar Handmatig uitzoeken.</p>
+<header class="tutorial-title"><h1>Volledig gefinetunede Qwen + classificatielaag</h1><p>Hermeting op 1.000 validatiemails en 1.000 eindtestmails · in wachtrij</p></header><p>We laden de gewichten van <a href="volledig.html">de volledig gefinetunede Qwen</a> en zetten ze vast. Daarop trainen we een nieuwe classificatielaag met dezelfde 20.000 trainingsmails en kiezen we het checkpoint op dezelfde 250 validatiemails als bij <a href="classificatielaag.html">de oorspronkelijke classificatielaag</a>. De drempel en eindscore komen uit de grotere meetsets.</p><section class="chapter"><h2>Eén rij per afdeling boven op de Qwen-kenmerken</h2><p>Qwen levert per token na het laatste blok 896 waarden. We combineren het gemiddelde over de prompt- en mailtokens met de waarden van het laatste token. In deze proef levert dat 1.792 kenmerken op. We standaardiseren die met het gemiddelde en de spreiding uit de trainingsset.</p><p>De extra matrix heeft zes rijen van 1.792 gewichten en zes biaswaarden. Eén rij geeft de score voor Planning. In het voorbeeld berekent die rij met twee invoerwaarden 0,8 × 2 + (−0,3) × (−1) + 0,1 = 2,0. Softmax zet de zes scores om in verhoudingen tussen de afdelingen. Alleen de classificatielaag leert. Qwen blijft vast en de bestaande tokenuitvoer wordt voor deze voorspelling overgeslagen.</p><figure class="matrix-uitleg"><div class="matrix-route"><div class="matrix-stap vast"><strong>Qwen-kenmerken</strong><p>Gemiddelde en laatste token naast elkaar</p><table aria-label="Qwen-kenmerken"><tbody><tr><td>896</td><td>+ 896</td><td>= 1.792</td></tr></tbody></table></div><div class="matrix-stap trainbaar"><strong>Classificatiematrix</strong><p>Zes rijen. Een uitsnede van de rij voor Planning</p><table aria-label="Classificatiematrix"><tbody><tr><td>0,80</td><td>−0,30</td><td>…</td></tr><tr><td>+ 0,10</td><td>bias</td><td>…</td></tr></tbody></table></div><div class="matrix-stap uitvoer"><strong>Zes afdelingsscores</strong><p>De grootste score bepaalt de eerste afdelingskeuze</p><table aria-label="Zes afdelingsscores"><tbody><tr><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td></tr></tbody></table></div></div><figcaption>De gewichten zijn illustratief. De matrix geeft een afdelingsscore rechtstreeks, zonder een antwoordletter te genereren.</figcaption></figure><p><a href="basis.html">Bekijk waar deze berekening in Qwen zit.</a></p></section><section class="chapter"><h2>Zelf proberen</h2><p>Begin met de opdrachten van <a href="voorbereiden.html">de voorbereidingspagina</a> en bewaar het checkpoint van <a href="volledig.html">volledig finetunen</a>. Laat de lokale REST-server draaien terwijl je de laatste commando’s in een tweede terminal uitvoert.</p><div class="command"><pre><code>python vergelijk.py train classificatielaag --model basis \
+  --basisgewichten resultaat/volledig/beste.safetensors \
+  --trainmails train-20000.jsonl --validatie validatie.jsonl \
+  --uitvoer resultaat/volledig-classificatielaag
+python serve-finetune.py classificatielaag --model basis \
+  --basisgewichten resultaat/volledig/beste.safetensors \
+  --uitvoer resultaat/volledig-classificatielaag</code></pre></div><div class="command"><pre><code>site=https://robbertvdzon.github.io/reparatiedienst-ai/qwen
+curl -fLO "$site/data/validatie-1000.jsonl"
+curl -fLO "$site/data/eindtest-1000.jsonl"
+python meet-finetune.py meten volledig-classificatielaag --via lokaal --handmatig \
+  --validatie validatie-1000.jsonl --eindtest eindtest-1000.jsonl</code></pre></div></section><p>Een voorspelling onder de drempel gaat naar Handmatig uitzoeken.</p>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
 </body>
