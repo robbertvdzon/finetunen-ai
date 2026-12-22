@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Een eerste experiment met lokaal fine-tunen. Leer hoe LoRA werkt en hoe dezelfde Qwen-mailrouter vóór en na training presteert.">
   <meta property="og:title" content="Fine-tunen op je eigen computer">
-  <meta property="og:image" content="https://robbertvdzon.github.io/reparatiedienst-ai/assets/lora-werkbank.jpg">
+  <meta property="og:image" content="https://robbertvdzon.github.io/reparatiedienst-ai/assets/lora-mailrouter.webp">
   <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="qwen/artikel.css">
+  <link rel="stylesheet" href="qwen/artikel.css?v=fizzbuzz">
   <title>Fine-tunen op je eigen computer · Qwen en Ollama</title>
 </head>
 <body>
   <a class="skip" href="#inhoud">Naar de inhoud</a>
   <header class="masthead">
-    <a class="signature" href="./"><span aria-hidden="true">RZ</span> Robbert van der Zon</a>
+    <a class="signature" href="./"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
     <nav aria-label="Paginanavigatie">
       <a href="./" aria-current="page">Artikel</a>
       <a href="zelf-aan-de-slag.html">Zelf aan de slag</a>
@@ -25,11 +25,12 @@
   <main id="inhoud">
     <section class="hero wrap" aria-labelledby="titel">
       <div class="hero-copy">
-        <h1 id="titel">Fine-tunen op je eigen computer<span>.</span></h1>
+        <h1 id="titel">Fine-tunen op je <em>eigen computer</em></h1>
         <p class="intro">Ik wilde zelf uitproberen wat er gebeurt als je een taalmodel verder laat oefenen. Wat heb je daarvoor nodig? Wat verandert er aan het model? En merk je na die extra training verschil bij een taak die je kunt meten?</p>
       </div>
       <figure class="hero-art">
-        <img src="assets/lora-werkbank.jpg" alt="Links liggen gelabelde enveloppen. In het midden zit een kleine adapter aan een model. Rechts staan de postvakken van de afdelingen." width="1600" height="800" fetchpriority="high">
+        <img src="assets/lora-mailrouter.webp" alt="Dezelfde afspraakmail gaat boven via Qwen naar Onderdelen. Onder leidt Qwen met LoRA de mail naar Planning. De groene printplaat stelt de geleerde aanpassing voor." width="1440" height="720" fetchpriority="high">
+        <figcaption>Eén afspraakmail uit de test. Boven gaat hij naar Onderdelen. Met LoRA gaat hij naar Planning.</figcaption>
       </figure>
     </section>
     <article class="wrap story">
@@ -134,12 +135,12 @@ F Facturatie: een bestaande nota, betaling of terugbetaling behandelen.</code></
       <section id="wanneer" class="chapter">
         <h2>Wanneer zou ik dit opnieuw gebruiken?</h2>
         <p>Fine-tuning is het proberen waard als dezelfde taak vaak terugkomt, je het gewenste antwoord duidelijk kunt opschrijven en je genoeg nagekeken voorbeelden hebt. Begin met een prompt en een nulmeting. Zo kun je later zien hoeveel extra training daadwerkelijk oplevert.</p>
-        <div class="use-cases">
-          <div><h3>Supporttickets labelen</h3><p>Leer je eigen categorieën, zoals toegang, storing en factuurvraag. Laat medewerkers de onduidelijke tickets beoordelen.</p></div>
-          <div><h3>Productomschrijvingen indelen</h3><p>Leer welke korte, rommelige leveranciersomschrijvingen in welke categorie van je catalogus thuishoren.</p></div>
-          <div><h3>Velden uit werkbonnen halen</h3><p>Leer welke tekst de datum, het apparaat of het referentienummer bevat. Meet de fout per veld.</p></div>
-          <div><h3>Notities structureren</h3><p>Laat een lokaal model gespreksnotities omzetten naar een vast schema voor actie, eigenaar en deadline.</p></div>
-        </div>
+        <ul class="use-cases">
+          <li><strong>Supporttickets labelen.</strong> Leer je eigen categorieën, zoals toegang, storing en factuurvraag. Laat medewerkers de onduidelijke tickets beoordelen.</li>
+          <li><strong>Productomschrijvingen indelen.</strong> Leer welke korte, rommelige leveranciersomschrijvingen in welke categorie van je catalogus thuishoren.</li>
+          <li><strong>Velden uit werkbonnen halen.</strong> Leer welke tekst de datum, het apparaat of het referentienummer bevat. Meet de fout per veld.</li>
+          <li><strong>Notities structureren.</strong> Laat een lokaal model gespreksnotities omzetten naar een vast schema voor actie, eigenaar en deadline.</li>
+        </ul>
         <p>Geef actuele feiten, zoals de status van een afspraak, bij de vraag mee. Gebruik fine-tuning om het model te leren <strong>hoe het een vaste taak uitvoert</strong>.</p>
       </section>
     </article>
