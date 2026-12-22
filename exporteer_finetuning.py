@@ -113,6 +113,22 @@ def cijfer(meting):
     return 10 * (1 - meting["foutpunten"] / (5 * meting["totaal"]))
 
 
+def handmatig_cijfer(meting):
+    """Bespaarde foutpunten ten opzichte van alles handmatig verwerken."""
+    basis = sum(r["verwacht"] != "handmatig_uitzoeken" for r in meting["resultaten"])
+    if not basis:
+        raise ValueError("Geen automatisch routeerbare mails in deze set")
+    return max(0.0, 10 * (basis - meting["foutpunten"]) / basis)
+
+
+SCORE_UITLEG = """<p><strong>Alles handmatig levert 0 op. Alles juist levert 10 op.</strong>
+Van deze 1.000 eindtestmails horen er 65 bij een medewerker. Wie alles handmatig laat uitzoeken,
+maakt dus 935 keer onnodig werk. Dat is ons nulpunt. Elke onnodige handmatige beoordeling kost één punt,
+elke verkeerde afdeling vijf. Het cijfer is 10 × (935 − foutpunten) / 935, met een minimum van 0.
+Een 0 kan dus ook betekenen dat een model meer fouten kost dan volledig handmatig werken.
+We kiezen de drempel op de validatieset met zo weinig mogelijk foutpunten.</p>"""
+
+
 def grafiek(curve, beste, training):
     if len(curve) < 2:
         return '<p>De grafiek volgt zodra er twee validatiemetingen zijn.</p>'
@@ -329,7 +345,7 @@ def hermeting():
             eindtest = meting["met_drempel"]
             telling = eindtest["aantallen"]
             validatie = meting["validatie"]["met_drempel"]
-            gegevens = [f'{meting["drempel"]}%', nummer(cijfer(eindtest), 2)]
+            gegevens = [f'{meting["drempel"]}%', nummer(handmatig_cijfer(eindtest), 2)]
             gegevens.extend(str(telling.get(veld, 0)) for veld in uitkomsten)
             gegevens.extend((tijd(training["seconden"]) if training else "Hergebruikt", tijd(meting["testduur_seconden"])))
             details = "".join(f"<tr><th scope=\"row\">{kop}</th><td>{waarde}</td></tr>"
@@ -338,9 +354,9 @@ def hermeting():
             rapport = (
                 f'<section class="chapter"><h2>De eindtest</h2><p><strong>{gegevens[1]}/10</strong> '
                 f'op {aantal} mails met een drempel van {gegevens[0]}. '
-                f'Validatiecijfer {nummer(cijfer(validatie), 2)}/10. '
+                f'Validatiecijfer {nummer(handmatig_cijfer(validatie), 2)}/10. '
                 f'Gemeten via {escape(meting["runtime"])}. Validatie en eindtest duurden samen {gegevens[-1]}.</p>'
-                f'<table><tbody>{details}</tbody></table></section>'
+                f'{SCORE_UITLEG}<table><tbody>{details}</tbody></table></section>'
             )
         if extra:
             uitleg = (
@@ -389,8 +405,9 @@ def hermeting():
     <section class="chapter">
       <h2>Wachtrij voor de grotere meetsets</h2>
       <p>Elke versie krijgt dezelfde 1.000 validatiemails en 1.000 eindtestmails. De oorspronkelijke checkpoints blijven vast.
-      Lage modelscores gaan naar Handmatig uitzoeken. Een verkeerde automatische bestemming kost vijf foutpunten.
-      Onnodig handmatig werk kost één punt. De meetduur omvat validatie en eindtest.</p>
+      Lage modelscores gaan naar Handmatig uitzoeken.
+      De meetduur omvat validatie en eindtest. Deze cijfers hebben een ander nulpunt dan de oorspronkelijke reeks.</p>
+      {SCORE_UITLEG}
       <p><a href="../qwen/data/validatie-1000.jsonl">Validatiemails downloaden</a> ·
       <a href="../qwen/data/eindtest-1000.jsonl">Eindtestmails downloaden</a></p>
       <div class="table-frame results" role="region" aria-label="Wachtrij voor de grotere meetsets" tabindex="0">

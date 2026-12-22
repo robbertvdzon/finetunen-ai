@@ -37,7 +37,12 @@
       <figcaption>Groen geeft aan waar we iets trainen. De blauwe delen blijven vast. Planning is hier het gewenste antwoord.
         <a href="../assets/qwen-route.svg">Alle methoden in één plaat</a> · <a href="../#qwen">Hoe werkt een blok?</a>
       </figcaption>
-    </figure><p>Deze hermeting gebruikt de opgeslagen modelversie van <a href="qlora.html">de oorspronkelijke proef</a>.</p><p>Een voorspelling onder de drempel gaat naar Handmatig uitzoeken.</p><section class="chapter"><h2>De eindtest</h2><p><strong>8,53/10</strong> op 1.000 mails met een drempel van 97%. Validatiecijfer 8,30/10. Gemeten via ollama. Validatie en eindtest duurden samen 53 s.</p><table><tbody><tr><th scope="row">Goed naar specialist</th><td>531</td></tr><tr><th scope="row">Goed naar Klantenservice</th><td>56</td></tr><tr><th scope="row">Terecht handmatig</th><td>39</td></tr><tr><th scope="row">Verkeerde specialist</th><td>75</td></tr><tr><th scope="row">Verkeerd naar Klantenservice</th><td>15</td></tr><tr><th scope="row">Onnodig handmatig</th><td>284</td></tr></tbody></table></section>
+    </figure><p>Deze hermeting gebruikt de opgeslagen modelversie van <a href="qlora.html">de oorspronkelijke proef</a>.</p><p>Een voorspelling onder de drempel gaat naar Handmatig uitzoeken.</p><section class="chapter"><h2>De eindtest</h2><p><strong>2,15/10</strong> op 1.000 mails met een drempel van 97%. Validatiecijfer 0,89/10. Gemeten via ollama. Validatie en eindtest duurden samen 53 s.</p><p><strong>Alles handmatig levert 0 op. Alles juist levert 10 op.</strong>
+Van deze 1.000 eindtestmails horen er 65 bij een medewerker. Wie alles handmatig laat uitzoeken,
+maakt dus 935 keer onnodig werk. Dat is ons nulpunt. Elke onnodige handmatige beoordeling kost één punt,
+elke verkeerde afdeling vijf. Het cijfer is 10 × (935 − foutpunten) / 935, met een minimum van 0.
+Een 0 kan dus ook betekenen dat een model meer fouten kost dan volledig handmatig werken.
+We kiezen de drempel op de validatieset met zo weinig mogelijk foutpunten.</p><table><tbody><tr><th scope="row">Goed naar specialist</th><td>531</td></tr><tr><th scope="row">Goed naar Klantenservice</th><td>56</td></tr><tr><th scope="row">Terecht handmatig</th><td>39</td></tr><tr><th scope="row">Verkeerde specialist</th><td>75</td></tr><tr><th scope="row">Verkeerd naar Klantenservice</th><td>15</td></tr><tr><th scope="row">Onnodig handmatig</th><td>284</td></tr></tbody></table></section>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
 </body>
