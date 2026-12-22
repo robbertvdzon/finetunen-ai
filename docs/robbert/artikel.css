@@ -1,4 +1,3 @@
-.robbert-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .customer-brief {
   margin: 1.4rem 0;
   padding: clamp(1.15rem, 3vw, 2rem);
@@ -7,7 +6,7 @@
   border-radius: 0 .45rem .45rem 0;
 }
 .customer-brief p { margin: .7rem 0 0; color: var(--muted); font-size: .82rem; }
-.training-figure, .workflow-figure { margin: 1.45rem 0; }
+.training-figure, .workflow-figure, .formula-figure { margin: 1.45rem 0; }
 .training-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -20,25 +19,25 @@
 }
 .training-steps li { padding: .95rem 1rem; }
 .training-steps li + li { border-left: 1px solid var(--line); }
-.training-steps li > * { display: block; }
-.training-steps span { color: var(--teal); font-weight: 750; font-size: .78rem; }
-.training-steps strong { line-height: 1.3; margin: .28rem 0 .45rem; }
-.training-steps small { color: var(--muted); font-size: .82rem; line-height: 1.5; }
-.training-definitions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .75rem;
-  margin: 1.1rem 0;
+.training-steps li > *, .model-flow div > *, .model-formula div > * { display: block; }
+.training-steps strong { line-height: 1.3; margin-bottom: .45rem; }
+.training-steps small, .model-flow div span, .model-formula div span {
+  color: var(--muted);
+  font-size: .86rem;
+  line-height: 1.45;
 }
-.training-definitions > div, .use-cases > div {
-  padding: 1rem 1.15rem;
+#theorie h3 { margin-top: 1.55rem; }
+.model-flow, .model-formula { display: grid; align-items: stretch; gap: .55rem; margin-block: 1.1rem; }
+.model-flow { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); }
+.model-formula { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); margin: 0; }
+.model-flow div, .model-formula div, .use-cases > div {
+  padding: .9rem 1.05rem;
   border: 1px solid var(--line);
   border-radius: .5rem;
   background: var(--surface);
 }
-.training-definitions dt { font-weight: 750; }
-.training-definitions dd { margin: .25rem 0 0; color: var(--muted); font-size: .92rem; }
-.tools-used { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.model-formula div:last-child { background: var(--teal-light); }
+.flow-arrow, .formula-plus { align-self: center; color: var(--teal); font-size: 1.2rem; }
 .comparison {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -53,18 +52,21 @@
 .comparison-track span { display: block; height: 100%; width: var(--score); background: var(--teal); }
 .comparison-track:nth-child(2) span { background: #708e83; }
 .workflow-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .55rem; }
-#zelf-doen h3 { margin-top: 1.65rem; }
 .use-cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .use-cases p { margin: .4rem 0 0; color: var(--muted); font-size: .92rem; }
+.tutorial-title { margin-top: 2.4rem; }
+.tutorial-code { overflow-x: auto; }
+.tutorial-code pre { white-space: pre; overflow-wrap: normal; }
+#theorie .command { overflow-x: auto; }
+#theorie .command pre { white-space: pre; overflow-wrap: normal; }
+
 @media (max-width: 720px) {
   .training-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .training-steps li:nth-child(3) { border-left: 0; }
   .training-steps li:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .tools-used { grid-template-columns: 1fr; }
 }
-@media (max-width: 480px) {
-  .robbert-metrics { grid-template-columns: 1fr; }
-  .robbert-metrics div { padding-inline: 0; }
-  .robbert-metrics div + div { border-left: 0; border-top: 1px solid var(--line); }
-  .training-definitions, .use-cases { grid-template-columns: 1fr; }
+@media (max-width: 560px) {
+  .model-flow, .model-formula, .use-cases { grid-template-columns: minmax(0, 1fr); }
+  .flow-arrow, .formula-plus { justify-self: center; line-height: 1; }
+  .flow-arrow { transform: rotate(90deg); }
 }

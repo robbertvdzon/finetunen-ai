@@ -38,7 +38,7 @@ Draai `python3 maak_dataset.py` vanuit deze repo. Het script gebruikt een vaste 
 
 ## Artikel en leesbare tabellen
 
-Lees [Fine-tuning op je Mac met RobBERT](https://robbertvdzon.github.io/reparatiedienst-ai/robbert/) voor de uitleg en de opdrachten om de proef zelf te draaien. De [eerste proef met generatieve modellen](https://robbertvdzon.github.io/reparatiedienst-ai/) linkt naar de doorzoekbare dataset. De bronbestanden van de site staan in [docs](docs/). De tabellen zijn ook beschikbaar als platte UTF-8-tekst met tabs tussen de kolommen.
+Lees [Wat is fine-tuning?](https://robbertvdzon.github.io/reparatiedienst-ai/robbert/) voor de uitleg en de zelfstudie vanaf een lege map. De [eerste proef met generatieve modellen](https://robbertvdzon.github.io/reparatiedienst-ai/) linkt naar de doorzoekbare dataset. De bronbestanden van de site staan in [docs](docs/). De tabellen zijn ook beschikbaar als platte UTF-8-tekst met tabs tussen de kolommen.
 
 - [Training als TSV](docs/data/train.tsv)
 - [Validatie als TSV](docs/data/validatie.tsv)
