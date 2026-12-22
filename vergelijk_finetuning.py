@@ -107,6 +107,8 @@ def hoofd():
     parser.add_argument("--omzetter", type=Path, required=True)
     parser.add_argument("--omzet-python", default=sys.executable)
     parser.add_argument("--wacht-op-pid", type=int)
+    parser.add_argument("--eerst", action="append", choices=VOLGORDE, default=[],
+                        help="Voer deze methoden eerst uit, in de opgegeven volgorde.")
     args = parser.parse_args()
     model, omzetter = args.model.resolve(), args.omzetter.resolve()
     WERK.mkdir(parents=True, exist_ok=True)
@@ -115,7 +117,8 @@ def hoofd():
         gegevens["lora"]["status"] = "eerste run bezig"
     schrijf_status(gegevens)
     wacht_op_pid(args.wacht_op_pid)
-    for methode in (*VOLGORDE, "basis"):
+    volgorde = dict.fromkeys((*args.eerst, *VOLGORDE, "basis"))
+    for methode in volgorde:
         pad = WERK / methode
         pad.mkdir(parents=True, exist_ok=True)
         if methode == "basis":
