@@ -56,20 +56,45 @@ def stand():
 
 def wachtrij():
     status = stand()
-    delen = ['<section id="inlichtingen" class="chapter"><h2>Zeven afdelingen met Inlichtingen</h2>',
-             f'<p><strong>{status["moment"]}.</strong> De stappen links in de tabel linken naar de details. <a href="{PLAN}">Lees het testplan en de prompt</a>.</p>']
-    for titel, kop, taken in FASEN:
+    stappen = status['stappen']
+    gereed = sum(r['status'] == 'Klaar' for r in stappen.values())
+    nu = status['moment']
+    namen = {k: naam for _, _, taken in FASEN for k, naam, _ in taken}
+    for k, r in stappen.items():
+        if r['status'] == 'Bezig':
+            nu = f'{k} · {namen[k]}'
+            if k.startswith('B') and r['waarden']:
+                beste, gedaan = r['waarden'][:2]
+                nu += f' · stap {gedaan} · beste stap {beste}'
+            if r['link']:
+                nu = f'<a href="zeven-{k}.html">{nu}</a>'
+    delen = [f'<section id="inlichtingen" class="chapter"><header class="tutorial-title"><h1>Meetresultaten</h1>'
+             f'<p class="eyebrow" data-fase="{status["moment"]}">{gereed} van 17 stappen klaar</p><p><strong>{nu}</strong></p>'
+             f'<p>Zeven afdelingen · 20.000 trainingsmails · 1.000 validatiemails · 1.000 eindtestmails</p>'
+             f'<p><a href="{PLAN}">Testplan en prompt</a> · <a href="../zelf-aan-de-slag.html">Zelf proberen</a> · <a href="archief.html">Archief met eerdere proeven</a></p></header>']
+    uitleg = {
+        'A': 'Deze voorlopige cijfers komen uit de validatieset. We kiezen hiermee de drempel per variant.',
+        'B': 'Elke 100 stappen controleren we dezelfde 1.000 validatiemails. Eén ronde telt 2.500 stappen. Open een stapnummer voor de grafiek. Na minimaal één ronde stoppen we zodra vijf controles achter elkaar geen verbetering geven.',
+        'C': 'De eerste keuze meten we op de 935 mails met een duidelijke bestemming. Automatisch goed, fout en handmatig tellen samen op tot 1.000. De overige 65 mails horen bij een medewerker. Het cijfer is 0 als alles handmatig gaat en 10 als alles klopt. Een verkeerde route kost vijf keer zoveel als onnodig handwerk.',
+    }
+    # De actuele cijfers eerst. De codes behouden de volgorde van de uitvoering.
+    fasen = [FASEN[i] for i in ((3,2,1,0) if stappen.get('C1', {}).get('status') in ('Bezig','Klaar') else (2,1,3,0))]
+    for titel, kop, taken in fasen:
         velden = ()
         if titel.startswith(("A ", "C ")):
             velden = ("Direct goed", "Drempel", "Auto goed", "Auto fout", "Handmatig", "Cijfer /10", "ms/mail", "Piekgeheugen", "Meetduur")
         elif titel.startswith("B "):
-            velden = ("Beste stap", "Gedaan", "Piekgeheugen", "Trainingsduur")
+            velden = ("Beste stap", "Gedaan", "Validatie /10", "Piekgeheugen", "Trainingsduur")
         regels = []
         for code, taak, info in taken:
             rij = status["stappen"].get(code, {})
-            waarden = rij.get("waarden", [])
+            waarden = list(rij.get("waarden", []))
+            if code.startswith('B') and waarden:
+                waarden.insert(2, rij.get('validatie', ''))
             regels.append((code, taak, rij.get("status", "Gepland"), info, *waarden, *([""] * (len(velden)-len(waarden)))))
         delen.append(f"<h3>{titel}</h3>")
+        if titel[0] in uitleg:
+            delen.append(f"<p>{uitleg[titel[0]]}</p>")
         delen.append(tabel(titel, ("Nr.", kop[0], "Status", kop[1], *velden), regels))
     html = "\n".join(delen) + "</section>"
     for code, rij in status["stappen"].items():

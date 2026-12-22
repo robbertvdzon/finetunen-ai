@@ -471,8 +471,8 @@ def hoofd():
     tabel = "\n".join(rijen)
     inhoud = f'''
     <header class="tutorial-title">
-      <h1>Testwachtrij voor de finetunemethoden</h1>
-      {plan.LINK}
+      <h1>Eerdere metingen</h1>
+      <p>Archief van de proeven met zes afdelingen. <a href="./">Naar de actuele metingen met zeven afdelingen</a></p>
       <p>Dezelfde 20.000 trainingsmails, 250 validatiemails en 300 eindtestmails voor het e-mailfilter. De nulmeting gebruikt alleen de bestaande prompt.</p>
       <p><a href="voorbereiden.html">Zet de bestanden klaar en speel de proeven zelf na.</a> · <a href="../assets/qwen-route.svg">De onderzochte methoden in één plaat</a></p>
     </header>
@@ -489,12 +489,13 @@ def hoofd():
           </tbody>
         </table>
       </div>
-    </section>{hermeting()}{promptwachtrij(METHODEN)}{plan.wachtrij()}
+    </section>{hermeting()}{promptwachtrij(METHODEN)}
     <section class="chapter"><h2>Waar in Qwen zit elke methode?</h2>
       {overzicht()}
     </section>'''
     (DOCS / plan.PLAN).write_text(pagina("Testplan voor zeven afdelingen", plan.artikel(), plan.PLAN), encoding="utf-8")
-    (DOCS / "index.html").write_text(pagina("Testwachtrij voor de finetunemethoden", inhoud, ""), encoding="utf-8")
+    (DOCS / "archief.html").write_text(pagina("Eerdere metingen", inhoud, "archief.html"), encoding="utf-8")
+    (DOCS / "index.html").write_text(pagina("Meetresultaten", plan.wachtrij(), ""), encoding="utf-8")
     voorbereidingspagina()
 
 

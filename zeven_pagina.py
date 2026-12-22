@@ -136,6 +136,8 @@ def publiceer(pagina,grafiek):
                     waarden=meetrij(d)
                     staat="Klaar"
             resultaat[code]=dict(status=staat,waarden=waarden,link=bool(info))
+            if code.startswith('B') and waarden:
+                resultaat[code]['validatie']=getal(beste['cijfer'])
             if info:
                 bestand=f'zeven-{code}.html'
                 tekst=f'<header class="tutorial-title"><h1>{code} · {escape(naam)}</h1><p>{staat} · <a href="{PLAN}">Testplan</a> · <a href="index.html#inlichtingen">Wachtrij</a></p></header>'+info
