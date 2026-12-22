@@ -103,6 +103,16 @@ def kies_codes(z,ms):
     return [dict(code='ABCDEFG'[i],score=float(r[i]),ms=round(float(t),4)) for i,r,t in zip(p.argmax(1),p,ms)]
 
 
+def meetdoelen(code):
+    if code in BRON:
+        return [code]
+    bron=code.replace('V','B')
+    doelen=[k for k,b in BRON.items() if b==bron]
+    if not doelen:
+        raise ValueError(code)
+    return doelen
+
+
 def taak(code,pad):
     import mlx.core as mx
     import vergelijk as v
@@ -136,8 +146,7 @@ def taak(code,pad):
     assert Counter(r['afdeling'] for r in records)==DOEL
     reeksen=encodeer(tok,records,letters=letters)
     logits(q,tok,reeksen[:8],letters,kop)
-    doelen=[code] if test else [k for k,b in BRON.items() if b==bron]
-    assert doelen, code
+    doelen=meetdoelen(code)
     correctie=[0.0]*7
     if not test and any(k in ('C3','C6','C8') for k in doelen):
         selectie=lees(args.trainmails)[:250]
@@ -163,7 +172,7 @@ def klaar(code):
         return (W/code/'training.json').exists()
     if code in BRON:
         return (W/(code+'.json')).exists()
-    return all((W/(k+'-validatie.json')).exists() for k,b in BRON.items() if b==code.replace('V','B'))
+    return all((W/(k+'-validatie.json')).exists() for k in meetdoelen(code))
 
 
 def run(pad):
