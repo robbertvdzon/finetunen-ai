@@ -61,8 +61,9 @@ VOLGORDE = tuple(code for _, _, taken in FASEN for code, _, _ in taken)
 VOORWAARDELIJK = {'E3', 'F5'}
 
 
-def wachtrij():
-    stand = json.loads(STAND.read_text()) if STAND.exists() else {}
+def wachtrij(stand=None):
+    if stand is None:
+        stand = json.loads(STAND.read_text()) if STAND.exists() else {}
     klaar = sum(r['status'] == 'Klaar' for r in stand.values())
     overgeslagen = sum(r['status'] == 'Overgeslagen' for r in stand.values())
     bezig = [k for k, r in stand.items() if r['status'] == 'Bezig']
@@ -95,6 +96,12 @@ def wachtrij():
             r = stand.get(code, {})
             staat = r.get('status', 'Voorwaardelijk' if code in VOORWAARDELIJK else 'In wachtrij')
             link = f'{PAGINA}#{code if code in PROMPTS else code[0]}'
+            if code == 'E3' and staat == 'Bezig':
+                link = 'prompt-zeven-E3.html'
+                curve = STAND.parent/'E3'/'validatiecurve.jsonl'
+                if curve.exists():
+                    stap = json.loads(curve.read_text().splitlines()[-1])['stap']
+                    staat += f' · stap {stap}'
             if r.get('pagina'):
                 link = r['pagina']
             waarden = ''.join(f'<td>{escape(str(r.get(k, "")))}</td>' for k, _ in kolommen)
