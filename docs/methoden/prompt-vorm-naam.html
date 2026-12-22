@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/prompt-vorm-naam.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=qwen-route">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>Afdelingsnaam · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../meetresultaten.html">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+<header class="tutorial-title"><h1>Afdelingsnaam</h1>
+            <p>Qwen2.5 0,5B Instruct · 1.000 validatiemails · temperatuur 0</p></header>
+            <p>Zonder drempel koos Qwen 0 keer de juiste afdeling. Er waren 983 ongeldige antwoorden. Deze gaan naar handmatige beoordeling.</p>
+            <p>We vermenigvuldigen de kansen van de tokens die de afdelingsnaam bevatten. We laten maximaal 96 tokens toe. Bij de gekozen drempel van 36% gingen 0 mails automatisch naar de juiste afdeling. Het validatiecijfer is 0,00/10. Volledig handmatig verwerken scoort 0.</p>
+            <h2>De instructie</h2><div class="command"><pre><code>Kies de eerstvolgende actie bij de klantmail. Geef uitsluitend de afdelingsnaam.
+Klantenservice: algemene info of doorvragen bij onduidelijkheid of twee losstaande verzoeken.
+Nieuwe reparaties: nieuw bezoek aanvragen om een defect te verhelpen.
+Planning: een al geboekt bezoek afstemmen, wijzigen of annuleren.
+Nazorg: eerder reparatiewerk opnieuw beoordelen.
+Onderdelen: specifiek los onderdeel zoeken, bestellen, omruilen of navragen.
+Facturatie: een bestaande nota, betaling of terugbetaling behandelen.
+Voorbeelden
+Kan ik met pin betalen? Klantenservice
+Ik heb hulp nodig. Klantenservice
+Mijn droger draait niet meer, kan er iemand komen? Nieuwe reparaties
+De koelkast koelt niet, graag een monteur. Nieuwe reparaties
+Kan mijn afspraak naar maandag? Planning
+Hoe laat komt de monteur morgen? Planning
+Na de reparatie lekt hij weer. Nazorg
+De monteur is geweest maar de storing is terug. Nazorg
+Ik wil een losse deurveer kopen. Onderdelen
+Wanneer komt mijn bestelde filter? Onderdelen
+Ik heb de nota dubbel betaald. Facturatie
+Er staat een fout op mijn factuur. Facturatie</code></pre></div>
+            <p>Het onderwerp en de mailtekst volgen in een apart bericht. <a href="./#promptproeven">Vergelijk alle proeven</a>.</p>
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+</body>
+</html>
