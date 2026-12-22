@@ -13,6 +13,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("methode")
     parser.add_argument("--model", default="./basis")
+    parser.add_argument("--basisgewichten", type=Path)
     parser.add_argument("--uitvoer", type=Path, required=True)
     parser.add_argument("--poort", type=int, default=8000)
     parser.add_argument("--poortbestand", type=Path)

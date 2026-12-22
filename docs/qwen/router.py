@@ -64,7 +64,12 @@ def routeer(model, mail):
     return {"code": code, "score": score, "ms": round(duur_ms, 2)}
 
 
-def categorie(verwacht, gekozen, kenmerken):
+def categorie(verwacht, gekozen, kenmerken, handmatig=False):
+    if handmatig:
+        if gekozen == "handmatig_uitzoeken":
+            return "terecht_handmatig" if gekozen == verwacht else "onnodig_handmatig"
+        if gekozen == "klantenservice":
+            return "goed_klantenservice" if gekozen == verwacht else "verkeerde_klantenservice"
     if gekozen != "klantenservice":
         return "goed_specialist" if gekozen == verwacht else "verkeerde_specialist"
     if gekozen != verwacht:
@@ -72,19 +77,22 @@ def categorie(verwacht, gekozen, kenmerken):
     return "terecht_twijfel" if "twijfel" in kenmerken else "goed_klantenservice"
 
 
-def tel(records, voorstellen, drempel=0):
+def tel(records, voorstellen, drempel=0, *, handmatig=False):
     telling = Counter()
     resultaten = []
+    terugval = "handmatig_uitzoeken" if handmatig else "klantenservice"
     for mail, voorstel in zip(records, voorstellen, strict=True):
-        afdeling = AFDELINGEN.get(voorstel["code"], "klantenservice")
+        afdeling = AFDELINGEN.get(voorstel["code"], terugval)
         if voorstel["score"] < drempel / 100:
-            afdeling = "klantenservice"
-        groep = categorie(mail["afdeling"], afdeling, mail.get("kenmerken", []))
+            afdeling = terugval
+        groep = categorie(mail["afdeling"], afdeling, mail.get("kenmerken", []), handmatig)
         telling[groep] += 1
         resultaten.append({"id": mail["id"], "verwacht": mail["afdeling"],
                            "afdeling": afdeling, **voorstel})
-    fout = telling["verkeerde_specialist"] + telling["onnodig_klantenservice"]
-    foutpunten = 5 * telling["verkeerde_specialist"] + telling["onnodig_klantenservice"]
+    verkeerde_afdeling = telling["verkeerde_specialist"] + telling["verkeerde_klantenservice"]
+    onnodige_terugval = telling["onnodig_klantenservice"] + telling["onnodig_handmatig"]
+    fout = verkeerde_afdeling + onnodige_terugval
+    foutpunten = 5 * verkeerde_afdeling + onnodige_terugval
     return {
         "goed": len(records) - fout, "totaal": len(records), "aantallen": dict(telling),
         "ongeldige_codes": sum(r["code"] not in AFDELINGEN for r in resultaten),

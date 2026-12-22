@@ -129,8 +129,12 @@ class ZachtePrompt(nn.Module):
         return self.basis.model.embed_tokens.as_linear(self.verborgen(tokens))
 
 
-def bouw(pad, methode):
+def bouw(pad, methode, basisgewichten=None):
     model, tokenizer, config = load(pad, return_config=True)
+    if basisgewichten is not None:
+        if methode != "classificatielaag":
+            raise ValueError("Een bestaand checkpoint als basis is alleen bedoeld voor de classificatielaag.")
+        model.load_weights(list(mx.load(str(basisgewichten)).items()))
     if methode == "qlora":
         model, config = quantize_model(model, config, group_size=64, bits=4)
     model.freeze()
@@ -298,7 +302,7 @@ def trainen(args):
     mx.random.seed(ZAAD)
     np.random.seed(ZAAD)
     start = time.perf_counter()
-    model, tokenizer, _ = bouw(args.model, args.methode)
+    model, tokenizer, _ = bouw(args.model, args.methode, args.basisgewichten)
     valid_tokens = encodeer(tokenizer, valid)
     if args.methode == "classificatielaag":
         return train_kop(args, model, tokenizer, records, valid, valid_tokens, min_stappen, start)
@@ -402,7 +406,7 @@ def train_kop(args, model, tokenizer, records, valid, valid_tokens, min_stappen,
 
 
 def geladen(args):
-    model, tokenizer, config = bouw(args.model, args.methode)
+    model, tokenizer, config = bouw(args.model, args.methode, args.basisgewichten)
     beste = json.loads((args.uitvoer / "beste.json").read_text())
     if args.methode == "classificatielaag":
         kop = Classificatielaag(2 * model.args.hidden_size)
@@ -451,6 +455,7 @@ def main():
     parser.add_argument("actie", choices=("train", "exporteer"))
     parser.add_argument("methode", choices=METHODEN)
     parser.add_argument("--model", default="./basis")
+    parser.add_argument("--basisgewichten", type=Path)
     parser.add_argument("--trainmails", type=Path, default=Path("train-20000.jsonl"))
     parser.add_argument("--validatie", type=Path, default=Path("validatie.jsonl"))
     parser.add_argument("--uitvoer", type=Path, required=True)

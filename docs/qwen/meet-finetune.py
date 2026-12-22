@@ -18,7 +18,7 @@ MARKERINGEN = (
 
 def maak_verzoek(model, mail, route):
     if route == "lokaal":
-        return mail
+        return {"onderwerp": mail.get("onderwerp", ""), "mail": mail["mail"]}
     payload = verzoek(model, mail)
     if route == "ollama":
         return payload
@@ -56,6 +56,7 @@ def main():
     parser.add_argument("--validatie", type=Path, default=Path("validatie.jsonl"))
     parser.add_argument("--eindtest", type=Path, default=Path("eindtest.jsonl"))
     parser.add_argument("--poort", type=int, default=8000)
+    parser.add_argument("--handmatig", action="store_true")
     args = parser.parse_args()
     if args.actie == "verzoek":
         print(json.dumps(maak_verzoek(args.model, VOORBEELD, args.via), ensure_ascii=False))
@@ -65,9 +66,12 @@ def main():
     voorbeeld = route(VOORBEELD)
     valid = lees(args.validatie)
     voorstellen = [route(mail) for mail in valid]
+    tel_routes = partial(tel, handmatig=args.handmatig)
     def sleutel(p):
-        score = tel(valid, voorstellen, p)
-        return score["foutpunten"], score["aantallen"].get("verkeerde_specialist", 0), p
+        score = tel_routes(valid, voorstellen, p)
+        telling = score["aantallen"]
+        verkeerde_afdeling = telling.get("verkeerde_specialist", 0) + telling.get("verkeerde_klantenservice", 0)
+        return score["foutpunten"], verkeerde_afdeling, p
 
     drempel = min(range(101), key=sleutel)
     test = lees(args.eindtest)
@@ -75,10 +79,10 @@ def main():
     print(json.dumps({
         "model": args.model, "runtime": args.via, "voorbeeld": voorbeeld, "drempel": drempel,
         "validatie": {
-            "zonder_drempel": tel(valid, voorstellen),
-            "met_drempel": tel(valid, voorstellen, drempel),
+            "zonder_drempel": tel_routes(valid, voorstellen),
+            "met_drempel": tel_routes(valid, voorstellen, drempel),
         },
-        "zonder_drempel": tel(test, uitkomsten), "met_drempel": tel(test, uitkomsten, drempel),
+        "zonder_drempel": tel_routes(test, uitkomsten), "met_drempel": tel_routes(test, uitkomsten, drempel),
         "testduur_seconden": round(time.perf_counter() - start, 2),
     }, ensure_ascii=False, indent=2))
 

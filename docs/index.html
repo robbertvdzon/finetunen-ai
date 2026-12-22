@@ -91,6 +91,10 @@ F Facturatie: een bestaande nota, betaling of terugbetaling behandelen.</code></
           <div><strong>250 voor validatie</strong><p>Aparte mails om instellingen te beoordelen, zoals de drempel voor doorsturen.</p></div>
           <div><strong>300 voor de eindtest</strong><p>Mails die we apart houden om voor en na de training te vergelijken.</p></div>
         </div>
+        <h3>Waarom ik apart valideer en test</h3>
+        <p>Op de trainingsmails past de training de gewichten aan. Tijdens het trainen leg ik elke honderd stappen een versie naast de validatiemails. Daarmee kies ik welke versie ik bewaar. Ook de drempel kies ik met validatiemails. Die bepaalt bij welke modelscore ik de gekozen afdeling volg.</p>
+        <p>Stel dat 66% op de validatiemails wint doordat die drempel enkele verkeerde doorverwijzingen voorkomt. Bij andere mails kan 66% juist goede keuzes tegenhouden. Als ik het winnende cijfer van de validatieset als eindcijfer zou geven, kan het resultaat gunstiger lijken dan het op nieuwe mails is. Daarom zet ik de gekozen versie en drempel eerst vast en meet ik daarna het cijfer op een aparte eindtest.</p>
+        <p>In de grotere hermeting gebruik ik dezelfde opgeslagen versies. Op 1.000 validatiemails kies ik per versie de drempel opnieuw. Op 1.000 andere mails meet ik daarna de eindscore. Onder de drempel gaat een mail naar <strong>Handmatig uitzoeken</strong>. Klantenservice blijft een gewone bestemming voor mails die daar inhoudelijk thuishoren. <a href="methoden/">Bekijk de testwachtrij.</a></p>
         <h3>Een kijkje in de adapter die ik getraind heb</h3>
         <p>Hier zie je echte gewichten uit dit Qwen-model. Links rekent de vaste matrix met 896 invoerwaarden. Rechts brengt A diezelfde invoer terug tot acht tussenwaarden. B rekent daaruit de correctie. Onderaan komen beide routes samen. Dit gebeurt binnen het model, ruim voordat het de letter van de afdeling kiest.</p>
         <figure class="formula-figure">

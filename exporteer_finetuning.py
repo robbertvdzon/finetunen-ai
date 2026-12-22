@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 from textwrap import dedent
 
+from hermeet_finetuning import EXTRA_PROEF, WACHTRIJ, WERK_HERMETING
 from vergelijk_finetuning import LOKALE_SERVER, ROOT, WERK
 
 
@@ -52,8 +53,8 @@ def jsonbestand(pad):
     return json.loads(pad.read_text(encoding="utf-8")) if pad.is_file() else {}
 
 
-def lees_curve(methode):
-    pad = WERK / methode / "validatiecurve.jsonl"
+def lees_curve(methode, werk=WERK):
+    pad = werk / methode / "validatiecurve.jsonl"
     if not pad.is_file():
         return []
     # Tijdens actieve training kan de laatste regel nog onderweg zijn.
@@ -302,6 +303,81 @@ def methodepagina(methode, naam, uitleg, meting, status):
     (DOCS / f"{methode}.html").write_text(pagina(naam, inhoud, f"{methode}.html"), encoding="utf-8")
 
 
+def hermeting():
+    statussen = jsonbestand(WERK_HERMETING / "voortgang.json")
+    rijen = []
+    koppen = ("Proef", "Drempel", "Cijfer /10", "Goed naar specialist", "Goed naar Klantenservice",
+              "Terecht handmatig", "Verkeerde specialist", "Verkeerd naar Klantenservice",
+              "Onnodig handmatig", "Training", "Meetduur", "Status")
+    uitkomsten = ("goed_specialist", "goed_klantenservice", "terecht_handmatig",
+                  "verkeerde_specialist", "verkeerde_klantenservice", "onnodig_handmatig")
+    for methode in WACHTRIJ:
+        extra = methode == EXTRA_PROEF
+        naam = "Volledig gefinetunede Qwen + classificatielaag" if extra else METHODEN[methode][0]
+        pad = WERK_HERMETING / methode
+        meting = jsonbestand(pad / "meting.json")
+        training = jsonbestand(pad / "training.json")
+        status = "Klaar" if meting else statussen.get(methode, {}).get("status", "In wachtrij")
+        link = f"1000-{methode}.html"
+        gegevens = [""] * (len(koppen) - 2)
+        rapport = ""
+        if meting:
+            eindtest = meting["met_drempel"]
+            telling = eindtest["aantallen"]
+            validatie = meting["validatie"]["met_drempel"]
+            gegevens = [f'{meting["drempel"]}%', nummer(cijfer(eindtest), 2)]
+            gegevens.extend(str(telling.get(veld, 0)) for veld in uitkomsten)
+            gegevens.extend((tijd(training["seconden"]) if training else "Hergebruikt", tijd(meting["testduur_seconden"])))
+            details = "".join(f"<tr><th scope=\"row\">{kop}</th><td>{waarde}</td></tr>"
+                              for kop, waarde in zip(koppen[3:9], gegevens[2:8], strict=True))
+            aantal = f'{eindtest["totaal"]:,}'.replace(",", ".")
+            rapport = (
+                f'<section class="chapter"><h2>De eindtest</h2><p><strong>{gegevens[1]}/10</strong> '
+                f'op {aantal} mails met een drempel van {gegevens[0]}. '
+                f'Validatiecijfer {nummer(cijfer(validatie), 2)}/10. '
+                f'Gemeten via {escape(meting["runtime"])}. Validatie en eindtest duurden samen {gegevens[-1]}.</p>'
+                f'<table><tbody>{details}</tbody></table></section>'
+            )
+        if extra:
+            uitleg = (
+                '<p>We laden de gewichten van <a href="volledig.html">de volledig gefinetunede Qwen</a> en zetten ze vast. '
+                'Daarop trainen we een nieuwe classificatielaag met dezelfde 20.000 trainingsmails en kiezen we '
+                'het checkpoint op dezelfde 250 validatiemails als bij <a href="classificatielaag.html">de oorspronkelijke classificatielaag</a>. '
+                'De drempel en eindscore komen uit de grotere meetsets.</p>'
+            )
+            if training:
+                beste = jsonbestand(pad / "beste.json")
+                grafiek_kop = grafiek(lees_curve(methode, WERK_HERMETING), beste, training)
+                uitleg += f'<section class="chapter"><h2>Validatie van de classificatielaag</h2>{grafiek_kop}</section>'
+        else:
+            uitleg = f'<p>Deze hermeting gebruikt de opgeslagen modelversie van <a href="{methode}.html">de oorspronkelijke proef</a>.</p>'
+        uitleg += '<p>Een voorspelling onder de drempel gaat naar Handmatig uitzoeken.</p>'
+        inhoud = (f'<header class="tutorial-title"><h1>{escape(naam)}</h1>'
+                  f'<p>Hermeting op 1.000 validatiemails en 1.000 eindtestmails · {escape(status)}</p></header>'
+                  f'{uitleg}{rapport}')
+        (DOCS / link).write_text(pagina(naam, inhoud, link), encoding="utf-8")
+        rijen.append(f'<tr><th scope="row"><a href="{link}">{escape(naam)}</a></th>'
+                     + "".join(f"<td>{escape(cel)}</td>" for cel in (*gegevens, status)) + "</tr>")
+    return f'''
+    <section class="chapter">
+      <h2>Wachtrij voor de grotere meetsets</h2>
+      <p>Elke versie krijgt dezelfde 1.000 validatiemails en 1.000 eindtestmails. De oorspronkelijke checkpoints blijven vast.
+      Lage modelscores gaan naar Handmatig uitzoeken. Een verkeerde automatische bestemming kost vijf foutpunten.
+      Onnodig handmatig werk kost één punt. De meetduur omvat validatie en eindtest.</p>
+      <p><a href="../qwen/data/validatie-1000.jsonl">Validatiemails downloaden</a> ·
+      <a href="../qwen/data/eindtest-1000.jsonl">Eindtestmails downloaden</a></p>
+      <div class="table-frame results" role="region" aria-label="Wachtrij voor de grotere meetsets" tabindex="0">
+        <table>
+          <thead><tr>{"".join(f'<th scope="col">{kop}</th>' for kop in koppen)}</tr></thead>
+          <tbody>
+{chr(10).join(rijen)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+'''
+
+
 def hoofd():
     DOCS.mkdir(parents=True, exist_ok=True)
     statussen = jsonbestand(WERK / "voortgang.json")
@@ -334,12 +410,12 @@ def hoofd():
     tabel = "\n".join(rijen)
     inhoud = f'''
     <header class="tutorial-title">
-      <h1>Finetunemethoden vergeleken</h1>
+      <h1>Testwachtrij voor de finetunemethoden</h1>
       <p>Dezelfde 20.000 trainingsmails, 250 validatiemails en 300 eindtestmails voor het e-mailfilter. De nulmeting gebruikt alleen de bestaande prompt.</p>
       <p><a href="voorbereiden.html">Zet de bestanden klaar en speel de proeven zelf na.</a></p>
     </header>
     <section class="chapter">
-      <h2>Resultaten per proef</h2>
+      <h2>Oorspronkelijke proeven</h2>
       <p>Elke verkeerde specialist kost vijf foutpunten. Onnodig werk bij Klantenservice kost één punt. De score is 10 × (1 − foutpunten ÷ maximaal mogelijke foutpunten). Kijk ook naar het aantal verkeerde specialisten.</p>
       <p>Met batches van acht duurt één ronde 2.500 stappen. We valideren iedere 100 stappen en stoppen na vijf controles zonder verbetering nadat minstens één ronde doorlopen is. De beste versie komt uit de validatie. Het cijfer hieronder is van de aparte eindtest.</p>
       <div class="table-frame results" role="region" aria-label="Finetuningproeven op de eindtest" tabindex="0">
@@ -351,8 +427,8 @@ def hoofd():
           </tbody>
         </table>
       </div>
-    </section>'''
-    (DOCS / "index.html").write_text(pagina("Finetunemethoden vergeleken", inhoud, ""), encoding="utf-8")
+    </section>{hermeting()}'''
+    (DOCS / "index.html").write_text(pagina("Testwachtrij voor de finetunemethoden", inhoud, ""), encoding="utf-8")
     inhoud = (
         '<header class="tutorial-title"><h1>Bereid de vergelijking voor</h1>'
         '<p>De training in MLX LM draait op Apple Silicon. Installeer uv en Ollama en open de Ollama-app. De opdrachten maken een lege map met model, mails en scripts.</p></header>'

@@ -45,9 +45,13 @@ def wacht_op_pid(pid):
         time.sleep(12)
 
 
-def meet(model, pad, via, log, *, poort=8000):
+def meet(model, pad, via, log, *, poort=8000, handmatig=False):
+    achtervoegsel = "-1000" if handmatig else ""
     command = python("meet-finetune.py", "meten", model, "--via", via,
-                     "--validatie", DATA / "validatie.jsonl", "--eindtest", DATA / "eindtest.jsonl", "--poort", poort)
+                     "--validatie", DATA / f"validatie{achtervoegsel}.jsonl",
+                     "--eindtest", DATA / f"eindtest{achtervoegsel}.jsonl", "--poort", poort)
+    if handmatig:
+        command.append("--handmatig")
     tijdelijk = pad / "meting.tmp"
     with tijdelijk.open("w", encoding="utf-8") as file:
         subprocess.run(command, cwd=ROOT, stdout=file, stderr=log, check=True)
@@ -55,12 +59,15 @@ def meet(model, pad, via, log, *, poort=8000):
     tijdelijk.replace(pad / "meting.json")
 
 
-def meet_server(methode, model, pad, log):
+def meet_server(methode, model, pad, log, *, meting_pad=None, basisgewichten=None, handmatig=False):
     poortbestand = pad / "poort.txt"
     poortbestand.unlink(missing_ok=True)
+    command = python("serve-finetune.py", methode, "--model", model, "--uitvoer", pad,
+                     "--poort", 0, "--poortbestand", poortbestand)
+    if basisgewichten is not None:
+        command.extend(("--basisgewichten", str(basisgewichten)))
     server = subprocess.Popen(
-        python("serve-finetune.py", methode, "--model", model, "--uitvoer", pad,
-               "--poort", 0, "--poortbestand", poortbestand),
+        command,
         cwd=ROOT, stdout=log, stderr=log,
     )
     try:
@@ -77,7 +84,7 @@ def meet_server(methode, model, pad, log):
             time.sleep(.5)
         else:
             raise TimeoutError("De lokale modelserver is nog niet bereikbaar.")
-        meet(methode, pad, "lokaal", log, poort=poort)
+        meet(methode, meting_pad or pad, "lokaal", log, poort=poort, handmatig=handmatig)
     finally:
         if server.poll() is None:
             server.terminate()

@@ -135,8 +135,9 @@ def stijl_toepassen(kern, context, stijl, split, rng):
     return f"hallo, {kern}  \n\n{context}  alvast bedankt!"
 
 
-def maak_mail(split, afdeling, index, stijl, rng):
-    template = SCENARIOS[split][afdeling][index]
+def maak_mail(split, afdeling, index, stijl, rng, *, template=None):
+    if template is None:
+        template = SCENARIOS[split][afdeling][index]
     apparaat, storing, onderdeel = rng.choice(APPARATEN[split])
     moment, alternatief = rng.sample(TIJDEN[split], 2)
     waarden = {
