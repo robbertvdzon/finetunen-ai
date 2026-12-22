@@ -40,21 +40,32 @@
         <p>Tijdens <strong>inferentie</strong> zet de tokenizer de prompt om in tokens. Het model gebruikt zijn gewichten om op basis van die tokens scores voor het volgende token te berekenen. Na elke stap wordt het gekozen token aan de context toegevoegd. De gewichten blijven tijdens inferentie ongewijzigd.</p>
         <p>Bij <strong>fine-tuning</strong> geef je een bestaand model extra voorbeelden van een taak. Ieder voorbeeld bevat de invoer én het antwoord dat je wilt zien. De trainingssoftware vergelijkt wat het model voorspelt met dat voorbeeldantwoord. Hoe minder kans het model aan het gewenste antwoord geeft, hoe groter de fout. De training past gewichten in kleine stapjes aan en bewaart de nieuwe waarden voor volgende keer.</p>
 
-        <h3>Welke gewichten train je?</h3>
-        <p>Bij <strong>volledig finetunen</strong> kan de training alle bestaande gewichten van het model aanpassen. Je kunt ook <strong>een deel van het model trainen</strong>, bijvoorbeeld alleen de laatste lagen. Dan blijven de gewichten in de andere lagen vaststaan.</p>
-        <p><strong>LoRA</strong> laat alle bestaande gewichten vaststaan en traint kleine extra matrices. Voor dit experiment op mijn Mac kies ik die aanpak omdat ik maar weinig gewichten hoef te trainen en de aanpassingen in een apart bestand kan bewaren.</p>
+        <h3>Manieren om een model te finetunen</h3>
+        <p>Bij het finetunen kun je kiezen welke gewichten je laat veranderen. Dit zijn de belangrijkste aanpakken.</p>
+        <ul class="use-cases">
+          <li><strong>Volledig finetunen.</strong> Je traint alle bestaande gewichten van het model verder.</li>
+          <li><strong>Een deel van het model finetunen.</strong> Je traint bijvoorbeeld alleen de laatste lagen. Je kunt ook heel gericht alleen de bias-termen trainen, zoals bij <a href="https://aclanthology.org/2022.acl-short.1/">BitFit</a>.</li>
+          <li><strong>Alleen een taaklaag trainen.</strong> Het basismodel zet de invoer om in getallen. Je traint daarbovenop bijvoorbeeld een classificatielaag die een van zes afdelingen kiest.</li>
+          <li><strong>Extra adapterlagen trainen.</strong> Je voegt kleine lagen toe tussen de bestaande lagen. De training past alleen die nieuwe lagen aan. <a href="https://arxiv.org/abs/1902.00751">Publicatie over adapterlagen</a></li>
+          <li><strong>LoRA.</strong> Je traint kleine matrices naast bestaande gewichtsmatrices. Die voegen een geleerde correctie toe aan de berekening. <a href="https://arxiv.org/abs/2106.09685">LoRA-publicatie</a></li>
+          <li><strong>Tussenuitkomsten schalen.</strong> Bij een methode als IA³ leer je vermenigvuldigingsfactoren voor bepaalde waarden binnen het model. <a href="https://arxiv.org/abs/2205.05638">IA³-publicatie</a></li>
+          <li><strong>Een zachte prompt trainen.</strong> Bij <em>prompt tuning</em> en <em>prefix tuning</em> leert de training extra invoerwaarden die het vaste model sturen. Die waarden worden als getallen opgeslagen. <a href="https://huggingface.co/docs/peft/main/conceptual_guides/prompting">Uitleg over zachte prompts</a></li>
+        </ul>
+        <p><strong>QLoRA</strong> is een variant waarbij je de LoRA-matrices traint met een basismodel waarvan de vaste gewichten in 4 bits zijn opgeslagen. Zo neemt het basismodel tijdens de training minder geheugen in. <a href="https://arxiv.org/abs/2305.14314">QLoRA-publicatie</a></p>
+        <p>Je kiest ook waarop je traint. Je kunt een model verder laten oefenen op tekst uit een bepaald vakgebied, voorbeelden met gewenste antwoorden geven, of trainen op voorkeuren tussen antwoorden. In deze proef gebruiken we voorbeelden met het juiste antwoord. Dat heet <strong>supervised fine-tuning</strong>. <a href="https://arxiv.org/abs/2305.18290">Voorbeeld van trainen op voorkeuren</a></p>
+        <p><strong>Wij gebruiken LoRA.</strong> Bij Qwen trainen we kleine matrices in de laatste vier blokken. Dat vraagt minder trainbare gewichten dan het hele model verder trainen. Ik kan de geleerde correcties bovendien apart bewaren als adapter.</p>
 
         <h3>LoRA leert een kleine correctie</h3>
         <p>Een gewichtstabel heet ook een <strong>matrix</strong>. Bij de trainingsmethode <strong>LoRA</strong> laat je de oorspronkelijke tabellen staan. Bij sommige berekeningen voeg je twee kleine tabellen toe, A en B. A vat de invoer samen in een paar tussenwaarden. B gebruikt die om uit te rekenen hoeveel er bij de oorspronkelijke uitkomst moet. Alleen de toegevoegde tabellen worden in deze proef getraind.</p>
         <p>De <strong>adapter</strong> is wat je van die training bewaart. Het gewichtenbestand bevat de getallen van A en B, en een configuratiebestand vertelt waar ze in het oorspronkelijke model horen. Om het getrainde model te gebruiken heb je die oorspronkelijke gewichten ook nodig. Je kunt beide bij het laden combineren of de correcties vooraf in de modelbestanden verwerken. In dit experiment verzorgt <strong>MLX LM</strong> de training en laad ik het samengevoegde model daarna in Ollama.</p>
       </section>
       <section id="praktijk" class="chapter">
-        <h2>Het experiment bij de reparatiedienst</h2>
+        <h2>Use case: e-mailverkeer naar de goede afdeling sturen bij een reparatiedienst</h2>
         <div class="customer-brief">
-          <blockquote>Onze mailrouter draait al lokaal. Hij stuurt nog veel berichten naar de verkeerde afdeling. Kunnen we hem verbeteren met voorbeelden van hoe wij de mails zelf zouden indelen?</blockquote>
+          <blockquote>We hebben een lokaal e-mailfilter dat binnenkomende berichten automatisch doorstuurt naar een afdeling. Er belanden nog veel mails op de verkeerde plek. Kunnen we het filter verbeteren met voorbeelden van hoe wij de mails zelf zouden indelen?</blockquote>
           <p>Vraag van de fictieve opdrachtgever</p>
         </div>
-        <p>De reparatiedienst heeft één inbox voor zes afdelingen. De software geeft het onderwerp en de tekst van een mail aan Qwen. Het model antwoordt met één letter van A tot en met F. De software vertaalt die letter naar een afdeling. Zo staat C voor Planning.</p>
+        <p>De reparatiedienst heeft één inbox voor zes afdelingen. Het e-mailfilter geeft het onderwerp en de tekst van een mail aan Qwen. Het model antwoordt met één letter van A tot en met F. De software vertaalt die letter naar een afdeling. Zo staat C voor Planning.</p>
         <p>Bij de eerste meting komen slechts <strong>49 van de 300 mails</strong> bij de juiste afdeling terecht. Het woord ‘droger’ zegt bijvoorbeeld weinig over wat de klant wil. Een verzoek om een bezoek te boeken, een afspraak te verzetten en een rekening te corrigeren kan allemaal over dezelfde droger gaan.</p>
         <figure class="workflow-figure">
           <img src="assets/afdelingen.webp" alt="Eén inbox komt uit bij zes afdelingen: Klantenservice, Nieuwe reparaties, Planning, Nazorg, Onderdelen en Facturatie." width="1752" height="897" loading="lazy">
@@ -62,7 +73,7 @@
         </figure>
 
         <h3 id="modelkeuze">Het model en de exacte prompt</h3>
-        <p>Voor de bestaande router gebruik ik <strong>Qwen2.5 0,5B Instruct</strong>. Dat is een klein model dat op mijn Mac vlot genoeg draait om beide varianten op honderden afzonderlijke mails te testen. Het basis- en het getrainde model krijgen precies dezelfde instructie. Het onderwerp en de mailtekst volgen in een apart bericht. <a href="https://ollama.com/library/qwen2.5:0.5b">Qwen2.5 in de Ollama-bibliotheek</a></p>
+        <p>Voor het bestaande filter gebruik ik <strong>Qwen2.5 0,5B Instruct</strong>. Dat is een klein model dat op mijn Mac vlot genoeg draait om beide varianten op honderden afzonderlijke mails te testen. Het basis- en het getrainde model krijgen precies dezelfde instructie. Het onderwerp en de mailtekst volgen in een apart bericht. <a href="https://ollama.com/library/qwen2.5:0.5b">Qwen2.5 in de Ollama-bibliotheek</a></p>
         <div class="command"><pre><code>Kies de eerstvolgende actie bij de klantmail. Antwoord met één letter.
 A Klantenservice: algemene info of doorvragen bij onduidelijkheid of twee losstaande verzoeken.
 B Nieuwe reparaties: nieuw bezoek aanvragen om een defect te verhelpen.
@@ -73,7 +84,7 @@ F Facturatie: een bestaande nota, betaling of terugbetaling behandelen.</code></
       </section>
 
       <section id="training" class="chapter">
-        <h2>Hoe ik de router verder laat oefenen</h2>
+        <h2>Hoe ik het model van het filter verder train</h2>
         <p>Een trainingsvoorbeeld bevat de prompt, een mail en de juiste letter als antwoord. Ik maak bewust voorbeelden waarbij het apparaat en het defect hetzelfde blijven, terwijl de vraag van de klant wisselt. Zo kan het model oefenen op het verschil tussen een eerste bezoek boeken en een al geplande afspraak verplaatsen. Voor deze proef gebruik ik de adapter die na 250 trainingsstappen is opgeslagen.</p>
         <div class="data-grid">
           <div><strong>4.200 voor training</strong><p>De voorbeelden waarmee MLX LM de LoRA-gewichten bijstelt.</p></div>
@@ -118,7 +129,7 @@ F Facturatie: een bestaande nota, betaling of terugbetaling behandelen.</code></
           <img src="assets/mailrouter.webp" alt="Een afspraakverzoek gaat via het lokale model naar Planning. Een twijfelgeval gaat naar Klantenservice." width="1752" height="897" loading="lazy">
           <figcaption>Bij een duidelijke afspraakvraag wil de reparatiedienst de mail automatisch naar Planning sturen. Bij twijfel moet Klantenservice de vraag kunnen oppakken.</figcaption>
         </figure>
-        <p>Een verkeerde doorverwijzing kost extra herstelwerk. Daarom heb ik ook gekeken of het model alleen zijn stelligste antwoorden kon doorsturen. De foutkostenregel koos op de validatieset een drempel van 100%. In de eindtest ging daardoor alles naar Klantenservice. Mijn conclusie voor deze router is dat de training de eerste keuze duidelijk verbetert. Om mails automatisch door te sturen, moet ik nog een betrouwbare manier vinden om twijfelgevallen te herkennen. <a href="meetresultaten.html">Bekijk alle cijfers en de meetmethode.</a></p>
+        <p>Een verkeerde doorverwijzing kost extra herstelwerk. Daarom heb ik ook gekeken of het model alleen zijn stelligste antwoorden kon doorsturen. De foutkostenregel koos op de validatieset een drempel van 100%. In de eindtest ging daardoor alles naar Klantenservice. Mijn conclusie voor dit e-mailfilter is dat de training de eerste keuze duidelijk verbetert. Om mails automatisch door te sturen, moet ik nog een betrouwbare manier vinden om twijfelgevallen te herkennen. <a href="meetresultaten.html">Bekijk alle cijfers en de meetmethode.</a></p>
       </section>
 
       <section id="zelf-doen" class="chapter">
