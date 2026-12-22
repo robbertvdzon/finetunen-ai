@@ -132,20 +132,20 @@ Kies het juiste trefwoord uit de lijst.</code></pre></div>
       <section id="resultaten" class="chapter">
         <!-- lora-resultaten -->
         <h2>Voorlopige resultaten</h2>
-        <p>Ik heb 2.500 stappen getraind. Bij stap 1.100 koos Qwen op de validatiemails het vaakst de juiste afdeling. Die versie heb ik bewaard. Voor deze tussenstand vergelijk ik Qwen vóór en na het finetunen op dezelfde 935 validatiemails. Ik gebruik in beide gevallen precies dezelfde instructie. Per mail kijk ik of Qwen meteen de juiste afdeling kiest. De training begon met 935 beoordeelbare mails. Voor de volgende meting heb ik daar 65 nieuwe mails met een duidelijke bestemming aan toegevoegd.</p>
+        <p>Ik heb 2.500 stappen getraind. Bij stap 1.100 koos Qwen op de validatiemails het vaakst de juiste afdeling. Die versie heb ik bewaard. Voor deze tussenstand vergelijk ik Qwen vóór en na het finetunen op dezelfde 1.000 validatiemails. Ik gebruik in beide gevallen precies dezelfde instructie. Per mail kijk ik of Qwen meteen de juiste afdeling kiest.</p>
         <div class="table-frame results" role="region" aria-label="Qwen voor en na LoRA" tabindex="0">
           <table>
-            <caption>Validatie op 935 mails met één juiste afdeling</caption>
+            <caption>Validatie op 1.000 mails met één juiste afdeling</caption>
             <thead><tr><th scope="col">Resultaat</th><th scope="col">Zonder finetuning</th><th scope="col">Met LoRA</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Juiste afdeling</th><td>269</td><td>752</td></tr>
-              <tr><th scope="row">Verkeerde afdeling</th><td>666</td><td>183</td></tr>
-              <tr><th scope="row">Percentage correct</th><td><strong>28,8%</strong></td><td><strong>80,4%</strong></td></tr>
-              <tr><th scope="row">Totaal</th><td>935</td><td>935</td></tr>
+              <tr><th scope="row">Juiste afdeling</th><td>285</td><td>801</td></tr>
+              <tr><th scope="row">Verkeerde afdeling</th><td>715</td><td>199</td></tr>
+              <tr><th scope="row">Percentage correct</th><td><strong>28,5%</strong></td><td><strong>80,1%</strong></td></tr>
+              <tr><th scope="row">Totaal</th><td>1.000</td><td>1.000</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Met LoRA koos Qwen bij <strong>483 mails meer</strong> de juiste afdeling. Met de validatiemails kies ik welke versie ik bewaar. Daardoor kan de score op die mails extra gunstig uitvallen. De definitieve vergelijking volgt op 1.000 aparte eindtestmails.</p>
+        <p>Met LoRA koos Qwen bij <strong>516 mails meer</strong> de juiste afdeling. Met de validatiemails kies ik welke versie ik bewaar. Daardoor kan de score op die mails extra gunstig uitvallen. De definitieve vergelijking volgt op 1.000 aparte eindtestmails.</p>
         <p><a href="methoden/prompt-zeven-E3.html">Bekijk de trainingsgrafiek</a></p>
         <!-- einde-lora-resultaten -->
       </section>
