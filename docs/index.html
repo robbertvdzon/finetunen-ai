@@ -131,22 +131,22 @@ Kies het juiste trefwoord uit de lijst.</code></pre></div>
       </section>
       <section id="resultaten" class="chapter">
         <!-- lora-resultaten -->
-        <h2>Voorlopige resultaten</h2>
-        <p>Ik heb 2.500 stappen getraind. Bij stap 1.100 koos Qwen op de validatiemails het vaakst de juiste afdeling. Die versie heb ik bewaard. Voor deze tussenstand vergelijk ik Qwen vóór en na het finetunen op dezelfde 1.000 validatiemails. Ik gebruik in beide gevallen precies dezelfde instructie. Per mail kijk ik of Qwen meteen de juiste afdeling kiest.</p>
+        <h2>Testresultaten</h2>
+        <p>Ik heb 2.500 stappen getraind. Bij stap 1.100 koos Qwen op de validatiemails het vaakst de juiste afdeling. Die versie heb ik bewaard. Voor de eindtest heb ik beide versies van Qwen dezelfde 1.000 nieuwe mails voorgelegd. Het enige verschil is de LoRA-adapter. De instructie, het onderwerp en de tekst van elke mail zijn gelijk. Iedere mail telt één keer mee.</p>
         <div class="table-frame results" role="region" aria-label="Qwen voor en na LoRA" tabindex="0">
           <table>
-            <caption>Validatie op 1.000 mails met één juiste afdeling</caption>
+            <caption>Eindtest op 1.000 mails met één juiste afdeling</caption>
             <thead><tr><th scope="col">Resultaat</th><th scope="col">Zonder finetuning</th><th scope="col">Met LoRA</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Juiste afdeling</th><td>285</td><td>801</td></tr>
-              <tr><th scope="row">Verkeerde afdeling</th><td>715</td><td>199</td></tr>
-              <tr><th scope="row">Percentage correct</th><td><strong>28,5%</strong></td><td><strong>80,1%</strong></td></tr>
+              <tr><th scope="row">Juiste afdeling</th><td>279</td><td>732</td></tr>
+              <tr><th scope="row">Verkeerde afdeling</th><td>721</td><td>268</td></tr>
+              <tr><th scope="row">Percentage correct</th><td><strong>27,9%</strong></td><td><strong>73,2%</strong></td></tr>
               <tr><th scope="row">Totaal</th><td>1.000</td><td>1.000</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Met LoRA koos Qwen bij <strong>516 mails meer</strong> de juiste afdeling. Met de validatiemails kies ik welke versie ik bewaar. Daardoor kan de score op die mails extra gunstig uitvallen. De definitieve vergelijking volgt op 1.000 aparte eindtestmails.</p>
-        <p><a href="methoden/prompt-zeven-E3.html">Bekijk de trainingsgrafiek</a></p>
+        <p>Met LoRA koos Qwen bij <strong>453 mails meer</strong> de juiste afdeling. Ook met de adapter koos Qwen bij 268 mails de verkeerde afdeling. De mails zijn synthetisch. Voordat ik dit filter bij een reparatiedienst zou inzetten, zou ik dezelfde vergelijking doen met echte, nagekeken klantmails.</p>
+        <p><a href="methoden/prompt-zeven-F2.html">Eindtest zonder LoRA</a> · <a href="methoden/prompt-zeven-F5.html">Eindtest met LoRA</a></p>
         <!-- einde-lora-resultaten -->
       </section>
       <section id="wanneer" class="chapter">
