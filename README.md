@@ -38,7 +38,7 @@ Draai `python3 maak_dataset.py` vanuit deze repo. Het script gebruikt een vaste 
 
 ## Artikel en leesbare tabellen
 
-Lees [Een betere mailrouter met fine-tuning](https://robbertvdzon.github.io/reparatiedienst-ai/qwen/) voor de uitleg en de zelfstudie vanaf een lege map. De [eerste proef met generatieve modellen](https://robbertvdzon.github.io/reparatiedienst-ai/) linkt naar de doorzoekbare dataset. De bronbestanden van de site staan in [docs](docs/). De tabellen zijn ook beschikbaar als platte UTF-8-tekst met tabs tussen de kolommen.
+Lees [Fine-tunen op je eigen computer](https://robbertvdzon.github.io/reparatiedienst-ai/) voor het artikel en [Zelf aan de slag](https://robbertvdzon.github.io/reparatiedienst-ai/zelf-aan-de-slag.html) voor de stappen en voorbeeldmails. De [eerste proef met generatieve modellen](https://robbertvdzon.github.io/reparatiedienst-ai/eerste-proef.html) blijft als archief beschikbaar. De tabellen zijn ook beschikbaar als platte UTF-8-tekst met tabs tussen de kolommen.
 
 - [Training als TSV](docs/data/train.tsv)
 - [Validatie als TSV](docs/data/validatie.tsv)

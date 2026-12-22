@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="De foutmetingen en snelheid van dezelfde lokale Qwen-mailrouter vóór en na LoRA.">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/meetresultaten.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="qwen/artikel.css">
+  <title>Meetresultaten · Qwen in Ollama</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="./"><span aria-hidden="true">RZ</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="./">Artikel</a>
+      <a href="zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="meetresultaten.html" aria-current="page">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+    <header class="tutorial-title">
+      <h1>De Ollama-meting<span>.</span></h1>
+      <p>Dezelfde Qwen2.5 0,5B, dezelfde prompt, dezelfde 300 eindtestmails. Het verschil tussen de twee modellen is de getrainde LoRA-correctie.</p>
+    </header>
+    <section class="chapter">
+      <h2>De eerste keuze van het model</h2>
+        <div class="table-frame results" tabindex="0" role="region" aria-label="Routes zonder drempel">
+          <table>
+            <caption>Dezelfde 300 eindtestmails per variant.</caption>
+            <thead><tr><th scope="col">Uitkomst</th><th scope="col">Qwen vóór LoRA</th><th scope="col">Qwen na LoRA</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Goed naar een specialist</th><td>49 (16,3%)</td><td>178 (59,3%)</td></tr>
+              <tr><th scope="row">Terecht naar Klantenservice, gewone klantvraag</th><td>0 (0,0%)</td><td>6 (2,0%)</td></tr>
+              <tr><th scope="row">Terecht naar Klantenservice, onduidelijk of meerdere vragen</th><td>0 (0,0%)</td><td>1 (0,3%)</td></tr>
+              <tr><th scope="row">Naar een verkeerde specialist</th><td>249 (83,0%)</td><td>115 (38,3%)</td></tr>
+              <tr><th scope="row">Onnodig naar Klantenservice</th><td>2 (0,7%)</td><td>0 (0,0%)</td></tr>
+              <tr><th scope="row">Alle juiste routes</th><td>49 / 300</td><td>185 / 300</td></tr>
+              <tr><th scope="row">Foutpunten per 100 mails</th><td>415,7</td><td>191,7</td></tr>
+              <tr><th scope="row">Mediane REST-tijd per mail</th><td>25,6 ms</td><td>25,9 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+    </section>
+    <section class="chapter">
+      <h2>De proef met een drempel</h2>
+      <p>Voor een verkeerde specialist rekenen we vijf foutpunten. Voor onnodig werk bij Klantenservice rekenen we één punt. We proberen op 250 aparte validatiemails drempels van 0% tot 100% en kiezen de drempel met de minste foutpunten. Onder die drempel gaat de mail naar Klantenservice. Daarna gebruiken we die keuze op de eindtest.</p>
+        <div class="table-frame results" tabindex="0" role="region" aria-label="Routes met drempel">
+          <table>
+            <caption>Dezelfde 300 eindtestmails per variant.</caption>
+            <thead><tr><th scope="col">Uitkomst</th><th scope="col">Qwen vóór LoRA</th><th scope="col">Qwen na LoRA</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Goed naar een specialist</th><td>1 (0,3%)</td><td>0 (0,0%)</td></tr>
+              <tr><th scope="row">Terecht naar Klantenservice, gewone klantvraag</th><td>32 (10,7%)</td><td>32 (10,7%)</td></tr>
+              <tr><th scope="row">Terecht naar Klantenservice, onduidelijk of meerdere vragen</th><td>18 (6,0%)</td><td>18 (6,0%)</td></tr>
+              <tr><th scope="row">Naar een verkeerde specialist</th><td>0 (0,0%)</td><td>0 (0,0%)</td></tr>
+              <tr><th scope="row">Onnodig naar Klantenservice</th><td>249 (83,0%)</td><td>250 (83,3%)</td></tr>
+              <tr><th scope="row">Alle juiste routes</th><td>51 / 300</td><td>50 / 300</td></tr>
+              <tr><th scope="row">Foutpunten per 100 mails</th><td>83,0</td><td>83,3</td></tr>
+              <tr><th scope="row">Drempel gekozen op 250 validatiemails</th><td>64%</td><td>100%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      <p>De score is de kans die Qwen aan het uitgeschreven antwoordtoken geeft. Die kans zegt hoeveel voorkeur het model aan die letter geeft. Je kunt er zonder kalibratie geen betrouwbaarheid voor de afdelingskeuze uit afleiden. In deze proef levert de drempel daardoor nauwelijks automatische routering op.</p>
+    </section>
+    <section class="chapter">
+      <h2>Hoe is gemeten?</h2>
+      <ul class="method-list">
+        <li>Apple M1 Max met Ollama 0.40.21. Beide varianten zijn geïmporteerd als F16 GGUF, ongeveer 994 MB per modelbestand. Ollama rapporteerde ongeveer 1,1 GB voor het geladen model bij een context van 2.048 tokens.</li>
+        <li>Per mail sturen we één REST-request naar <code>/api/chat</code> met temperatuur 0 en maximaal één uitvoertoken. Een andere uitvoer dan A tot en met F zou naar Klantenservice gaan. Beide versies gaven in deze eindtest steeds een geldige letter.</li>
+        <li>De tijd is de mediaan van 300 aparte lokale REST-calls per model. De eerste opwarmcall telt niet mee.</li>
+        <li>De meting gebruikt het bestaande checkpoint na 250 trainingsupdates. De validatie- en eindtestset zijn gescheiden van de trainingsset.</li>
+      </ul>
+      <p><a href="zelf-aan-de-slag.html">Herhaal de meting zelf.</a> De <a href="robbert/resultaten.html">eerdere vergelijking van achttien modelvarianten</a> gebruikte andere uitvoeromgevingen.</p>
+    </section>
+  </main>
+  <footer class="wrap footer">
+    <span>Robbert van der Zon</span>
+    <a href="eerste-proef.html">Eerdere proef met lokale modellen ↗</a>
+  </footer>
+</body>
+</html>

@@ -36,6 +36,11 @@ button, summary { cursor: pointer; }
 }
 nav { display: flex; gap: 1.4rem; align-items: center; }
 nav a:hover { text-decoration: underline; }
+nav a[aria-current="page"] {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: .27em;
+}
 .hero {
   display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.12fr);
   gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-block: 4.5rem 3.5rem;
