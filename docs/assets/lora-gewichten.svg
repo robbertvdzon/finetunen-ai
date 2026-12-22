@@ -1,242 +1,215 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1128" viewBox="0 0 1100 1128" role="img" aria-labelledby="titel beschrijving">
-<title id="titel">De echte LoRA-matrices voor het token maandag</title>
-<desc id="beschrijving">De vaste gewichtsmatrix W en de getrainde matrix A krijgen dezelfde tokeninvoer. Matrix A berekent acht waarden die naar de getrainde matrix B gaan. Rij 2 van B levert de correctie voor uitgang 2. De oorspronkelijke waarde 0,8434 plus de correctie 0,3699 geeft 1,2133.</desc>
-<style>text{font-family:system-ui,-apple-system,sans-serif;fill:#162f3d;dominant-baseline:middle}.num{font-family:Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}.blue{fill:#155780}.green{fill:#006258}.mute{fill:#52656b}.rust{fill:#873b18}.white{fill:#fff}</style>
-<rect x="0" y="0" width="1100" height="1128" rx="22" fill="#fffdf7"/>
-<text x="550" y="44" font-size="34" font-weight="780" class="" text-anchor="middle">Hoe LoRA één berekening aanpast</text>
-<text x="550" y="80" font-size="18" font-weight="560" class="mute" text-anchor="middle">Echte gewichten uit RobBERT-2023 • queryberekening in het laatste encoderblok</text>
-<rect x="32" y="107" width="300" height="72" rx="12" fill="#dfedf7"/>
-<text x="182" y="129" font-size="16" font-weight="600" class="" text-anchor="middle">Inkomende mail</text>
-<text x="182" y="156" font-size="23" font-weight="750" class="" text-anchor="middle">Afspraak verplaatsen</text>
-<rect x="400" y="107" width="300" height="72" rx="12" fill="#dfedf7"/>
-<text x="550" y="129" font-size="16" font-weight="600" class="" text-anchor="middle">Gevolgd token</text>
-<text x="550" y="156" font-size="23" font-weight="750" class="" text-anchor="middle">maandag</text>
-<rect x="768" y="107" width="300" height="72" rx="12" fill="#d1eee1"/>
-<text x="918" y="129" font-size="16" font-weight="600" class="" text-anchor="middle">Invoer voor deze matrix</text>
-<text x="918" y="156" font-size="23" font-weight="750" class="" text-anchor="middle">768 getallen</text>
-<text x="366" y="143" font-size="26" font-weight="750" class="" text-anchor="middle">→</text>
-<text x="734" y="143" font-size="26" font-weight="750" class="" text-anchor="middle">→</text>
-<text x="550" y="207" font-size="19" font-weight="650" class="num" text-anchor="middle">Eerste 4 invoerwaarden   −0,2865  ·  0,1509  ·  0,1815  ·  −0,3032</text>
-<rect x="30" y="233" width="435" height="458" rx="14" fill="#f2f7fa" stroke="#d6dfdb"/>
-<rect x="485" y="233" width="585" height="458" rx="14" fill="#f0f8f3" stroke="#d6dfdb"/>
-<text x="247" y="264" font-size="24" font-weight="760" class="blue" text-anchor="middle">Vaste matrix W  ·  768 × 768</text>
-<text x="778" y="264" font-size="24" font-weight="760" class="green" text-anchor="middle">Adaptermatrix A  ·  8 × 768</text>
-<text x="247" y="298" font-size="17" font-weight="550" class="mute" text-anchor="middle">Uitsnede van vier rijen en vier kolommen</text>
-<text x="778" y="298" font-size="17" font-weight="550" class="mute" text-anchor="middle">Alle 8 rijen • de eerste 4 kolommen</text>
-<text x="145.5" y="332" font-size="16" font-weight="700" class="blue" text-anchor="middle">x1</text>
-<text x="589.0" y="332" font-size="16" font-weight="700" class="green" text-anchor="middle">x1</text>
-<text x="218.5" y="332" font-size="16" font-weight="700" class="blue" text-anchor="middle">x2</text>
-<text x="661.0" y="332" font-size="16" font-weight="700" class="green" text-anchor="middle">x2</text>
-<text x="291.5" y="332" font-size="16" font-weight="700" class="blue" text-anchor="middle">x3</text>
-<text x="733.0" y="332" font-size="16" font-weight="700" class="green" text-anchor="middle">x3</text>
-<text x="364.5" y="332" font-size="16" font-weight="700" class="blue" text-anchor="middle">x4</text>
-<text x="805.0" y="332" font-size="16" font-weight="700" class="green" text-anchor="middle">x4</text>
-<text x="70" y="371.5" font-size="16" font-weight="520" class="blue" text-anchor="middle">Rij 1</text>
-<text x="70" y="414.5" font-size="16" font-weight="750" class="blue" text-anchor="middle">Rij 2</text>
-<text x="70" y="457.5" font-size="16" font-weight="520" class="blue" text-anchor="middle">Rij 3</text>
-<text x="70" y="500.5" font-size="16" font-weight="520" class="blue" text-anchor="middle">Rij 4</text>
-<rect x="111" y="352" width="69" height="39" rx="5" fill="#d0e7f7"/>
-<text x="145.5" y="371.5" font-size="15" font-weight="560" class="num blue" text-anchor="middle">−0,0778</text>
-<rect x="184" y="352" width="69" height="39" rx="5" fill="#d0e7f7"/>
-<text x="218.5" y="371.5" font-size="15" font-weight="560" class="num blue" text-anchor="middle">0,0236</text>
-<rect x="257" y="352" width="69" height="39" rx="5" fill="#d0e7f7"/>
-<text x="291.5" y="371.5" font-size="15" font-weight="560" class="num blue" text-anchor="middle">−0,0692</text>
-<rect x="330" y="352" width="69" height="39" rx="5" fill="#d0e7f7"/>
-<text x="364.5" y="371.5" font-size="15" font-weight="560" class="num blue" text-anchor="middle">0,0173</text>
-<rect x="111" y="395" width="69" height="39" rx="5" fill="#abcfe6"/>
-<text x="145.5" y="414.5" font-size="15" font-weight="700" class="num blue" text-anchor="middle">0,0185</text>
-<rect x="184" y="395" width="69" height="39" rx="5" fill="#abcfe6"/>
-<text x="218.5" y="414.5" font-size="15" font-weight="700" class="num blue" text-anchor="middle">−0,0339</text>
-<rect x="257" y="395" width="69" height="39" rx="5" fill="#abcfe6"/>
-<text x="291.5" y="414.5" font-size="15" font-weight="700" class="num blue" text-anchor="middle">0,0881</text>
-<rect x="330" y="395" width="69" height="39" rx="5" fill="#abcfe6"/>
-<text x="364.5" y="414.5" font-size="15" font-weight="700" class="num blue" text-anchor="middle">0,0088</text>
-<rect x="111" y="438" width="69" height="39" rx="5" fill="#d0e7f7"/>
-<text x="145.5" y="457.5" font-size="15" font-weight="560" class="num blue" text-anchor="middle">0,1156</text>
-<rect x="184" y="438" width="69" height="39" rx="5" fill="#d0e7f7"/>
-<text x="218.5" y="457.5" font-size="15" font-weight="560" class="num blue" text-anchor="middle">0,1073</text>
-<rect x="257" y="438" width="69" height="39" rx="5" fill="#d0e7f7"/>
-<text x="291.5" y="457.5" font-size="15" font-weight="560" class="num blue" text-anchor="middle">0,0046</text>
-<rect x="330" y="438" width="69" height="39" rx="5" fill="#d0e7f7"/>
-<text x="364.5" y="457.5" font-size="15" font-weight="560" class="num blue" text-anchor="middle">−0,0484</text>
-<rect x="111" y="481" width="69" height="39" rx="5" fill="#d0e7f7"/>
-<text x="145.5" y="500.5" font-size="15" font-weight="560" class="num blue" text-anchor="middle">−0,0389</text>
-<rect x="184" y="481" width="69" height="39" rx="5" fill="#d0e7f7"/>
-<text x="218.5" y="500.5" font-size="15" font-weight="560" class="num blue" text-anchor="middle">−0,0349</text>
-<rect x="257" y="481" width="69" height="39" rx="5" fill="#d0e7f7"/>
-<text x="291.5" y="500.5" font-size="15" font-weight="560" class="num blue" text-anchor="middle">0,0093</text>
-<rect x="330" y="481" width="69" height="39" rx="5" fill="#d0e7f7"/>
-<text x="364.5" y="500.5" font-size="15" font-weight="560" class="num blue" text-anchor="middle">−0,0198</text>
-<path d="M 110 351 h -7 v 170 h 7 M 400 351 h 7 v 170 h -7" fill="none" stroke="#155780" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="247" y="552" font-size="17" font-weight="620" class="blue" text-anchor="middle">Rij 2 × alle 768 invoerwaarden + startgetal</text>
-<rect x="66" y="573" width="362" height="59" rx="8" fill="#d0e7f7"/>
-<text x="247" y="602" font-size="23" font-weight="750" class="num blue" text-anchor="middle">Uitgang 2:  0,8434</text>
-<text x="247" y="656" font-size="16" font-weight="600" class="mute" text-anchor="middle">De gewichten in W blijven tijdens LoRA vast.</text>
-<text x="973" y="332" font-size="17" font-weight="750" class="green" text-anchor="middle">A × invoer</text>
-<rect x="555" y="352" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="589.0" y="368.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0004</text>
-<rect x="627" y="352" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="661.0" y="368.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0134</text>
-<rect x="699" y="352" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="733.0" y="368.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0276</text>
-<rect x="771" y="352" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="805.0" y="368.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0059</text>
-<rect x="555" y="388" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="589.0" y="404.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0315</text>
-<rect x="627" y="388" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="661.0" y="404.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0077</text>
-<rect x="699" y="388" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="733.0" y="404.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0206</text>
-<rect x="771" y="388" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="805.0" y="404.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0454</text>
-<rect x="555" y="424" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="589.0" y="440.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0253</text>
-<rect x="627" y="424" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="661.0" y="440.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0176</text>
-<rect x="699" y="424" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="733.0" y="440.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0053</text>
-<rect x="771" y="424" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="805.0" y="440.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0059</text>
-<rect x="555" y="460" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="589.0" y="476.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0092</text>
-<rect x="627" y="460" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="661.0" y="476.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0344</text>
-<rect x="699" y="460" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="733.0" y="476.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0526</text>
-<rect x="771" y="460" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="805.0" y="476.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0475</text>
-<rect x="555" y="496" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="589.0" y="512.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0043</text>
-<rect x="627" y="496" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="661.0" y="512.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0001</text>
-<rect x="699" y="496" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="733.0" y="512.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0245</text>
-<rect x="771" y="496" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="805.0" y="512.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0561</text>
-<rect x="555" y="532" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="589.0" y="548.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0001</text>
-<rect x="627" y="532" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="661.0" y="548.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0161</text>
-<rect x="699" y="532" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="733.0" y="548.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0235</text>
-<rect x="771" y="532" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="805.0" y="548.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0560</text>
-<rect x="555" y="568" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="589.0" y="584.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0203</text>
-<rect x="627" y="568" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="661.0" y="584.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0036</text>
-<rect x="699" y="568" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="733.0" y="584.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0252</text>
-<rect x="771" y="568" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="805.0" y="584.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0097</text>
-<rect x="555" y="604" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="589.0" y="620.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0455</text>
-<rect x="627" y="604" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="661.0" y="620.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0451</text>
-<rect x="699" y="604" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="733.0" y="620.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">−0,0283</text>
-<rect x="771" y="604" width="68" height="32" rx="5" fill="#d1eee1"/>
-<text x="805.0" y="620.0" font-size="15" font-weight="560" class="num green" text-anchor="middle">0,0612</text>
-<path d="M 554 351 h -7 v 286 h 7 M 840 351 h 7 v 286 h -7" fill="none" stroke="#006258" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="524" y="368.0" font-size="16" font-weight="640" class="green" text-anchor="middle">1</text>
-<text x="874" y="368.0" font-size="17" font-weight="640" class="green" text-anchor="middle">→</text>
-<rect x="912" y="353.0" width="124" height="30" rx="6" fill="#006258"/>
-<text x="974" y="368.0" font-size="17" font-weight="680" class="num white" text-anchor="middle">3,1048</text>
-<text x="524" y="404.0" font-size="16" font-weight="640" class="green" text-anchor="middle">2</text>
-<text x="874" y="404.0" font-size="17" font-weight="640" class="green" text-anchor="middle">→</text>
-<rect x="912" y="389.0" width="124" height="30" rx="6" fill="#006258"/>
-<text x="974" y="404.0" font-size="17" font-weight="680" class="num white" text-anchor="middle">−2,8275</text>
-<text x="524" y="440.0" font-size="16" font-weight="640" class="green" text-anchor="middle">3</text>
-<text x="874" y="440.0" font-size="17" font-weight="640" class="green" text-anchor="middle">→</text>
-<rect x="912" y="425.0" width="124" height="30" rx="6" fill="#006258"/>
-<text x="974" y="440.0" font-size="17" font-weight="680" class="num white" text-anchor="middle">3,0566</text>
-<text x="524" y="476.0" font-size="16" font-weight="640" class="green" text-anchor="middle">4</text>
-<text x="874" y="476.0" font-size="17" font-weight="640" class="green" text-anchor="middle">→</text>
-<rect x="912" y="461.0" width="124" height="30" rx="6" fill="#006258"/>
-<text x="974" y="476.0" font-size="17" font-weight="680" class="num white" text-anchor="middle">−3,3795</text>
-<text x="524" y="512.0" font-size="16" font-weight="640" class="green" text-anchor="middle">5</text>
-<text x="874" y="512.0" font-size="17" font-weight="640" class="green" text-anchor="middle">→</text>
-<rect x="912" y="497.0" width="124" height="30" rx="6" fill="#006258"/>
-<text x="974" y="512.0" font-size="17" font-weight="680" class="num white" text-anchor="middle">−3,2415</text>
-<text x="524" y="548.0" font-size="16" font-weight="640" class="green" text-anchor="middle">6</text>
-<text x="874" y="548.0" font-size="17" font-weight="640" class="green" text-anchor="middle">→</text>
-<rect x="912" y="533.0" width="124" height="30" rx="6" fill="#006258"/>
-<text x="974" y="548.0" font-size="17" font-weight="680" class="num white" text-anchor="middle">3,3106</text>
-<text x="524" y="584.0" font-size="16" font-weight="640" class="green" text-anchor="middle">7</text>
-<text x="874" y="584.0" font-size="17" font-weight="640" class="green" text-anchor="middle">→</text>
-<rect x="912" y="569.0" width="124" height="30" rx="6" fill="#006258"/>
-<text x="974" y="584.0" font-size="17" font-weight="680" class="num white" text-anchor="middle">−3,3697</text>
-<text x="524" y="620.0" font-size="16" font-weight="640" class="green" text-anchor="middle">8</text>
-<text x="874" y="620.0" font-size="17" font-weight="640" class="green" text-anchor="middle">→</text>
-<rect x="912" y="605.0" width="124" height="30" rx="6" fill="#006258"/>
-<text x="974" y="620.0" font-size="17" font-weight="680" class="num white" text-anchor="middle">−3,4131</text>
-<text x="778" y="663" font-size="16" font-weight="600" class="mute" text-anchor="middle">Elke rij van A rekent met alle 768 invoerwaarden.</text>
-<rect x="30" y="713" width="1040" height="268" rx="14" fill="#f0f8f3" stroke="#d6dfdb"/>
-<text x="550" y="744" font-size="24" font-weight="760" class="green" text-anchor="middle">Adaptermatrix B  ·  768 × 8</text>
-<text x="550" y="774" font-size="17" font-weight="570" class="mute" text-anchor="middle">De acht uitkomsten van A gaan naar de acht kolommen van B.</text>
-<text x="206.0" y="805" font-size="15" font-weight="700" class="green" text-anchor="middle">A-uitkomst 1</text>
-<text x="314.0" y="805" font-size="15" font-weight="700" class="green" text-anchor="middle">A-uitkomst 2</text>
-<text x="422.0" y="805" font-size="15" font-weight="700" class="green" text-anchor="middle">A-uitkomst 3</text>
-<text x="530.0" y="805" font-size="15" font-weight="700" class="green" text-anchor="middle">A-uitkomst 4</text>
-<text x="638.0" y="805" font-size="15" font-weight="700" class="green" text-anchor="middle">A-uitkomst 5</text>
-<text x="746.0" y="805" font-size="15" font-weight="700" class="green" text-anchor="middle">A-uitkomst 6</text>
-<text x="854.0" y="805" font-size="15" font-weight="700" class="green" text-anchor="middle">A-uitkomst 7</text>
-<text x="962.0" y="805" font-size="15" font-weight="700" class="green" text-anchor="middle">A-uitkomst 8</text>
-<text x="91" y="842.0" font-size="16" font-weight="520" class="green" text-anchor="middle">Rij 1</text>
-<text x="91" y="878.0" font-size="16" font-weight="750" class="green" text-anchor="middle">Rij 2</text>
-<text x="91" y="914.0" font-size="16" font-weight="520" class="green" text-anchor="middle">Rij 3</text>
-<rect x="154" y="826" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="206.0" y="842.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">0,00026</text>
-<rect x="262" y="826" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="314.0" y="842.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">0,00087</text>
-<rect x="370" y="826" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="422.0" y="842.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">−0,00001</text>
-<rect x="478" y="826" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="530.0" y="842.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">−0,00023</text>
-<rect x="586" y="826" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="638.0" y="842.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">0,00006</text>
-<rect x="694" y="826" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="746.0" y="842.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">0,00027</text>
-<rect x="802" y="826" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="854.0" y="842.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">−0,00008</text>
-<rect x="910" y="826" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="962.0" y="842.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">−0,00009</text>
-<rect x="154" y="862" width="104" height="32" rx="5" fill="#a9dfca"/>
-<text x="206.0" y="878.0" font-size="17" font-weight="700" class="num green" text-anchor="middle">0,00599</text>
-<rect x="262" y="862" width="104" height="32" rx="5" fill="#a9dfca"/>
-<text x="314.0" y="878.0" font-size="17" font-weight="700" class="num green" text-anchor="middle">−0,00585</text>
-<rect x="370" y="862" width="104" height="32" rx="5" fill="#a9dfca"/>
-<text x="422.0" y="878.0" font-size="17" font-weight="700" class="num green" text-anchor="middle">0,00474</text>
-<rect x="478" y="862" width="104" height="32" rx="5" fill="#a9dfca"/>
-<text x="530.0" y="878.0" font-size="17" font-weight="700" class="num green" text-anchor="middle">−0,00582</text>
-<rect x="586" y="862" width="104" height="32" rx="5" fill="#a9dfca"/>
-<text x="638.0" y="878.0" font-size="17" font-weight="700" class="num green" text-anchor="middle">−0,00566</text>
-<rect x="694" y="862" width="104" height="32" rx="5" fill="#a9dfca"/>
-<text x="746.0" y="878.0" font-size="17" font-weight="700" class="num green" text-anchor="middle">0,00619</text>
-<rect x="802" y="862" width="104" height="32" rx="5" fill="#a9dfca"/>
-<text x="854.0" y="878.0" font-size="17" font-weight="700" class="num green" text-anchor="middle">−0,00567</text>
-<rect x="910" y="862" width="104" height="32" rx="5" fill="#a9dfca"/>
-<text x="962.0" y="878.0" font-size="17" font-weight="700" class="num green" text-anchor="middle">−0,00607</text>
-<rect x="154" y="898" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="206.0" y="914.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">−0,01123</text>
-<rect x="262" y="898" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="314.0" y="914.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">0,01225</text>
-<rect x="370" y="898" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="422.0" y="914.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">−0,01241</text>
-<rect x="478" y="898" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="530.0" y="914.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">0,01039</text>
-<rect x="586" y="898" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="638.0" y="914.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">0,01090</text>
-<rect x="694" y="898" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="746.0" y="914.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">−0,01054</text>
-<rect x="802" y="898" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="854.0" y="914.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">0,01075</text>
-<rect x="910" y="898" width="104" height="32" rx="5" fill="#d1eee1"/>
-<text x="962.0" y="914.0" font-size="17" font-weight="560" class="num green" text-anchor="middle">0,01102</text>
-<path d="M 153 825 h -7 v 106 h 7 M 1015 825 h 7 v 106 h -7" fill="none" stroke="#006258" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="550" y="954" font-size="18" font-weight="700" class="green" text-anchor="middle">Rij 2 × de acht A-uitkomsten geeft samen 0,1480</text>
-<rect x="30" y="999" width="1040" height="91" rx="12" fill="#ffe4ca"/>
-<text x="550" y="1024" font-size="20" font-weight="740" class="rust" text-anchor="middle">Originele waarde + 2,5 × LoRA-uitkomst = nieuwe waarde voor uitgang 2</text>
-<text x="550" y="1062" font-size="27" font-weight="790" class="num rust" text-anchor="middle">0,8434  +  2,5 × 0,1480  ≈  1,2133</text>
-<text x="550" y="1110" font-size="15" font-weight="540" class="mute" text-anchor="middle">Getallen zijn afgerond. De berekening gebruikt de ongeronde gewichten.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1000" viewBox="0 0 1100 1000" role="img" aria-labelledby="titel beschrijving">
+  <title id="titel">Zo loopt de invoer door LoRA</title>
+  <desc id="beschrijving">Dezelfde 768 getallen voor het token maandag gaan naar twee routes. Links berekent de vaste matrix W de oorspronkelijke uitkomst. Rechts gaan de getallen via de getrainde LoRA-matrices A en B. De tweede waarde uit B, vermenigvuldigd met 2,5, geeft een correctie van plus 0,3699. Opgeteld bij de oorspronkelijke 0,8434 geeft dat 1,2133.</desc>
+  <defs>
+    <marker id="pijl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#6c7f87"/></marker>
+    <marker id="groene-pijl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#197565"/></marker>
+    <style>
+      text { font-family: system-ui, -apple-system, sans-serif; dominant-baseline: middle; fill: #182b36; }
+      .titel { font-size: 41px; font-weight: 780; letter-spacing: -1.3px; }
+      .kop { font-size: 25px; font-weight: 750; letter-spacing: -.4px; }
+      .sub { font-size: 17px; font-weight: 530; }
+      .label { font-size: 14px; font-weight: 750; letter-spacing: 1px; }
+      .klein { font-size: 15px; font-weight: 550; }
+      .getal { font-family: Menlo, Consolas, monospace; font-size: 15px; font-weight: 650; }
+      .rij-b { font-size: 13px; }
+      .uitkomst { font-family: Menlo, Consolas, monospace; font-size: 27px; font-weight: 750; }
+      .blauw { fill: #194f80; }
+      .groen { fill: #0e6353; }
+      .rust { fill: #833a1d; }
+      .grijs { fill: #445963; }
+      .wit { fill: #fff; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="1000" rx="20" fill="#fcfaf5"/>
+  <text x="550" y="46" class="titel" text-anchor="middle">Zo loopt de invoer door LoRA</text>
+  <text x="550" y="86" class="sub grijs" text-anchor="middle">Echte gewichten uit RobBERT-2023 voor een mail over een afspraak verplaatsen</text>
+  <rect x="270" y="114" width="560" height="92" rx="12" fill="#fff" stroke="#dadfdc"/>
+  <text x="550" y="140" class="kop" text-anchor="middle">Token ‘maandag’ komt aan bij deze laag</text>
+  <text x="550" y="168" class="klein grijs" text-anchor="middle">768 invoerwaarden · de eerste vier staan hieronder</text>
+  <text x="550" y="192" class="getal" text-anchor="middle">−0,2865    0,1509    0,1815    −0,3032</text>
+  <path d="M550 206v22H215v23" fill="none" stroke="#6c7f87" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#pijl)"/>
+  <path d="M550 228H755v23" fill="none" stroke="#6c7f87" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#pijl)"/>
+  <circle cx="550" cy="228" r="4" fill="#6c7f87"/>
+  <rect x="24" y="258" width="382" height="550" rx="12" fill="#f1f6fc" stroke="#c9dbe9"/>
+  <rect x="430" y="258" width="646" height="550" rx="12" fill="#eff7f0" stroke="#b8d7c8"/>
+  <rect x="44" y="278" width="214" height="28" rx="14" fill="#dceaf7"/>
+  <text x="151" y="293" class="label blauw" text-anchor="middle">OORSPRONKELIJKE LAAG</text>
+  <rect x="450" y="278" width="158" height="28" rx="14" fill="#0e6353"/>
+  <text x="529" y="293" class="label wit" text-anchor="middle">LORA-ADAPTER</text>
+  <text x="65" y="332" class="kop blauw">Vaste matrix W</text>
+  <text x="65" y="359" class="klein grijs">768 × 768 · uitsnede van 4 × 4</text>
+  <text x="114.0" y="388" class="klein blauw" text-anchor="middle">x1</text>
+  <text x="184.0" y="388" class="klein blauw" text-anchor="middle">x2</text>
+  <text x="254.0" y="388" class="klein blauw" text-anchor="middle">x3</text>
+  <text x="324.0" y="388" class="klein blauw" text-anchor="middle">x4</text>
+  <rect x="81" y="404" width="66" height="34" rx="4" fill="#e0edf8"/>
+  <text x="114.0" y="422.0" class="getal blauw" text-anchor="middle">−0,0778</text>
+  <rect x="151" y="404" width="66" height="34" rx="4" fill="#e0edf8"/>
+  <text x="184.0" y="422.0" class="getal blauw" text-anchor="middle">0,0236</text>
+  <rect x="221" y="404" width="66" height="34" rx="4" fill="#e0edf8"/>
+  <text x="254.0" y="422.0" class="getal blauw" text-anchor="middle">−0,0692</text>
+  <rect x="291" y="404" width="66" height="34" rx="4" fill="#e0edf8"/>
+  <text x="324.0" y="422.0" class="getal blauw" text-anchor="middle">0,0173</text>
+  <rect x="81" y="442" width="66" height="34" rx="4" fill="#b8d4ed"/>
+  <text x="114.0" y="460.0" class="getal blauw" text-anchor="middle">0,0185</text>
+  <rect x="151" y="442" width="66" height="34" rx="4" fill="#b8d4ed"/>
+  <text x="184.0" y="460.0" class="getal blauw" text-anchor="middle">−0,0339</text>
+  <rect x="221" y="442" width="66" height="34" rx="4" fill="#b8d4ed"/>
+  <text x="254.0" y="460.0" class="getal blauw" text-anchor="middle">0,0881</text>
+  <rect x="291" y="442" width="66" height="34" rx="4" fill="#b8d4ed"/>
+  <text x="324.0" y="460.0" class="getal blauw" text-anchor="middle">0,0088</text>
+  <rect x="81" y="480" width="66" height="34" rx="4" fill="#e0edf8"/>
+  <text x="114.0" y="498.0" class="getal blauw" text-anchor="middle">0,1156</text>
+  <rect x="151" y="480" width="66" height="34" rx="4" fill="#e0edf8"/>
+  <text x="184.0" y="498.0" class="getal blauw" text-anchor="middle">0,1073</text>
+  <rect x="221" y="480" width="66" height="34" rx="4" fill="#e0edf8"/>
+  <text x="254.0" y="498.0" class="getal blauw" text-anchor="middle">0,0046</text>
+  <rect x="291" y="480" width="66" height="34" rx="4" fill="#e0edf8"/>
+  <text x="324.0" y="498.0" class="getal blauw" text-anchor="middle">−0,0484</text>
+  <rect x="81" y="518" width="66" height="34" rx="4" fill="#e0edf8"/>
+  <text x="114.0" y="536.0" class="getal blauw" text-anchor="middle">−0,0389</text>
+  <rect x="151" y="518" width="66" height="34" rx="4" fill="#e0edf8"/>
+  <text x="184.0" y="536.0" class="getal blauw" text-anchor="middle">−0,0349</text>
+  <rect x="221" y="518" width="66" height="34" rx="4" fill="#e0edf8"/>
+  <text x="254.0" y="536.0" class="getal blauw" text-anchor="middle">0,0093</text>
+  <rect x="291" y="518" width="66" height="34" rx="4" fill="#e0edf8"/>
+  <text x="324.0" y="536.0" class="getal blauw" text-anchor="middle">−0,0198</text>
+  <path d="M77 402h-6V554h6 M361 402h6V554h-6" fill="none" stroke="#39729c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="215" y="577" class="sub blauw" text-anchor="middle">W verandert tijdens de training niet.</text>
+  <text x="215" y="619" class="sub grijs" text-anchor="middle">Rij 2 rekent met alle 768</text>
+  <text x="215" y="642" class="sub grijs" text-anchor="middle">invoerwaarden en een startgetal.</text>
+  <path d="M215 668v53" fill="none" stroke="#39729c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#pijl)"/>
+  <text x="458" y="332" class="kop groen">Matrix A maakt 8 tussenwaarden</text>
+  <text x="458" y="359" class="klein grijs">8 × 768 · de eerste vier kolommen staan hier</text>
+  <text x="512.0" y="388" class="klein groen" text-anchor="middle">x1</text>
+  <text x="588.0" y="388" class="klein groen" text-anchor="middle">x2</text>
+  <text x="664.0" y="388" class="klein groen" text-anchor="middle">x3</text>
+  <text x="740.0" y="388" class="klein groen" text-anchor="middle">x4</text>
+  <rect x="476" y="404" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="512.0" y="415.5" class="getal groen" text-anchor="middle">0,0004</text>
+  <rect x="552" y="404" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="588.0" y="415.5" class="getal groen" text-anchor="middle">−0,0134</text>
+  <rect x="628" y="404" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="664.0" y="415.5" class="getal groen" text-anchor="middle">0,0276</text>
+  <rect x="704" y="404" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="740.0" y="415.5" class="getal groen" text-anchor="middle">−0,0059</text>
+  <rect x="476" y="429" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="512.0" y="440.5" class="getal groen" text-anchor="middle">0,0315</text>
+  <rect x="552" y="429" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="588.0" y="440.5" class="getal groen" text-anchor="middle">0,0077</text>
+  <rect x="628" y="429" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="664.0" y="440.5" class="getal groen" text-anchor="middle">−0,0206</text>
+  <rect x="704" y="429" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="740.0" y="440.5" class="getal groen" text-anchor="middle">0,0454</text>
+  <rect x="476" y="454" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="512.0" y="465.5" class="getal groen" text-anchor="middle">−0,0253</text>
+  <rect x="552" y="454" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="588.0" y="465.5" class="getal groen" text-anchor="middle">−0,0176</text>
+  <rect x="628" y="454" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="664.0" y="465.5" class="getal groen" text-anchor="middle">0,0053</text>
+  <rect x="704" y="454" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="740.0" y="465.5" class="getal groen" text-anchor="middle">−0,0059</text>
+  <rect x="476" y="479" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="512.0" y="490.5" class="getal groen" text-anchor="middle">−0,0092</text>
+  <rect x="552" y="479" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="588.0" y="490.5" class="getal groen" text-anchor="middle">0,0344</text>
+  <rect x="628" y="479" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="664.0" y="490.5" class="getal groen" text-anchor="middle">−0,0526</text>
+  <rect x="704" y="479" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="740.0" y="490.5" class="getal groen" text-anchor="middle">0,0475</text>
+  <rect x="476" y="504" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="512.0" y="515.5" class="getal groen" text-anchor="middle">−0,0043</text>
+  <rect x="552" y="504" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="588.0" y="515.5" class="getal groen" text-anchor="middle">0,0001</text>
+  <rect x="628" y="504" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="664.0" y="515.5" class="getal groen" text-anchor="middle">−0,0245</text>
+  <rect x="704" y="504" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="740.0" y="515.5" class="getal groen" text-anchor="middle">0,0561</text>
+  <rect x="476" y="529" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="512.0" y="540.5" class="getal groen" text-anchor="middle">−0,0001</text>
+  <rect x="552" y="529" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="588.0" y="540.5" class="getal groen" text-anchor="middle">0,0161</text>
+  <rect x="628" y="529" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="664.0" y="540.5" class="getal groen" text-anchor="middle">0,0235</text>
+  <rect x="704" y="529" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="740.0" y="540.5" class="getal groen" text-anchor="middle">−0,0560</text>
+  <rect x="476" y="554" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="512.0" y="565.5" class="getal groen" text-anchor="middle">0,0203</text>
+  <rect x="552" y="554" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="588.0" y="565.5" class="getal groen" text-anchor="middle">−0,0036</text>
+  <rect x="628" y="554" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="664.0" y="565.5" class="getal groen" text-anchor="middle">−0,0252</text>
+  <rect x="704" y="554" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="740.0" y="565.5" class="getal groen" text-anchor="middle">0,0097</text>
+  <rect x="476" y="579" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="512.0" y="590.5" class="getal groen" text-anchor="middle">0,0455</text>
+  <rect x="552" y="579" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="588.0" y="590.5" class="getal groen" text-anchor="middle">0,0451</text>
+  <rect x="628" y="579" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="664.0" y="590.5" class="getal groen" text-anchor="middle">−0,0283</text>
+  <rect x="704" y="579" width="72" height="21" rx="4" fill="#e0efe5"/>
+  <text x="740.0" y="590.5" class="getal groen" text-anchor="middle">0,0612</text>
+  <path d="M472 402h-6V602h6 M780 402h6V602h-6" fill="none" stroke="#197565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="912" y="388" class="klein groen" text-anchor="middle">8 uitkomsten van A</text>
+  <path d="M800 415h41" fill="none" stroke="#197565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#groene-pijl)"/>
+  <rect x="854" y="404" width="116" height="22" rx="4" fill="#d3ebdd"/>
+  <text x="912" y="415" class="getal groen" text-anchor="middle">3,1048</text>
+  <path d="M800 440h41" fill="none" stroke="#197565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#groene-pijl)"/>
+  <rect x="854" y="429" width="116" height="22" rx="4" fill="#d3ebdd"/>
+  <text x="912" y="440" class="getal groen" text-anchor="middle">−2,8275</text>
+  <path d="M800 465h41" fill="none" stroke="#197565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#groene-pijl)"/>
+  <rect x="854" y="454" width="116" height="22" rx="4" fill="#d3ebdd"/>
+  <text x="912" y="465" class="getal groen" text-anchor="middle">3,0566</text>
+  <path d="M800 490h41" fill="none" stroke="#197565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#groene-pijl)"/>
+  <rect x="854" y="479" width="116" height="22" rx="4" fill="#d3ebdd"/>
+  <text x="912" y="490" class="getal groen" text-anchor="middle">−3,3795</text>
+  <path d="M800 515h41" fill="none" stroke="#197565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#groene-pijl)"/>
+  <rect x="854" y="504" width="116" height="22" rx="4" fill="#d3ebdd"/>
+  <text x="912" y="515" class="getal groen" text-anchor="middle">−3,2415</text>
+  <path d="M800 540h41" fill="none" stroke="#197565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#groene-pijl)"/>
+  <rect x="854" y="529" width="116" height="22" rx="4" fill="#d3ebdd"/>
+  <text x="912" y="540" class="getal groen" text-anchor="middle">3,3106</text>
+  <path d="M800 565h41" fill="none" stroke="#197565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#groene-pijl)"/>
+  <rect x="854" y="554" width="116" height="22" rx="4" fill="#d3ebdd"/>
+  <text x="912" y="565" class="getal groen" text-anchor="middle">−3,3697</text>
+  <path d="M800 590h41" fill="none" stroke="#197565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#groene-pijl)"/>
+  <rect x="854" y="579" width="116" height="22" rx="4" fill="#d3ebdd"/>
+  <text x="912" y="590" class="getal groen" text-anchor="middle">−3,4131</text>
+  <path d="M912 602v23h-45" fill="none" stroke="#197565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#groene-pijl)"/>
+  <text x="458" y="625" class="kop groen">Matrix B rekent terug naar 768</text>
+  <text x="458" y="653" class="klein grijs">768 × 8 · rij 2 rekent met de 8 uitkomsten van A</text>
+  <rect x="460.0" y="676" width="69.5" height="29" rx="4" fill="#c5e5d4"/>
+  <text x="494.75" y="691.5" class="getal groen rij-b" text-anchor="middle">0,00599</text>
+  <rect x="533.5" y="676" width="69.5" height="29" rx="4" fill="#c5e5d4"/>
+  <text x="568.25" y="691.5" class="getal groen rij-b" text-anchor="middle">−0,00585</text>
+  <rect x="607.0" y="676" width="69.5" height="29" rx="4" fill="#c5e5d4"/>
+  <text x="641.75" y="691.5" class="getal groen rij-b" text-anchor="middle">0,00474</text>
+  <rect x="680.5" y="676" width="69.5" height="29" rx="4" fill="#c5e5d4"/>
+  <text x="715.25" y="691.5" class="getal groen rij-b" text-anchor="middle">−0,00582</text>
+  <rect x="754.0" y="676" width="69.5" height="29" rx="4" fill="#c5e5d4"/>
+  <text x="788.75" y="691.5" class="getal groen rij-b" text-anchor="middle">−0,00566</text>
+  <rect x="827.5" y="676" width="69.5" height="29" rx="4" fill="#c5e5d4"/>
+  <text x="862.25" y="691.5" class="getal groen rij-b" text-anchor="middle">0,00619</text>
+  <rect x="901.0" y="676" width="69.5" height="29" rx="4" fill="#c5e5d4"/>
+  <text x="935.75" y="691.5" class="getal groen rij-b" text-anchor="middle">−0,00567</text>
+  <rect x="974.5" y="676" width="69.5" height="29" rx="4" fill="#c5e5d4"/>
+  <text x="1009.25" y="691.5" class="getal groen rij-b" text-anchor="middle">−0,00607</text>
+  <path d="M456 674h-6V707h6 M1048.0 674h6V707h-6" fill="none" stroke="#197565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="753" y="723" class="klein groen" text-anchor="middle">Rij 2 van B geeft 0,1480 · maal de LoRA-factor 2,5</text>
+  <rect x="44" y="745" width="342" height="42" rx="7" fill="#d6e8f7"/>
+  <text x="63" y="766" class="klein blauw">Oorspronkelijke waarde 2</text>
+  <text x="328" y="767" class="uitkomst blauw" text-anchor="middle">0,8434</text>
+  <rect x="450" y="745" width="606" height="42" rx="7" fill="#cce8d9"/>
+  <text x="472" y="766" class="klein groen">LoRA-correctie voor waarde 2</text>
+  <text x="974" y="767" class="uitkomst groen" text-anchor="middle">+0,3699</text>
+  <path d="M215 808v31H529" fill="none" stroke="#39729c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M755 808v31H571" fill="none" stroke="#197565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="550" cy="839" r="19" fill="#fcfaf5" stroke="#ad805e" stroke-width="2.5"/>
+  <text x="550" y="840" class="kop rust" text-anchor="middle">+</text>
+  <path d="M550 859v18" fill="none" stroke="#6c7f87" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#pijl)"/>
+  <rect x="275" y="882" width="550" height="76" rx="13" fill="#fbe7d4" stroke="#eed5bc"/>
+  <text x="550" y="903" class="label rust" text-anchor="middle">NIEUWE WAARDE 2 GAAT VERDER DOOR HET MODEL</text>
+  <text x="550" y="935" class="uitkomst rust" text-anchor="middle">0,8434 + 0,3699 ≈ 1,2133</text>
+  <text x="550" y="979" class="klein grijs" text-anchor="middle">Alle getoonde getallen zijn afgerond.</text>
 </svg>

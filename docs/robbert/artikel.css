@@ -51,6 +51,7 @@
   max-width: none;
   height: auto;
 }
+.matrix-schuifhint { display: none; }
 .planning-voorbeeld {
   margin-top: .8rem;
   overflow: hidden;
@@ -81,6 +82,9 @@
 #theorie .command { overflow-x: auto; }
 #theorie .command pre { white-space: pre; overflow-wrap: normal; }
 
+@media (max-width: 900px) {
+  .matrix-schuifhint { display: inline; }
+}
 @media (max-width: 720px) {
   .training-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .training-steps li:nth-child(3) { border-left: 0; }
