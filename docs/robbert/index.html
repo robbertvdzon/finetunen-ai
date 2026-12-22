@@ -16,12 +16,11 @@
 <body>
   <a class="skip" href="#inhoud">Naar de inhoud</a>
   <header class="masthead">
-    <a class="signature" href="https://robbertvdzon.github.io/my-ai-engineering-journey/"><span aria-hidden="true">RZ</span> Door Robbert van der Zon</a>
+    <span class="signature"><span aria-hidden="true">RZ</span> Door Robbert van der Zon</span>
     <nav aria-label="Artikelnavigatie">
-      <a href="#theorie">Theorie</a>
-      <a href="#praktijk">Praktijkproef</a>
-      <a href="#zelf-doen">Zelf trainen</a>
-      <a href="#wanneer">Toepassingen</a>
+      <a href="zelfdoen.html">Zelfstudie</a>
+      <a href="../dataset.html">De mails</a>
+      <a href="../">Eerste proef</a>
     </nav>
   </header>
 
@@ -31,7 +30,7 @@
         <p class="eyebrow">Praktijkblog over lokale AI</p>
         <h1 id="titel">Wat is fine-tuning<span>?</span></h1>
         <p class="intro">Een bestaand model heeft al taal geleerd. Met fine-tuning laat je het verder oefenen op voorbeelden van jouw taak. Wat verandert er tijdens het oefenen, en welk bestand gebruik je daarna?</p>
-        <a class="text-link" href="#zelf-doen">Naar de zelfstudie ↗</a>
+        <a class="text-link" href="zelfdoen.html">Naar de zelfstudie ↗</a>
       </div>
       <figure class="hero-art">
         <img src="../assets/lora-werkbank.jpg" alt="Links liggen gelabelde enveloppen. In het midden zit een kleine gouden adapter vast aan een groot vergrendeld model. Rechts toont een laptop zes postvakken." width="1600" height="800" fetchpriority="high">
@@ -70,13 +69,46 @@
 
         <h3>Wat zijn LoRA en een adapter?</h3>
         <p>Bij volledig fine-tunen train je de oorspronkelijke gewichten van het model verder. <strong>LoRA</strong> voegt kleine matrices toe die je kunt trainen terwijl de oorspronkelijke gewichten vaststaan. Stel je één bestaande berekening voor met een matrix van <strong>768 × 768</strong>. LoRA zet er twee kleinere matrices naast. Matrix <strong>A</strong> brengt 768 getallen terug naar 8. Matrix <strong>B</strong> zet die 8 weer om naar 768. Tijdens de training veranderen A en B. Samen leveren ze een kleine correctie op de oorspronkelijke berekening.</p>
-        <figure class="formula-figure">
-          <div class="model-formula">
-            <div><strong>Oorspronkelijke berekening</strong><span>Gebruikt de vaste gewichten van het basismodel.</span></div>
-            <span class="formula-plus" aria-hidden="true">+</span>
-            <div><strong>Correctie van de adapter</strong><span>Dezelfde invoer gaat door A en daarna door B.</span></div>
+        <p>Zoals in het eenvoudige model uit de vorige blog loopt de invoer door een reeks gewichtsmatrices. Hier zoomen we in op <strong>één berekening in het laatste encoderblok</strong>. Het invoertoken is door eerdere lagen al omgezet in een rij getallen. Diezelfde rij gaat zowel naar de originele matrix als naar de adapter ernaast.</p>
+        <figure class="formula-figure" aria-labelledby="matrix-schema">
+          <div class="matrix-diagram">
+            <h4 id="matrix-schema">Dezelfde invoer gaat langs twee routes</h4>
+            <p class="matrix-plaats">Invoertoken → eerdere encoderblokken → <strong>laatste encoderblok met LoRA</strong> → classificatielaag</p>
+            <div class="matrix-input">
+              <span>Getallen voor één token</span>
+              <span class="matrix-vector" aria-label="Invoervector: 2, 1"><span>2</span><span>1</span></span>
+            </div>
+            <div class="matrix-branches">
+              <div class="matrix-route">
+                <h5>Originele route</h5>
+                <div class="matrix-operation">
+                  <span class="matrix-item"><strong>Matrix W</strong><span class="matrix-vector" aria-label="W: eerste rij 1, 0. Tweede rij 0, 2"><span>1 0</span><span>0 2</span></span></span>
+                  <span aria-hidden="true">→</span>
+                  <span class="matrix-item"><strong>W × invoer</strong><span class="matrix-vector" aria-label="2, 2"><span>2</span><span>2</span></span></span>
+                </div>
+                <p>De gewichten in W blijven vast.</p>
+              </div>
+              <div class="matrix-route matrix-route-adapter">
+                <h5>Route via de LoRA-adapter</h5>
+                <div class="matrix-operation">
+                  <span class="matrix-item"><strong>Matrix A</strong><span class="matrix-vector" aria-label="A: 1, 0"><span>1 0</span></span></span>
+                  <span aria-hidden="true">→</span>
+                  <span class="matrix-item"><strong>Tussenuitkomst</strong><span class="matrix-vector" aria-label="2"><span>2</span></span></span>
+                  <span aria-hidden="true">→</span>
+                  <span class="matrix-item"><strong>Matrix B</strong><span class="matrix-vector" aria-label="B: 1, min 1"><span>1</span><span>−1</span></span></span>
+                </div>
+                <p>B maakt van 2 de uitkomst <strong>[2, −2]</strong>. Vermenigvuldigd met 2,5 geeft dat de correctie <strong>[5, −5]</strong>.</p>
+              </div>
+            </div>
+            <div class="matrix-sum">
+              <span class="matrix-item"><strong>Origineel</strong><span class="matrix-vector" aria-label="2, 2"><span>2</span><span>2</span></span></span>
+              <span aria-hidden="true">+</span>
+              <span class="matrix-item"><strong>Correctie</strong><span class="matrix-vector" aria-label="5, min 5"><span>5</span><span>−5</span></span></span>
+              <span aria-hidden="true">=</span>
+              <span class="matrix-item"><strong>Naar de volgende berekening</strong><span class="matrix-vector" aria-label="7, min 3"><span>7</span><span>−3</span></span></span>
+            </div>
           </div>
-          <figcaption>Het model schaalt de correctie en telt die bij de oorspronkelijke uitkomst op. Die som gaat verder door het model. De opgeslagen A- en B-matrices vormen samen de LoRA-adapter. In de proef passen we dit toe op twee berekeningen in het laatste encoderblok.</figcaption>
+          <figcaption>Dit is een verkleind rekenvoorbeeld met twee invoergetallen en één tussenwaarde. In de proef zijn dat 768 invoergetallen en acht tussenwaarden. De adapter levert effectief één extra gewichtsmatrix op, berekend uit de twee kleine matrices A en B. We voegen deze correctie toe op twee plekken in het laatste encoderblok.</figcaption>
         </figure>
         <p>In deze proef train ik de classificatielaag tegelijk verder. Die laag kiest de afdeling. De adapter verandert de getallen waarop die keuze gebaseerd is. Meer over de methode staat in de <a href="https://arxiv.org/abs/2106.09685">oorspronkelijke LoRA-publicatie</a>.</p>
 
@@ -98,10 +130,26 @@
           <blockquote>Kunnen we klantmails op onze eigen Mac in een fractie van een seconde naar de juiste afdeling sturen? We willen minder handmatig sorteren. Als het model twijfelt, moet klantenservice de mail kunnen oppakken.</blockquote>
           <p>Vraag van de fictieve opdrachtgever</p>
         </div>
-        <p>De zes afdelingen delen één inbox. Bij een mail over een defect kijkt de router vooral naar wat de klant wil. <em>‘Kan de monteur vrijdag komen in plaats van dinsdag?’</em> gaat naar Planning. <em>‘Kunnen jullie de reparatie opnieuw bekijken?’</em> gaat naar Nazorg. Voor een mail met twee losse vragen zonder duidelijke hoofdvraag is Klantenservice de juiste route.</p>
+        <p>De zes afdelingen delen één inbox. Bij een mail over een defect kijkt de router vooral naar wat de klant wil. Een verzoek om eerder werk opnieuw te beoordelen hoort bij Nazorg. Voor een mail met twee losse vragen zonder duidelijke hoofdvraag is Klantenservice de juiste route.</p>
+        <figure class="workflow-figure">
+          <img src="../assets/afdelingen.webp" alt="Eén inbox komt uit bij zes afdelingen: Klantenservice, Nieuwe reparaties, Planning, Nazorg, Onderdelen en Facturatie." width="1752" height="897" loading="lazy">
+          <figcaption>De reparatiedienst gebruikt één inbox voor alle zes afdelingen.</figcaption>
+        </figure>
+        <h3>Een mail die naar Planning gaat</h3>
+        <div class="example-body planning-voorbeeld">
+          <div class="mail-card">
+            <p class="subject">Onderwerp · Re: afspraak</p>
+            <blockquote>De monteur staat al geboekt voor vrijdag. Kunnen jullie die afspraak naar maandag verplaatsen?</blockquote>
+          </div>
+          <div class="decision">
+            <p class="eyebrow">Route van het getrainde model</p>
+            <strong>Planning</strong>
+            <p>De klant wil een afspraak wijzigen die al bestaat.</p>
+          </div>
+        </div>
         <figure class="workflow-figure">
           <img src="../assets/mailrouter.webp" alt="Een afspraakverzoek gaat via het lokale model naar Planning. Een twijfelgeval gaat naar Klantenservice." width="1752" height="897" loading="lazy">
-          <figcaption>De router stelt een afdeling voor. Een drempel bepaalt welke mails direct door kunnen en welke eerst naar Klantenservice gaan.</figcaption>
+          <figcaption>Een mail met een duidelijke vraag over een bestaande afspraak gaat naar Planning. Bij twijfel bekijkt Klantenservice de mail.</figcaption>
         </figure>
         <div class="data-grid">
           <div><strong>768 training</strong><p>Voorbeeldmails om de afdelingskeuze te leren, 128 per afdeling.</p></div>
@@ -167,7 +215,7 @@
     </article>
   </main>
   <footer class="wrap footer">
-    <a href="https://robbertvdzon.github.io/my-ai-engineering-journey/">Robbert van der Zon · Mijn AI-leerroute</a>
+    <span>Robbert van der Zon</span>
     <a href="../">Lees de eerste proef met generatieve modellen ↗</a>
   </footer>
 </body>

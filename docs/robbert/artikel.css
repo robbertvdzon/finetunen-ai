@@ -19,25 +19,89 @@
 }
 .training-steps li { padding: .95rem 1rem; }
 .training-steps li + li { border-left: 1px solid var(--line); }
-.training-steps li > *, .model-flow div > *, .model-formula div > * { display: block; }
+.training-steps li > *, .model-flow div > * { display: block; }
 .training-steps strong { line-height: 1.3; margin-bottom: .45rem; }
-.training-steps small, .model-flow div span, .model-formula div span {
+.training-steps small, .model-flow div span {
   color: var(--muted);
   font-size: .86rem;
   line-height: 1.45;
 }
 #theorie h3 { margin-top: 1.55rem; }
-.model-flow, .model-formula { display: grid; align-items: stretch; gap: .55rem; margin-block: 1.1rem; }
-.model-flow { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); }
-.model-formula { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); margin: 0; }
-.model-flow div, .model-formula div, .use-cases > div {
+.model-flow {
+  display: grid; align-items: stretch; gap: .55rem; margin-block: 1.1rem;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+}
+.model-flow div, .use-cases > div {
   padding: .9rem 1.05rem;
   border: 1px solid var(--line);
   border-radius: .5rem;
   background: var(--surface);
 }
-.model-formula div:last-child { background: var(--teal-light); }
-.flow-arrow, .formula-plus { align-self: center; color: var(--teal); font-size: 1.2rem; }
+.flow-arrow { align-self: center; color: var(--teal); font-size: 1.2rem; }
+.matrix-diagram {
+  padding: clamp(.85rem, 3vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--surface);
+}
+.matrix-diagram h4, .matrix-diagram h5 { margin: 0; line-height: 1.3; }
+.matrix-diagram h4 { font: 700 1.4rem/1.2 var(--serif); text-align: center; }
+.matrix-diagram h5 { font: 700 1.12rem/1.2 var(--serif); }
+.matrix-plaats { margin: .55rem 0 0; text-align: center; color: var(--muted); font-size: .79rem; }
+.matrix-plaats strong { color: var(--teal); }
+.matrix-input {
+  display: grid;
+  justify-items: center;
+  gap: .3rem;
+  margin: .95rem auto 0;
+  font-size: .82rem;
+  font-weight: 700;
+}
+.matrix-branches {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr);
+  gap: .65rem;
+  margin-block: 1.05rem .8rem;
+}
+.matrix-route {
+  display: grid;
+  gap: .65rem;
+  align-content: start;
+  padding: .8rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+}
+.matrix-route-adapter { background: var(--teal-light); border-color: #b6ccbf; }
+.matrix-route p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.matrix-operation, .matrix-sum { display: flex; justify-content: center; align-items: center; gap: clamp(.3rem, 1.6vw, 1rem); }
+.matrix-operation > span:not(.matrix-item), .matrix-sum > span:not(.matrix-item) { color: var(--teal); font-size: 1.15rem; }
+.matrix-item { min-width: 0; display: grid; justify-items: center; gap: .35rem; text-align: center; }
+.matrix-item strong { font-size: .76rem; line-height: 1.3; }
+.matrix-vector {
+  display: inline-grid;
+  min-width: 1.65rem;
+  justify-items: center;
+  padding: .15rem .35rem;
+  border-inline: 1px solid var(--ink);
+  border-radius: .18rem;
+  color: var(--ink);
+  font: .9rem/1.25 ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+.matrix-sum {
+  padding: .75rem .45rem;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+.matrix-sum .matrix-item:last-child { max-width: 10rem; }
+.planning-voorbeeld {
+  margin-top: .8rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--surface);
+}
 .comparison {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -66,7 +130,6 @@
   .training-steps li:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
 @media (max-width: 560px) {
-  .model-flow, .model-formula, .use-cases { grid-template-columns: minmax(0, 1fr); }
-  .flow-arrow, .formula-plus { justify-self: center; line-height: 1; }
-  .flow-arrow { transform: rotate(90deg); }
+  .model-flow, .matrix-branches, .use-cases { grid-template-columns: minmax(0, 1fr); }
+  .flow-arrow { justify-self: center; line-height: 1; transform: rotate(90deg); }
 }
