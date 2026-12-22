@@ -43,7 +43,13 @@
     <p>Mediane rekentijd 42,8 ms per mail in batches van acht. Meetduur 51 s, piek in MLX 2,12 GB. Dit is modelverwerking na opwarming, exclusief tokenisatie en HTTP.</p><h3>Validatie voor C6</h3><p><strong>3,37/10</strong> bij een drempel van 99%. Zonder drempel was de eerste keuze bij 744 van de 935 routeerbare mails goed (79,6%).</p>
     <p>Van alle 1.000 mails gingen er 538 automatisch goed en 54 automatisch verkeerd. Van de 408 handmatige beoordelingen waren er 58 terecht en 350 onnodig.</p>
     <div class="table-frame results" role="region" aria-label="Bestemmingen" tabindex="0"><table><thead><tr><th scope="col">Verwacht</th><th scope="col">Aantal</th><th scope="col">Direct goed</th><th scope="col">Auto goed</th><th scope="col">Auto fout</th><th scope="col">Handmatig</th></tr></thead><tbody><tr><th scope="row">Inlichtingen</th><td>55</td><td>34</td><td>13</td><td>11</td><td>31</td></tr><tr><th scope="row">Nieuwe reparaties</th><td>165</td><td>110</td><td>73</td><td>5</td><td>87</td></tr><tr><th scope="row">Planning</th><td>165</td><td>163</td><td>140</td><td>0</td><td>25</td></tr><tr><th scope="row">Nazorg</th><td>165</td><td>159</td><td>95</td><td>0</td><td>70</td></tr><tr><th scope="row">Onderdelen</th><td>165</td><td>137</td><td>110</td><td>4</td><td>51</td></tr><tr><th scope="row">Facturatie</th><td>165</td><td>125</td><td>97</td><td>18</td><td>50</td></tr><tr><th scope="row">Klantenservice</th><td>55</td><td>16</td><td>10</td><td>9</td><td>36</td></tr><tr><th scope="row">Handmatig uitzoeken</th><td>65</td><td>0</td><td>0</td><td>7</td><td>58</td></tr></tbody></table></div>
-    <p>Mediane rekentijd 42,8 ms per mail in batches van acht. Meetduur 51 s, piek in MLX 2,12 GB. Dit is modelverwerking na opwarming, exclusief tokenisatie en HTTP.</p>
+    <p>Mediane rekentijd 42,8 ms per mail in batches van acht. Meetduur 51 s, piek in MLX 2,12 GB. Dit is modelverwerking na opwarming, exclusief tokenisatie en HTTP.</p><p><a href="zeven-C5.html">Bekijk de eindtest voor deze methode</a> · <a href="../assets/qwen-route-zeven.svg">Alle methoden uit het overzicht in Qwen</a></p>
+    <h3>Zelf proberen op een Mac met Apple Silicon</h3>
+    <p>Start Ollama en plak dit blok in Terminal. De proef traint één model en vergelijkt het met de oorspronkelijke Qwen op dezelfde 1.000 eindtestmails. <a href="../zelf-aan-de-slag.html">Lees de uitleg en de benodigdheden.</a></p>
+    <div class="command"><pre><code>mkdir -p "$HOME/qwen-proef" &amp;&amp;
+cd "$(mktemp -d "$HOME/qwen-proef/run.XXXXXX")" &amp;&amp;
+curl -fsSL https://robbertvdzon.github.io/reparatiedienst-ai/qwen/start.sh -o start.sh &amp;&amp;
+caffeinate -i /bin/bash start.sh lora</code></pre></div>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
 </body>
