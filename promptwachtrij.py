@@ -61,7 +61,7 @@ def promptwachtrij(namen):
         html.append('</tr></thead><tbody>')
         for key, naam in taken.items():
             rij = voortgang.get(key, {})
-            status = rij.get("status", "In wachtrij")
+            status = rij.get("status", "Gepauzeerd" if key in SLOT else "In wachtrij")
             if rij.get("pagina") or (status == "Klaar" and (key in INSTRUCTIES or key.startswith(("vorm-", "model-")))):
                 naam = f'<a href="prompt-{key}.html">{escape(naam)}</a>'
             html.append(f'<tr id="proef-{key}"><th scope="row">{naam}</th><td>{escape(status)}</td>')
