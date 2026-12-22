@@ -20,7 +20,24 @@
     </nav>
   </header>
   <main id="inhoud" class="wrap story">
-<header class="tutorial-title"><h1>A2 · Basis · trefwoorden</h1><p>Klaar · <a href="testplan-inlichtingen.html">Testplan</a> · <a href="index.html#inlichtingen">Wachtrij</a></p></header><p>Validatie voor het kiezen van de drempel.</p><p><strong>0,00/10</strong> bij een drempel van 96%. Zonder drempel was de eerste keuze bij 183 van de 935 routeerbare mails goed (19,6%).</p>
+<header class="tutorial-title"><h1>A2 · Basis · trefwoorden</h1><p>Klaar · <a href="testplan-inlichtingen.html">Testplan</a> · <a href="index.html#inlichtingen">Wachtrij</a></p></header><figure class="qwen-route">
+      <div class="route-label">Voorbeeldmail · “Kan mijn afspraak naar maandag?”</div>
+      <div class="route-stappen">
+        <div class=""><strong>Invoer</strong>Instructie + mail</div>
+        <div class="route-midden"><strong>24 transformerblokken</strong>
+          <div class="route-balkjes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="route-nummers" aria-hidden="true"><span>1</span><span>12</span><span>24</span></div>
+        </div>
+        <div class="">
+          <strong>Volgend token</strong>
+          ‘planning’ → Planning
+        </div>
+      </div><div class="route-label">Uitvergroot · in elk van de blokken 1 t/m 24</div><div class="route-stappen zoom"><div class=""><strong>Attention</strong>Context ophalen</div><div class=""><strong>Feedforward</strong>Per positie bewerken</div><div class=""><strong>Na het blok</strong>Doorgeven</div></div>
+      <p><strong>De bestaande instructie</strong> De instructie koppelt ieder trefwoord aan een taak. De gewichten van Qwen blijven vast.</p>
+      <figcaption>Alle gewichten staan vast. Planning is hier het gewenste antwoord.
+        <a href="testplan-inlichtingen.html">Prompt en afdelingstabel</a> · <a href="../#qwen">Hoe werkt een blok?</a>
+      </figcaption>
+    </figure><p>Een blok is een stukje code met eigen tabellen vol getallen, de matrices. Eerst zoekt het blok samenhang tussen woorden (attention). Daarna werkt het de getallen van ieder stukje tekst bij (feedforward). De uitkomst gaat naar het volgende blok. Na blok 24 kijken we welke van de zeven trefwoorden het beste bij de mail past.</p><p>Validatie voor het kiezen van de drempel.</p><p><strong>0,00/10</strong> bij een drempel van 96%. Zonder drempel was de eerste keuze bij 183 van de 935 routeerbare mails goed (19,6%).</p>
     <p>Van alle 1.000 mails gingen er 0 automatisch goed en 0 automatisch verkeerd. Van de 1000 handmatige beoordelingen waren er 65 terecht en 935 onnodig.</p>
     <div class="table-frame results" role="region" aria-label="Bestemmingen" tabindex="0"><table><thead><tr><th scope="col">Verwacht</th><th scope="col">Aantal</th><th scope="col">Direct goed</th><th scope="col">Auto goed</th><th scope="col">Auto fout</th><th scope="col">Handmatig</th></tr></thead><tbody><tr><th scope="row">Inlichtingen</th><td>55</td><td>0</td><td>0</td><td>0</td><td>55</td></tr><tr><th scope="row">Nieuwe reparaties</th><td>165</td><td>27</td><td>0</td><td>0</td><td>165</td></tr><tr><th scope="row">Planning</th><td>165</td><td>51</td><td>0</td><td>0</td><td>165</td></tr><tr><th scope="row">Nazorg</th><td>165</td><td>87</td><td>0</td><td>0</td><td>165</td></tr><tr><th scope="row">Onderdelen</th><td>165</td><td>0</td><td>0</td><td>0</td><td>165</td></tr><tr><th scope="row">Facturatie</th><td>165</td><td>0</td><td>0</td><td>0</td><td>165</td></tr><tr><th scope="row">Klantenservice</th><td>55</td><td>18</td><td>0</td><td>0</td><td>55</td></tr><tr><th scope="row">Handmatig uitzoeken</th><td>65</td><td>0</td><td>0</td><td>0</td><td>65</td></tr></tbody></table></div>
     <p>Mediane rekentijd 41,2 ms per mail in batches van acht. Meetduur 41 s, piek in MLX 1,85 GB. Dit is modelverwerking na opwarming, exclusief tokenisatie en HTTP.</p>
