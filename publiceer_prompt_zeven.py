@@ -31,7 +31,7 @@ def uitslag(code, d):
     tekst = f'''<header class="tutorial-title"><h1>{code} · {escape(NAMEN[code])}</h1>
     <p>{soort} · <a href="{PAGINA}#{prompt}">Prompt {prompt}</a> · <a href="./#promptproeven">Alle proeven</a></p></header>
     <section class="chapter"><h2>{goed} van de {n} goed ({getal(100*goed/n,1)}%)</h2>
-    <p>Qwen krijgt het onderwerp en de hele mail. We vergelijken de eerste afdelingskeuze met de vooraf vastgelegde bestemming. Bij {n-goed} mails koos Qwen een andere afdeling. De 65 onduidelijke mails hebben geen juiste afdeling en tellen hier apart mee.</p>
+    <p>Qwen krijgt het onderwerp en de hele mail. We vergelijken de eerste afdelingskeuze met de vooraf vastgelegde bestemming. Bij {n-goed} mails koos Qwen een andere afdeling. De 65 onduidelijke mails hebben geen juiste afdeling en staan apart vermeld.</p>
     {tabel('Eerste keuze per afdeling',['Verwachte afdeling','Mails','Goed','Fout','Goed in %'],rijen)}
     <p>De 65 onduidelijke mails horen bij een medewerker. Als het model toch een van de zeven afdelingen moet kiezen, verdeelt het ze als volgt.</p>
     {tabel('Verdeling van de 65 onduidelijke mails',['Gekozen afdeling','Mails'],[[naam,str(sum(x['verwacht']==HAND and x['afdeling']==k for x in antwoorden))] for k,naam in LABELS.items()])}
@@ -41,12 +41,9 @@ def uitslag(code, d):
 
 
 def publiceer():
-    from prompt_zeven_run import klaar
     stand = json.loads(STAND.read_text())
     for k,r in stand.items():
         if r['status']=='Klaar':
-            if 'aantal' not in r:
-                klaar(k)
             uitslag(k,json.loads((W/f'{k}.json').read_text()))
             print(k,r.get('direct'),r.get('duur'))
     index = DOCS/'index.html'
