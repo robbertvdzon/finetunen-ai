@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/zeven-A3.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=qwen-route">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>Basis · trefwoorden met voorkeurcorrectie · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../meetresultaten.html">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+<header class="tutorial-title"><h1>A3 · Basis · trefwoorden met voorkeurcorrectie</h1><p>Klaar · <a href="testplan-inlichtingen.html">Testplan</a> · <a href="index.html#inlichtingen">Wachtrij</a></p></header><p>Validatie voor het kiezen van de drempel.</p><p><strong>0,00/10</strong> bij een drempel van 92%. Zonder drempel was de eerste keuze bij 244 van de 935 routeerbare mails goed (26,1%).</p>
+    <p>Van alle 1.000 mails gingen er 0 automatisch goed en 0 automatisch verkeerd. Van de 1000 handmatige beoordelingen waren er 65 terecht en 935 onnodig.</p>
+    <div class="table-frame results" role="region" aria-label="Bestemmingen" tabindex="0"><table><thead><tr><th scope="col">Verwacht</th><th scope="col">Aantal</th><th scope="col">Direct goed</th><th scope="col">Auto goed</th><th scope="col">Auto fout</th><th scope="col">Handmatig</th></tr></thead><tbody><tr><th scope="row">Inlichtingen</th><td>55</td><td>10</td><td>0</td><td>0</td><td>55</td></tr><tr><th scope="row">Nieuwe reparaties</th><td>165</td><td>45</td><td>0</td><td>0</td><td>165</td></tr><tr><th scope="row">Planning</th><td>165</td><td>59</td><td>0</td><td>0</td><td>165</td></tr><tr><th scope="row">Nazorg</th><td>165</td><td>80</td><td>0</td><td>0</td><td>165</td></tr><tr><th scope="row">Onderdelen</th><td>165</td><td>33</td><td>0</td><td>0</td><td>165</td></tr><tr><th scope="row">Facturatie</th><td>165</td><td>10</td><td>0</td><td>0</td><td>165</td></tr><tr><th scope="row">Klantenservice</th><td>55</td><td>7</td><td>0</td><td>0</td><td>55</td></tr><tr><th scope="row">Handmatig uitzoeken</th><td>65</td><td>0</td><td>0</td><td>0</td><td>65</td></tr></tbody></table></div>
+    <p>Mediane rekentijd 41,9 ms per mail in batches van acht. Meetduur 42 s, piek in MLX 1,87 GB. Dit is modelverwerking na opwarming, exclusief tokenisatie en HTTP.</p>
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+</body>
+</html>

@@ -1,8 +1,10 @@
 """Publicatie van het geplande experiment, los van de bestaande uitvoerwachtrij."""
 from html import escape
+import json
+from pathlib import Path
 
 PLAN = "testplan-inlichtingen.html"
-LINK = f'<p><a href="{PLAN}">Nieuw testplan voor zeven afdelingen</a> · <a href="#inlichtingen">Bekijk de geplande proeven</a></p>'
+LINK = f'<p><a href="{PLAN}">Testplan voor zeven afdelingen</a> · <a href="#inlichtingen">Bekijk de voortgang</a></p>'
 AFDELINGEN = [
     ("Inlichtingen", "informatie", "Hoe lang geven jullie garantie op een reparatie?"),
     ("Nieuwe reparaties", "storing", "Mijn oven warmt niet meer op. Kan er iemand komen?"),
@@ -47,26 +49,40 @@ def tabel(titel, koppen, rijen):
             f'<table><thead><tr>{kop}</tr></thead><tbody>{"".join(regels)}</tbody></table></div>')
 
 
+def stand():
+    p = Path(__file__).resolve().parent / "proef/zeven/publicatie.json"
+    return json.loads(p.read_text()) if p.is_file() else {"moment":"Gepland", "stappen":{}}
+
+
 def wachtrij():
+    status = stand()
     delen = ['<section id="inlichtingen" class="chapter"><h2>Zeven afdelingen met Inlichtingen</h2>',
-             f'<p><strong>Gepland.</strong> Deze reeks start apart. <a href="{PLAN}">Lees het testplan en de prompt</a>.</p>']
+             f'<p><strong>{status["moment"]}.</strong> De stappen links in de tabel linken naar de details. <a href="{PLAN}">Lees het testplan en de prompt</a>.</p>']
     for titel, kop, taken in FASEN:
         velden = ()
         if titel.startswith(("A ", "C ")):
             velden = ("Direct goed", "Drempel", "Auto goed", "Auto fout", "Handmatig", "Cijfer /10", "ms/mail", "Piekgeheugen", "Meetduur")
         elif titel.startswith("B "):
             velden = ("Beste stap", "Gedaan", "Piekgeheugen", "Trainingsduur")
-        regels = [(code, taak, "Gepland", info, *([""] * len(velden))) for code, taak, info in taken]
+        regels = []
+        for code, taak, info in taken:
+            rij = status["stappen"].get(code, {})
+            waarden = rij.get("waarden", [])
+            regels.append((code, taak, rij.get("status", "Gepland"), info, *waarden, *([""] * (len(velden)-len(waarden)))))
         delen.append(f"<h3>{titel}</h3>")
         delen.append(tabel(titel, ("Nr.", kop[0], "Status", kop[1], *velden), regels))
-    return "\n".join(delen) + "</section>"
+    html = "\n".join(delen) + "</section>"
+    for code, rij in status["stappen"].items():
+        if rij["link"]:
+            html = html.replace(f'>{code}</th>', f'><a href="zeven-{code}.html">{code}</a></th>')
+    return html
 
 
 def artikel():
     voorbeelden = tabel("Afdelingen en voorbeeldmails", ("Afdeling", "Trefwoord", "Voorbeeldmail"), AFDELINGEN)
     return f'''<header class="tutorial-title"><h1>Testplan voor zeven afdelingen</h1>
     <p>Hoeveel e-mails kan de reparatiedienst veilig automatisch doorsturen? We meten eerst wat een andere prompt oplevert. Daarna onderzoeken we hoeveel extra winst finetuning geeft.</p>
-    <p><strong>Gepland</strong> · <a href="index.html#inlichtingen">Bekijk de wachtrij en de meetkolommen</a></p></header>
+    <p><strong>{stand()["moment"]}</strong> · <a href="index.html#inlichtingen">Bekijk de wachtrij en de meetkolommen</a></p></header>
     <section class="chapter"><h2>Waar hoort deze mail?</h2>
     <p>“Wat kost een bezoek?” gaat naar Inlichtingen. Voeg je “En kunnen jullie er een inplannen?” toe, dan moet iemand twee verzoeken coördineren. Dat wordt Klantenservice.</p>
     {voorbeelden}
@@ -103,4 +119,4 @@ Kies het juiste trefwoord uit de lijst.</code></pre></div>
     <li><strong>Werkverdeling.</strong> Van alle 1.000 mails tellen we automatisch goed, automatisch verkeerd, terecht handmatig en onnodig handmatig. We splitsen de uitkomsten ook per afdeling uit.</li>
     <li><strong>Bedrijfswaarde.</strong> Elke verkeerde automatische route kost vijf foutpunten en onnodig handwerk één. Alles handmatig is het nulpunt. We berekenen 10 × (1 − foutpunten / aantal direct routeerbare mails), met een minimum van 0. Alles goed levert 10 op.</li>
     <li><strong>Praktijk.</strong> We meten de mediane verwerkingstijd per mail, de totale meetduur, de trainingsduur en waar meetbaar het piekgeheugen.</li></ul>
-    <p><a href="index.html#inlichtingen">Bekijk alle geplande proeven</a></p></section>'''
+    <p><a href="index.html#inlichtingen">Bekijk alle proeven</a></p></section>'''
