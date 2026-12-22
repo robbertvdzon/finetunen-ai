@@ -7,6 +7,7 @@ import re
 from textwrap import dedent
 
 from hermeet_finetuning import EXTRA_PROEF, WACHTRIJ, WERK_HERMETING
+from promptwachtrij import promptwachtrij
 from visualiseer_finetuning import methode_uitleg, route, overzicht
 from vergelijk_finetuning import LOKALE_SERVER, ROOT, WERK
 
@@ -453,7 +454,7 @@ def hoofd():
           </tbody>
         </table>
       </div>
-    </section>{hermeting()}
+    </section>{hermeting()}{promptwachtrij(METHODEN)}
     <section class="chapter"><h2>Waar in Qwen zit elke methode?</h2>
       {overzicht()}
     </section>'''
