@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Wat leert een klein taalmodel van voorbeeldmails? Mijn experiment met Qwen, LoRA en een eigen classificatielaag. Probeer het zelf met Ollama.">
+  <meta name="description" content="Wat leert een klein taalmodel van voorbeeldmails? Mijn experiment met Qwen en LoRA bij een fictieve reparatiedienst. Probeer het zelf met Ollama.">
   <meta property="og:title" content="Een lokaal model finetunen">
   <meta property="og:image" content="https://robbertvdzon.github.io/reparatiedienst-ai/assets/finetunen.webp">
   <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/">
@@ -63,7 +63,7 @@
           <li><strong>In de bestaande gewichten.</strong> Je kunt alleen <a href="methoden/laatste-lagen.html">de laatste paar blokken</a> verder trainen of de gewichten van <a href="methoden/zeven-B3.html">het hele model</a> laten veranderen.</li>
           <li><strong>Bij de uitgang.</strong> Als je uit een vaste lijst antwoorden kiest, kun je ook een <a href="methoden/zeven-B1.html">classificatielaag</a> trainen. Die leest de getallen die Qwen na het laatste blok doorgeeft en berekent een score per antwoord. In mijn proef blijft Qwen zelf daarbij ongewijzigd.</li>
         </ul>
-        <p>Na mijn <a href="methoden/archief.html">eerste experimenten</a> leken drie aanpakken me het meest veelbelovend. Ik besloot ze op dezelfde taak te testen. Hoe ver kom ik met alleen een <strong>classificatielaag</strong>? Wat levert het op als ik met <strong>LoRA</strong> ook ín Qwen iets verander? En win ik nog iets als ik <strong>het hele model</strong> train?</p>
+        <p>Ik heb verschillende methoden uitgeprobeerd. In dit artikel volg ik er één van begin tot eind. Ik koos voor <strong>LoRA</strong> omdat ik daarmee een bestaand model kan aanpassen en de aanpassingen apart kan bewaren. Dat maakt het heel eenvoudig om dezelfde mail een keer met en een keer zonder die aanpassingen te beoordelen.</p>
         <figure class="formula-figure">
           <div class="matrix-afbeelding" role="region" aria-label="Qwen en de plaatsen waar je kunt trainen" tabindex="0">
             <img src="assets/qwen-route-zeven.svg" width="1120" height="1160" loading="lazy"
@@ -80,7 +80,7 @@
           <blockquote>Onze medewerkers moeten nog vaak uitzoeken waar een mail thuishoort. Van duizenden afgehandelde mails weten we al wie ze had moeten krijgen. Kunnen we die voorbeelden gebruiken om ons filter te verbeteren?</blockquote>
           <p>De vraag van mijn fictieve opdrachtgever</p>
         </div>
-        <p>Misschien helpt een scherper geformuleerde prompt al. Misschien doet een ander model het beter. Voor de vergelijking houd ik het basismodel en de prompt gelijk. <strong>Hoeveel vaker kiest Qwen na het finetunen de juiste afdeling?</strong></p>
+        <p>Ik wil het bestaande filter zo veel mogelijk laten zoals het is. De reparatiedienst blijft dezelfde instructie gebruiken. <strong>Hoeveel vaker kiest Qwen de juiste afdeling als ik het model finetune met de afgehandelde mails?</strong></p>
         <figure class="inbox">
           <div class="postroute">
             <div class="voorbeeldbrief"><strong>Aan · info@reparatiedienst.example</strong><blockquote>Ik heb de reparatie van mijn droger al betaald. Waarom krijg ik nu een herinnering?</blockquote></div>
@@ -92,15 +92,11 @@
           </div>
           <figcaption>De klant vraagt waarom hij na betaling nog een herinnering krijgt. Die vraag hoort bij Facturatie.</figcaption>
         </figure>
-        <p>Bij het indelen van de mails merkte ik dat ik drie situaties uit elkaar moest houden.</p>
-        <ul class="use-cases">
-          <li>‘Wat kost een huisbezoek?’ is een vraag voor <strong>Inlichtingen</strong>.</li>
-          <li>‘Wat kost een huisbezoek en kan ik er meteen een boeken?’ vraagt om twee afdelingen. <strong>Klantenservice</strong> coördineert de afhandeling.</li>
-          <li>‘Hij doet het weer niet. Kunnen jullie even bellen?’ Daar kan ik zelf ook weinig mee zonder meer informatie. Die mail wil ik <strong>handmatig laten uitzoeken</strong>.</li>
-        </ul>
-        <p>Handmatig uitzoeken is dus een extra stap bij twijfel. De applicatie beslist wanneer die stap nodig is. Qwen kiest uit zeven afdelingen.</p>
-        <h3 id="modelkeuze">De prompt van de reparatiedienst</h3>
-        <p>Het filter vult het onderwerp en de tekst van de binnengekomen mail in en stuurt dit als één bericht naar Qwen.</p>
+        <p>Bij één vraag kan de klant rechtstreeks bij de juiste afdeling terecht. ‘Wat kost een huisbezoek?’ gaat bijvoorbeeld naar Inlichtingen. Vraagt dezelfde klant in die mail ook om een monteur in te plannen, dan zijn er twee afdelingen nodig. De afspraak bij dit bedrijf is dat Klantenservice zo’n mail oppakt en beide verzoeken coördineert.</p>
+        <h3 id="modelkeuze">De instructie van de reparatiedienst</h3>
+        <p>In het systeembericht staat welke rol Qwen heeft.</p>
+        <div class="command"><pre><code>Je verdeelt de binnenkomende e-mail van een reparatiedienst. Kies de afdeling die het verzoek van de klant moet afhandelen.</code></pre></div>
+        <p>Daarna volgt het gebruikersbericht. Voor iedere binnenkomende mail vult de applicatie het onderwerp en de volledige mailtekst in.</p>
         <div class="command"><pre><code>informatie = algemene vraag over diensten, prijzen of voorwaarden
 storing = eerste reparatie of monteursbezoek aanvragen
 planning = bestaande afspraak afstemmen, wijzigen of annuleren
@@ -114,107 +110,44 @@ Klantmail:
 [mailtekst]
 
 Kies het juiste trefwoord uit de lijst.</code></pre></div>
-        <p>Ik laat het antwoord beginnen met <code>Trefwoord:</code>. Elk van deze zeven woorden past met de voorafgaande spatie in één token. Daardoor kan ik direct de zeven scores vergelijken. De hoogste bepaalt de eerste keuze van het model.</p>
+        <p>De applicatie laat het antwoord beginnen met <code>Trefwoord:</code>. Qwen verwerkt de volledige mail en geeft elk van de zeven mogelijke antwoorden een score. Het filter kiest de afdeling met de hoogste score. Het antwoord is één woord. Dat woord hoeft nergens in de mail te staan.</p>
       </section>
       <section id="training" class="chapter">
-        <h2>Wat heb ik nodig om te beginnen?</h2>
-        <p>Ik had Ollama al op mijn laptop staan. Daarmee kan ik een model starten en vanuit mijn applicatie een vraag stellen. Voor het trainen gebruik ik op mijn Mac <strong>MLX LM</strong>. Daarvoor download ik Qwen in een formaat waarin de trainingssoftware bij de gewichten kan.</p>
-        <p>Ik gebruik MLX ook voor de metingen. Zo kan ik bij elke mail alle zeven scores bekijken. Na afloop kan ik de LoRA-correcties in een kopie van Qwen verwerken, die omzetten naar een GGUF-bestand en in Ollama laden. De losse classificatielaag heeft zijn eigen uitvoer en blijft in MLX draaien.</p>
+        <h2>Hoe heb ik Qwen gefinetuned?</h2>
+        <p>Ik had <strong>Ollama</strong> al op mijn laptop staan. Daarmee kan ik een model starten en via een REST-aanroep vanuit mijn applicatie gebruiken. Voor het trainen gebruik ik <strong>MLX LM</strong>. Die software kan op mijn Mac de gewichten van Qwen inlezen en de LoRA-adapter trainen.</p>
+        <h3>Wat leert de adapter precies?</h3>
+        <p>Stel dat een klant schrijft dat de oven het twee dagen na de reparatie alweer begeeft. Bij deze trainingsmail staat dat Nazorg hem moet krijgen. Het gewenste antwoord volgens de instructie is dan <code>controle</code>. Als Qwen in plaats daarvan vooral een nieuwe reparatie verwacht, gebruikt de trainingssoftware die fout om de adapter een klein beetje bij te stellen.</p>
+        <p>In deze proef voeg ik de kleine LoRA-matrices toe in de laatste vier van de 24 transformerblokken. De ruim 494 miljoen oorspronkelijke gewichten blijven gelijk. Ik train 733.184 extra gewichten. Dat is ongeveer 0,15% van de omvang van het basismodel.</p>
+        <p>De adapter kan ik apart bewaren in een bestand met de extensie <code>.safetensors</code>. In MLX kan ik dezelfde Qwen met of zonder die adapter laden. Voor Ollama voeg ik de adapter samen met een kopie van het model. Zo kan ik de getrainde versie onder een eigen naam aanroepen.</p>
         <h3>Waarom drie bestanden met mails?</h3>
-        <p>Voor deze fictieve klant hebben we 22.000 mails gemaakt, inclusief tikfouten, losse zinnen en hele stukken uit eerdere berichten. Op iedere regel staat één mail met de gewenste bestemming. Het zijn synthetische voorbeelden. Sommige formuleringen lijken daardoor op elkaar. Ik kan er methoden mee vergelijken, maar ik zou dit filter eerst op echte, nagekeken klantmails testen voordat ik het zou inzetten.</p>
+        <p>Omdat de reparatiedienst fictief is, heb ik synthetische mails gebruikt. Er zitten onder meer tikfouten, korte vragen en doorgestuurde berichten tussen. Voor iedere mail die meetelt, ligt vooraf vast welke afdeling hem moet krijgen.</p>
         <div class="data-grid">
-          <div><strong>20.000 trainingsmails</strong><p>Dit zijn de voorbeelden waarvan het model leert. Per stap verwerkt de training acht mails en past daarna de trainbare gewichten aan. Na 2.500 stappen is de hele stapel één keer aan bod gekomen.</p></div>
-          <div><strong>1.000 validatiemails</strong><p>Na elke 100 stappen kijk ik welke versie het tot dan toe het beste doet. Met deze mails kies ik ook hoe hoog de score moet zijn om automatisch door te sturen.</p></div>
-          <div><strong>1.000 eindtestmails</strong><p>Ik zet de gekozen versie en de drempel vast. Pas dan laat ik alle varianten dezelfde nieuwe mails verwerken. Dat levert de cijfers op waarmee ik de aanpakken vergelijk.</p></div>
+          <div><strong>20.000 trainingsmails</strong><p>Met deze voorbeelden leert de adapter. Per stap verwerkt de training acht mails. Na 2.500 stappen is de hele set één keer aan bod gekomen.</p></div>
+          <div><strong>1.000 validatiemails</strong><p>Elke 100 stappen kijk ik hoe vaak Qwen de juiste afdeling kiest. De oorspronkelijke reeks had 935 bruikbare voorbeelden. Voor de vergelijking van de bewaarde modellen heb ik de set aangevuld tot 1.000.</p></div>
+          <div><strong>1.000 eindtestmails</strong><p>Pas als de adapter is gekozen, leg ik beide versies van Qwen deze aparte set voor. Iedere mail telt mee.</p></div>
         </div>
-        <p>Waarom kan ik de validatiemails niet gewoon nog een keer gebruiken? Stel dat ik twintig instellingen probeer en de beste kies. Misschien paste die instelling toevallig erg goed bij die duizend mails. Als ik mezelf daarna op dezelfde mails beoordeel, geef ik mezelf een voorsprong. Ik wil juist weten wat er gebeurt met de volgende stapel.</p>
-        <h3>Hoe lang moet je doorgaan?</h3>
-        <p>Bij LoRA kreeg ik het beste validatiecijfer na 1.500 stappen. Ik heb er 2.500 gedaan. Verder trainen hielp in dit geval dus niet. In de volledige proef maak ik altijd minstens één ronde af. Daarna stop ik zodra vijf controles achter elkaar geen verbetering hebben opgeleverd. Ik bewaar de beste versie.</p>
-        <p>De getrainde LoRA-correcties staan in <code>lora/beste.safetensors</code>. Voor deze adapter zijn 733.184 gewichten getraind. Bij de volledige training zijn het er ruim 494 miljoen. <a href="methoden/zeven-B2.html">Bekijk de LoRA-gewichten en de grafiek per 100 stappen.</a></p>
+        <p>Waarom kan ik de validatiemails niet gewoon nog een keer gebruiken? Als ik twintig versies probeer en de beste kies, kan die versie toevallig erg goed passen bij die ene stapel. Ik wil juist weten wat er gebeurt met de volgende stapel.</p>
+        <p>Ik laat de training minimaal één ronde afmaken. Zodra er vijf controles achter elkaar geen verbetering meer is, stop ik. Ik bewaar de versie die de meeste validatiemails goed indeelde. Dat kan een eerdere versie zijn dan de laatste.</p>
       </section>
       <section id="resultaten" class="chapter">
-        <h2>Testresultaten</h2>
-        <p>Ik heb de oorspronkelijke Qwen en de drie getrainde varianten precies dezelfde mails voorgelegd. Met de prompt van de reparatiedienst koos Qwen vóór het trainen <strong>147 keer</strong> de juiste afdeling. Na het finetunen van het hele model was dat <strong>674 keer</strong>.</p>
-        <h3>Hoe vaak is de eerste keuze goed?</h3>
-        <p>Van de 1.000 eindtestmails hadden er 935 één juiste bestemming. Bij de overige 65 was vooraf al duidelijk dat een medewerker eerst meer informatie moest opvragen. Die 65 laat ik bij deze eerste vraag buiten beschouwing.</p>
-        <div class="table-frame results" tabindex="0" role="region" aria-label="Eerste keuze op 935 mails met een duidelijke bestemming">
+        <!-- lora-resultaten -->
+        <h2>Voorlopige resultaten</h2>
+        <p>Na 700 trainingsstappen is de versie van stap 600 tot nu toe de beste. Voor deze tussenstand vergelijk ik Qwen vóór en na het finetunen op dezelfde 935 validatiemails. Ik gebruik in beide gevallen precies dezelfde instructie. Per mail kijk ik of Qwen meteen de juiste afdeling kiest. De training begon met 935 beoordeelbare mails. Voor de volgende meting heb ik daar 65 nieuwe mails met een duidelijke bestemming aan toegevoegd.</p>
+        <div class="table-frame results" role="region" aria-label="Qwen voor en na LoRA" tabindex="0">
           <table>
-            <caption>Eerste keuze op 935 mails met een duidelijke bestemming</caption>
-            <thead><tr><th scope="col">Model</th><th scope="col">Goed van 935</th><th scope="col">Percentage goed</th><th scope="col">Rekentijd per mail</th></tr></thead>
+            <caption>Validatie op 935 mails met één juiste afdeling</caption>
+            <thead><tr><th scope="col">Resultaat</th><th scope="col">Zonder finetuning</th><th scope="col">Met LoRA</th></tr></thead>
             <tbody>
-              <tr><th scope="row"><a href="methoden/zeven-C2.html">Qwen zonder training</a></th><td>147</td><td>15,7%</td><td>41,8 ms</td></tr>
-              <tr><th scope="row"><a href="methoden/zeven-C4.html">Classificatielaag</a></th><td>629</td><td>67,3%</td><td>41,1 ms</td></tr>
-              <tr><th scope="row"><a href="methoden/zeven-C5.html">LoRA</a></th><td>636</td><td>68,0%</td><td>41,8 ms</td></tr>
-              <tr><th scope="row"><a href="methoden/zeven-C7.html">Hele model</a></th><td>674</td><td>72,1%</td><td>41,2 ms</td></tr>
+              <tr><th scope="row">Juiste afdeling</th><td>269</td><td>731</td></tr>
+              <tr><th scope="row">Verkeerde afdeling</th><td>666</td><td>204</td></tr>
+              <tr><th scope="row">Percentage correct</th><td><strong>28,8%</strong></td><td><strong>78,2%</strong></td></tr>
+              <tr><th scope="row">Totaal</th><td>935</td><td>935</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Met LoRA ging ik van 15,7% naar 68,0%. Dat zijn 489 extra mails die Qwen meteen goed indeelde. Het hele model trainen leverde daar nog 38 goede keuzes bovenop. De classificatielaag zat verrassend dicht bij LoRA. Het verschil was maar zeven mails.</p>
-        <p>De rekentijd verschilde weinig. Ik heb in MLX steeds acht mails tegelijk verwerkt en de mediane rekentijd per mail gemeten nadat het model was opgewarmd. Het omzetten van tekst naar tokens en het versturen van een REST-verzoek vallen buiten deze meting.</p>
-        <h3>Welke mails herkent Qwen beter?</h3>
-        <p>Bij Facturatie had het oorspronkelijke model geen enkele mail goed. Na de LoRA-training waren het er 144 van de 165. Bij Klantenservice ging het juist slechter. Daar zakte het aantal goede keuzes van 25 naar vijf.</p>
-        <div class="table-frame results" tabindex="0" role="region" aria-label="Aantal goede eerste keuzes per afdeling, vóór toepassing van de drempel">
-          <table>
-            <caption>Aantal goede eerste keuzes per afdeling, vóór toepassing van de drempel</caption>
-            <thead><tr><th scope="col">Afdeling</th><th scope="col">Mails</th><th scope="col">Zonder training</th><th scope="col">Classificatielaag</th><th scope="col">LoRA</th><th scope="col">Hele model</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Inlichtingen</th><td>55</td><td>0</td><td>7</td><td>14</td><td>11</td></tr>
-              <tr><th scope="row">Nieuwe reparaties</th><td>165</td><td>46</td><td>100</td><td>126</td><td>122</td></tr>
-              <tr><th scope="row">Planning</th><td>165</td><td>41</td><td>124</td><td>152</td><td>144</td></tr>
-              <tr><th scope="row">Nazorg</th><td>165</td><td>35</td><td>104</td><td>81</td><td>123</td></tr>
-              <tr><th scope="row">Onderdelen</th><td>165</td><td>0</td><td>127</td><td>114</td><td>141</td></tr>
-              <tr><th scope="row">Facturatie</th><td>165</td><td>0</td><td>139</td><td>144</td><td>115</td></tr>
-              <tr><th scope="row">Klantenservice</th><td>55</td><td>25</td><td>28</td><td>5</td><td>18</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>In <a href="qwen/data/zeven/eindtest.jsonl">eindtestmail 532</a> stond bijvoorbeeld deze zin.</p>
-        <div class="customer-brief"><blockquote>Ik wil het grillrooster los kopen en ik wil de monteur van woensdag om halfvijf afbellen.</blockquote></div>
-        <p>Qwen met LoRA koos voor Onderdelen. Dat klopt voor het grillrooster. Voor het afbellen van de monteur is ook Planning nodig. Volgens de afspraken van de reparatiedienst moet deze mail daarom naar Klantenservice. Juist bij dat soort combinaties ging het vaak mis.</p>
-        <h3 id="afweging">Wat gebeurt er als het filter bij twijfel een medewerker inschakelt?</h3>
-        <p>Ik laat het filter alleen automatisch doorsturen als de hoogste score een vooraf gekozen drempel haalt. Stel dat Facturatie 87% krijgt. Bij een drempel van 80% gaat de mail naar Facturatie. Bij 90% kijkt eerst een medewerker mee.</p>
-        <p>Zo’n percentage geeft aan hoe sterk het model één antwoord verkiest boven de andere zes. Bij de mail over het grillrooster kreeg Onderdelen zelfs meer dan 99,9%. Ook met een hoge drempel kan het model dus vol overtuiging de verkeerde afdeling kiezen.</p>
-        <p>Voor het <strong>cijfer op tien</strong> tel ik één strafpunt voor een duidelijke mail die onnodig naar een medewerker gaat en vijf voor een verkeerde doorverwijzing. Die verhouding heb ik zelf gekozen, omdat ik een verkeerd bezorgde mail zwaarder vind wegen. Een terechte handmatige beoordeling kost geen punten.</p>
-        <p>Bij nul strafpunten krijg je een tien. Bij 935 strafpunten of meer krijg je een nul. Dat is ook het cijfer als je alle 935 duidelijke mails handmatig laat beoordelen. Per variant heb ik op de validatiemails alle drempels van 0% tot en met 100% in stappen van één procentpunt geprobeerd. De drempel met de minste strafpunten heb ik vastgezet voor de eindtest.</p>
-        <h3>Alle acht varianten op de eindtest</h3>
-        <p>Naast de vier varianten uit de eerste tabel heb ik ook gekeken wat er gebeurt als Qwen een letter moet kiezen in plaats van een trefwoord. Verder viel me op dat het model een voorkeur had voor bepaalde antwoorden. In drie extra metingen heb ik die voorkeur proberen te corrigeren. Daarvoor heb ik per trefwoord de gemiddelde score op 250 trainingsmails afgetrokken van de score voor een nieuwe mail, vóór het omrekenen naar percentages.</p>
-        <p>De kolom ‘Eerste keuze goed’ gaat nog steeds over de 935 duidelijke mails. De aantallen onder ‘Auto goed’, ‘Auto fout’ en ‘Handmatig’ gaan over alle 1.000 mails, inclusief de 65 twijfelgevallen.</p>
-        <div class="table-frame results" tabindex="0" role="region" aria-label="Alle acht varianten op dezelfde 1.000 eindtestmails. De eerste drie gebruiken Qwen zonder extra training.">
-          <table>
-            <caption>Alle acht varianten op dezelfde 1.000 eindtestmails. De eerste drie gebruiken Qwen zonder extra training.</caption>
-            <thead><tr><th scope="col">Variant</th><th scope="col">Eerste keuze goed</th><th scope="col">Drempel</th><th scope="col">Auto goed</th><th scope="col">Auto fout</th><th scope="col">Handmatig</th><th scope="col">Cijfer /10</th></tr></thead>
-            <tbody>
-              <tr><th scope="row"><a href="methoden/zeven-C1.html">Letters</a></th><td>16,1%</td><td>47%</td><td>0</td><td>1</td><td>999</td><td>0,00</td></tr>
-              <tr><th scope="row"><a href="methoden/zeven-C2.html">Trefwoorden</a></th><td>15,7%</td><td>96%</td><td>0</td><td>1</td><td>999</td><td>0,00</td></tr>
-              <tr><th scope="row"><a href="methoden/zeven-C3.html">Trefwoorden met correctie</a></th><td>24,2%</td><td>92%</td><td>0</td><td>0</td><td>1.000</td><td>0,00</td></tr>
-              <tr><th scope="row"><a href="methoden/zeven-C4.html">Classificatielaag</a></th><td>67,3%</td><td>99%</td><td>324</td><td>50</td><td>626</td><td>1,22</td></tr>
-              <tr><th scope="row"><a href="methoden/zeven-C5.html">LoRA</a></th><td>68,0%</td><td>99%</td><td>459</td><td>79</td><td>462</td><td>1,44</td></tr>
-              <tr><th scope="row"><a href="methoden/zeven-C6.html">LoRA met correctie</a></th><td>67,4%</td><td>99%</td><td>428</td><td>85</td><td>487</td><td>0,81</td></tr>
-              <tr><th scope="row"><a href="methoden/zeven-C7.html">Hele model</a></th><td>72,1%</td><td>99%</td><td>186</td><td>18</td><td>796</td><td>1,22</td></tr>
-              <tr><th scope="row"><a href="methoden/zeven-C8.html">Hele model met correctie</a></th><td>72,0%</td><td>99%</td><td>177</td><td>14</td><td>809</td><td>1,29</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>Hoe komt LoRA aan een 1,44? Van de 462 mails die een medewerker moest beoordelen, hoorden er 57 echt bij die medewerker thuis. Dat geeft 405 strafpunten. De 79 verkeerd doorgestuurde mails voegen er 395 aan toe. Samen zijn dat 800 strafpunten. Van de 935 mogelijke punten blijven er 135 over. Omgerekend naar een cijfer is dat <strong>135 ÷ 935 × 10 ≈ 1,44</strong>.</p>
-        <p>Het corrigeren van de voorkeur hielp het basismodel bij de eerste keuze, van 15,7% naar 24,2%. Toch haalde geen enkele mail de drempel. Bij LoRA daalde het eindcijfer door de correctie van 1,44 naar 0,81. Bij het volledig getrainde model steeg het iets, van 1,22 naar 1,29.</p>
-        <h3>Hoe lang duurde het trainen?</h3>
-        <div class="table-frame results" tabindex="0" role="region" aria-label="Training op mijn laptop. Klik op een methode voor de grafiek per 100 stappen.">
-          <table>
-            <caption>Training op mijn laptop. Klik op een methode voor de grafiek per 100 stappen.</caption>
-            <thead><tr><th scope="col">Methode</th><th scope="col">Beste stap</th><th scope="col">Stappen totaal</th><th scope="col">Trainingsduur</th><th scope="col">MLX-piek</th><th scope="col">Validatie /10</th><th scope="col">Eindtest /10</th></tr></thead>
-            <tbody>
-              <tr><th scope="row"><a href="methoden/zeven-B1.html">Classificatielaag</a></th><td>600</td><td>2.500</td><td>12 min 35 s</td><td>1,97 GB</td><td>3,57</td><td>1,22</td></tr>
-              <tr><th scope="row"><a href="methoden/zeven-B2.html">LoRA</a></th><td>1.500</td><td>2.500</td><td>42 min 19 s</td><td>4,32 GB</td><td>3,65</td><td>1,44</td></tr>
-              <tr><th scope="row"><a href="methoden/zeven-B3.html">Hele model</a></th><td>2.900</td><td>3.400</td><td>103 min 09 s</td><td>9,74 GB</td><td>2,28</td><td>1,22</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>De classificatielaag was in ruim twaalf minuten klaar. Het hele model trainen duurde ruim anderhalf uur en gebruikte bijna vijf keer zoveel geheugen. De geheugenmeting is de piek die MLX tijdens het trainen registreerde.</p>
-        <p>Wat mij vooral bijblijft, is het verschil tussen de laatste twee kolommen. Voor LoRA koos ik op basis van de validatiemails de versie van stap 1.500. Die haalde een 3,65. Op de nieuwe mails bleef daar 1,44 van over. Als ik na de validatie was gestopt met meten, had ik de prestaties flink overschat.</p>
-        <h3>Wat heb ik hiervan geleerd?</h3>
-        <p>Op mijn oorspronkelijke vraag heb ik een duidelijk antwoord. Op deze synthetische testset kiest Qwen met dezelfde prompt na het finetunen veel vaker de juiste afdeling. Het volledig gefinetunede model koos het vaakst meteen de juiste afdeling. LoRA haalde met mijn puntentelling het hoogste eindcijfer, al gingen er nog 79 mails automatisch naar de verkeerde afdeling.</p>
-        <p>Ik zou de reparatiedienst voorlopig de voorstellen laten controleren. Bij een volgend experiment zou ik vooral de trainingsmails voor Inlichtingen en Klantenservice onder de loep nemen. Hoe leert Qwen bijvoorbeeld het verschil tussen een vraag over één onderdeel en een mail waarin iemand óók een monteur wil afbellen?</p>
-        <p><a href="methoden/">Alle meetresultaten en trainingsgrafieken</a> · <a href="methoden/testplan-inlichtingen.html">Testplan en prompt</a></p>
+        <p>Met LoRA koos Qwen bij <strong>462 mails meer</strong> de juiste afdeling. Met de validatiemails kies ik welke versie ik bewaar. Daardoor kan de score op die mails extra gunstig uitvallen. De definitieve vergelijking volgt op 1.000 aparte eindtestmails.</p>
+        <p><a href="methoden/prompt-zeven-E3.html">Bekijk de trainingsgrafiek</a></p>
+        <!-- einde-lora-resultaten -->
       </section>
       <section id="wanneer" class="chapter">
         <h2>Wanneer zou ik dit opnieuw gebruiken?</h2>
