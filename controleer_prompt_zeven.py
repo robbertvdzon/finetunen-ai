@@ -26,7 +26,7 @@ def controleer():
         verwacht = git('show', rev+':'+basis+bestand)
         assert verwacht == (ROOT/basis/bestand).read_bytes()
         for poging in range(35):
-            url = f'https://robbertvdzon.github.io/reparatiedienst-ai/methoden/{bestand}?v={rev}-{poging}'
+            url = f'https://robbertvdzon.github.io/finetunen-ai/methoden/{bestand}?v={rev}-{poging}'
             try:
                 with urlopen(url, timeout=12) as res:
                     if res.read() == verwacht:

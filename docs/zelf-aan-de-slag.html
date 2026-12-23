@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Train een Qwen LoRA-adapter op je Mac en gebruik het getrainde model via de REST-API van Ollama.">
-  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/zelf-aan-de-slag.html">
+  <link rel="canonical" href="https://robbertvdzon.github.io/finetunen-ai/zelf-aan-de-slag.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="qwen/artikel.css?v=zeven">
@@ -32,7 +32,7 @@
       <p>Plak dit hele blok in Terminal en druk op Enter. Laat het venster open en je Mac aan de stroom. Je kunt het <a href="qwen/start.sh">startscript</a> vooraf bekijken.</p>
       <div class="command"><pre><code>mkdir -p "$HOME/qwen-proef" &amp;&amp;
 cd "$(mktemp -d "$HOME/qwen-proef/run.XXXXXX")" &amp;&amp;
-curl -fsSL https://robbertvdzon.github.io/reparatiedienst-ai/qwen/start.sh -o start.sh &amp;&amp;
+curl -fsSL https://robbertvdzon.github.io/finetunen-ai/qwen/start.sh -o start.sh &amp;&amp;
 caffeinate -i /bin/bash start.sh lora</code></pre></div>
       <p>De eerste regel van de uitvoer laat zien in welke map je werkt. Iedere poging krijgt een eigen map onder <code>~/qwen-proef</code>. Na de installatie verschijnt <code>3/5 · Trainen</code>. De meting bij stap 0 is je vertrekpunt. Daarna verschijnt elke 100 stappen een nieuw cijfer.</p>
       <p>Wil je een andere methode proberen? Voer het hele blok opnieuw uit en vervang <code>lora</code> op de laatste regel door <a href="methoden/zeven-B1.html"><code>classificatielaag</code></a> of <a href="methoden/zeven-B3.html"><code>volledig</code></a>. Doe één proef tegelijk. Volledig finetunen gebruikte bij mij bijna 10 GB aan MLX-geheugen. Voor de classificatielaag heb je na het trainen alleen het Python-voorbeeld hieronder nodig.</p>

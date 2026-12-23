@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/methoden/1000-volledig-classificatielaag.html">
+  <link rel="canonical" href="https://robbertvdzon.github.io/finetunen-ai/methoden/1000-volledig-classificatielaag.html">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../qwen/artikel.css?v=qwen-route">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -43,7 +43,7 @@
   --uitvoer resultaat/volledig-classificatielaag
 python serve-finetune.py classificatielaag --model basis \
   --basisgewichten resultaat/volledig/beste.safetensors \
-  --uitvoer resultaat/volledig-classificatielaag</code></pre></div><div class="command"><pre><code>site=https://robbertvdzon.github.io/reparatiedienst-ai/qwen
+  --uitvoer resultaat/volledig-classificatielaag</code></pre></div><div class="command"><pre><code>site=https://robbertvdzon.github.io/finetunen-ai/qwen
 curl -fLO "$site/data/validatie-1000.jsonl"
 curl -fLO "$site/data/eindtest-1000.jsonl"
 python meet-finetune.py meten volledig-classificatielaag --via lokaal --handmatig \

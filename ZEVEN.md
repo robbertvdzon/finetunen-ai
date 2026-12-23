@@ -1,10 +1,10 @@
 # Zeven afdelingen met Inlichtingen
 
-Het [testplan](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/testplan-inlichtingen.html) beschrijft de 17 stappen. De uitkomsten staan in de [wachtrij](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/#inlichtingen).
+Het [testplan](https://robbertvdzon.github.io/finetunen-ai/methoden/testplan-inlichtingen.html) beschrijft de 17 stappen. De uitkomsten staan in de [wachtrij](https://robbertvdzon.github.io/finetunen-ai/methoden/#inlichtingen).
 
 ## Lokaal uitvoeren
 
-Gebruik een Mac met Apple Silicon en de omgeving van [de eerdere vergelijking](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/voorbereiden.html). Voer de scripts uit vanuit de projectmap met de oorspronkelijke Qwen2.5-0.5B-Instruct in MLX-compatibel formaat. De proeven hergebruiken de Python-modules uit docs/qwen. De modelgewichten blijven lokaal.
+Gebruik een Mac met Apple Silicon en de omgeving van [de eerdere vergelijking](https://robbertvdzon.github.io/finetunen-ai/methoden/voorbereiden.html). Voer de scripts uit vanuit de projectmap met de oorspronkelijke Qwen2.5-0.5B-Instruct in MLX-compatibel formaat. De proeven hergebruiken de Python-modules uit docs/qwen. De modelgewichten blijven lokaal.
 
 ```sh
 .venv/bin/python zeven_data.py
@@ -28,7 +28,7 @@ Dit werkt de lokale wachtrij en detailpagina’s bij. Na publicatie op de oorspr
 
 ## Qwen vóór en na finetuning
 
-Het [vervolgplan](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/testplan-prompts.html) en de [wachtrij D1–F5](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/#promptproeven) staan los van de afgeronde reeks. De vaste prompts en volgorde staan in `plan_prompt_zeven.py`. Dit publicatiescript start geen metingen.
+Het [vervolgplan](https://robbertvdzon.github.io/finetunen-ai/methoden/testplan-prompts.html) en de [wachtrij D1–F5](https://robbertvdzon.github.io/finetunen-ai/methoden/#promptproeven) staan los van de afgeronde reeks. De vaste prompts en volgorde staan in `plan_prompt_zeven.py`. Dit publicatiescript start geen metingen.
 
 ```sh
 .venv/bin/python plan_prompt_zeven.py
@@ -55,7 +55,7 @@ Werk de lokale pagina’s na elke meting bij met `.venv/bin/python publiceer_pro
 
 ## Alle methoden op 1.000 validatie- en 1.000 eindtestmails
 
-De [wachtrij met twaalf proeven](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/) begint met een nulmeting. Daarna volgen tien trainingen en een classificatielaag op de beste versie van het volledig gefinetunede model. Qwen2.5 0,5B Instruct krijgt de instructie uit het artikel. De trainingssoftware verwerkt dezelfde 20.000 mails in batches van acht. Stap 0 en elke volgende controle na 100 stappen gebruiken de volledige validatieset uit `docs/qwen/data/duizend`.
+De [wachtrij met twaalf proeven](https://robbertvdzon.github.io/finetunen-ai/methoden/) begint met een nulmeting. Daarna volgen tien trainingen en een classificatielaag op de beste versie van het volledig gefinetunede model. Qwen2.5 0,5B Instruct krijgt de instructie uit het artikel. De trainingssoftware verwerkt dezelfde 20.000 mails in batches van acht. Stap 0 en elke volgende controle na 100 stappen gebruiken de volledige validatieset uit `docs/qwen/data/duizend`.
 
 Start vanuit de projectmap met de lokale MLX-omgeving en een pad naar de oorspronkelijke Qwen-gewichten. Op de Mac voorkomt `caffeinate` sluimeren door inactiviteit.
 

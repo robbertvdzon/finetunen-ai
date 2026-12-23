@@ -38,7 +38,7 @@ Draai `python3 maak_dataset.py` vanuit deze repo. Het script gebruikt een vaste 
 
 ## Artikel en leesbare tabellen
 
-Lees [Een lokaal model finetunen](https://robbertvdzon.github.io/reparatiedienst-ai/) voor het artikel en [Zelf aan de slag](https://robbertvdzon.github.io/reparatiedienst-ai/zelf-aan-de-slag.html) voor de stappen en voorbeeldmails. De [eerste proef met generatieve modellen](https://robbertvdzon.github.io/reparatiedienst-ai/eerste-proef.html) blijft als archief beschikbaar. De tabellen zijn ook beschikbaar als platte UTF-8-tekst met tabs tussen de kolommen.
+Lees [Een lokaal model finetunen](https://robbertvdzon.github.io/finetunen-ai/) voor het artikel en [Zelf aan de slag](https://robbertvdzon.github.io/finetunen-ai/zelf-aan-de-slag.html) voor de stappen en voorbeeldmails. De [eerste proef met generatieve modellen](https://robbertvdzon.github.io/finetunen-ai/eerste-proef.html) blijft als archief beschikbaar. De tabellen zijn ook beschikbaar als platte UTF-8-tekst met tabs tussen de kolommen.
 
 - [Training als TSV](docs/data/train.tsv)
 - [Validatie als TSV](docs/data/validatie.tsv)
@@ -51,7 +51,7 @@ Eén mail per regel. In een cel staan de oorspronkelijke regeleinden als `\n`. W
 
 [train-20000.jsonl](data/train-20000.jsonl) bevat de 4.200 eerder gebruikte Qwen-trainingsmails en 15.800 nieuwe synthetische voorbeelden. Maak de set opnieuw met `python3 maak_train20k.py`. De generator controleert de verdeling en de scheiding met validatie en eindtest.
 
-De [methodepagina's](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/) bevatten de CLI- en REST-stappen. `vergelijk_finetuning.py` voert de proeven na elkaar uit. De lokale meetbestanden staan onder `proef/finetune-vergelijking/`. Draai `python3 exporteer_finetuning.py` om de HTML-pagina's en de grafieken daaruit bij te werken.
+De [methodepagina's](https://robbertvdzon.github.io/finetunen-ai/methoden/) bevatten de CLI- en REST-stappen. `vergelijk_finetuning.py` voert de proeven na elkaar uit. De lokale meetbestanden staan onder `proef/finetune-vergelijking/`. Draai `python3 exporteer_finetuning.py` om de HTML-pagina's en de grafieken daaruit bij te werken.
 
 ## De lokale proef uitvoeren
 

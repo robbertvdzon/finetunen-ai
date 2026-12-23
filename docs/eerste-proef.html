@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Robbert van der Zon vergelijkt drie lokale taalmodellen van 135M tot 0,5B parameters op routering, snelheid en geheugen. Met LoRA, data en een aparte eindtest.">
   <meta property="og:title" content="Eén inbox, zes afdelingen · Fine-tunen op je Mac">
-  <meta property="og:image" content="https://robbertvdzon.github.io/reparatiedienst-ai/assets/mailrouter.webp">
+  <meta property="og:image" content="https://robbertvdzon.github.io/finetunen-ai/assets/mailrouter.webp">
   <title>Eén inbox, zes afdelingen · Fine-tunen op je Mac</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <link rel="canonical" href="https://robbertvdzon.github.io/reparatiedienst-ai/eerste-proef.html">
+  <link rel="canonical" href="https://robbertvdzon.github.io/finetunen-ai/eerste-proef.html">
   <script defer src="artikel.js"></script>
 </head>
 <body>
@@ -269,8 +269,8 @@
         </div>
         <div class="command">
           <button type="button" class="copy" hidden>Kopieer commando’s</button>
-          <pre><code>git clone https://github.com/robbertvdzon/reparatiedienst-ai.git
-cd reparatiedienst-ai
+          <pre><code>git clone https://github.com/robbertvdzon/finetunen-ai.git
+cd finetunen-ai
 uv sync --locked
 uv run --locked python proef.py train
 uv run --locked python proef.py basis --set eindtest
@@ -279,7 +279,7 @@ uv run --locked python proef.py adapter --set eindtest
 uv run --locked python proef.py latentie --model qwen</code></pre>
         </div>
         <p>De JSON-resultaten in <code>proef/&lt;model&gt;/</code> bewaren de modelantwoorden per mail. Gebruik <code>--model smol135</code>, <code>--model smol360</code> of <code>--model qwen</code> om van model te wisselen. Het trainingsscript leest alleen de trainings- en validatiemails. De evaluator koppelt de eindmails pas bij het meten aan de antwoordsleutel.</p>
-        <a class="text-link" href="https://github.com/robbertvdzon/reparatiedienst-ai">Bekijk de code op GitHub ↗</a>
+        <a class="text-link" href="https://github.com/robbertvdzon/finetunen-ai">Bekijk de code op GitHub ↗</a>
       </section>
     </article>
   </main>

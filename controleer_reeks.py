@@ -18,7 +18,7 @@ def controleer():
         inhoud=git('show',rev+':docs/'+pad)
         assert inhoud==(ROOT/'docs'/pad).read_bytes()
         for poging in range(35):
-            url='https://robbertvdzon.github.io/reparatiedienst-ai/'+pad.removesuffix('index.html')+f'?v={rev}-{poging}'
+            url='https://robbertvdzon.github.io/finetunen-ai/'+pad.removesuffix('index.html')+f'?v={rev}-{poging}'
             try:
                 with urlopen(url,timeout=12) as res:
                     if res.read()==inhoud:

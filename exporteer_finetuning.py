@@ -13,7 +13,7 @@ from visualiseer_finetuning import methode_uitleg, route, overzicht
 from vergelijk_finetuning import LOKALE_SERVER, ROOT, WERK
 
 
-SITE = "https://robbertvdzon.github.io/reparatiedienst-ai/"
+SITE = "https://robbertvdzon.github.io/finetunen-ai/"
 DOCS = ROOT / "docs" / "methoden"
 
 METHODEN = {
@@ -181,8 +181,8 @@ def voorbereiding():
     uv pip install 'mlx-lm==0.32.2' 'transformers==5.27.1' \
       'torch==2.10.0' 'sentencepiece==0.2.3' 'protobuf==7.37.1' requests
 
-    site=https://robbertvdzon.github.io/reparatiedienst-ai/qwen
-    bron=https://raw.githubusercontent.com/robbertvdzon/reparatiedienst-ai/main
+    site=https://robbertvdzon.github.io/finetunen-ai/qwen
+    bron=https://raw.githubusercontent.com/robbertvdzon/finetunen-ai/main
     for bestand in prompt.txt router.py vergelijk.py meet-finetune.py serve-finetune.py; do
       curl -fLO "$site/$bestand"
     done
@@ -402,7 +402,7 @@ def hermeting():
                   --uitvoer resultaat/volledig-classificatielaag
                 ''')
                 + code(r'''
-                site=https://robbertvdzon.github.io/reparatiedienst-ai/qwen
+                site=https://robbertvdzon.github.io/finetunen-ai/qwen
                 curl -fLO "$site/data/validatie-1000.jsonl"
                 curl -fLO "$site/data/eindtest-1000.jsonl"
                 python meet-finetune.py meten volledig-classificatielaag --via lokaal --handmatig \

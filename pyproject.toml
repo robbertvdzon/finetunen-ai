@@ -1,5 +1,5 @@
 [project]
-name = "reparatiedienst-ai"
+name = "finetunen-ai"
 version = "0.1.0"
 description = "Een lokale LoRA-proef met fictieve reparatiemails"
 requires-python = ">=3.12,<3.13"

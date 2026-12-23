@@ -37,7 +37,7 @@ uv pip install --only-binary :all: 'mlx-lm==0.32.2' 'mlx==0.33.0' 'transformers=
   'torch==2.10.0' 'sentencepiece==0.2.3' 'protobuf==7.37.1' 'huggingface-hub==2.8.0' requests
 
 echo "2/5 · De trainingsset, validatieset en Qwen downloaden"
-site=https://robbertvdzon.github.io/reparatiedienst-ai/qwen
+site=https://robbertvdzon.github.io/finetunen-ai/qwen
 for pad in router.py vergelijk.py zeven.py data/zeven/prompt.txt data/zeven/train.jsonl data/zeven/validatie.jsonl; do
   download "$site/$pad" "${pad##*/}"
 done

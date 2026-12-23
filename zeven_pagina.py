@@ -108,7 +108,7 @@ def zelf_proberen(code):
     <p>Start Ollama en plak dit blok in Terminal. De proef traint één model en vergelijkt het met de oorspronkelijke Qwen op dezelfde 1.000 eindtestmails. <a href="../zelf-aan-de-slag.html">Lees de uitleg en de benodigdheden.</a></p>
     <div class="command"><pre><code>mkdir -p "$HOME/qwen-proef" &amp;&amp;
 cd "$(mktemp -d "$HOME/qwen-proef/run.XXXXXX")" &amp;&amp;
-curl -fsSL https://robbertvdzon.github.io/reparatiedienst-ai/qwen/start.sh -o start.sh &amp;&amp;
+curl -fsSL https://robbertvdzon.github.io/finetunen-ai/qwen/start.sh -o start.sh &amp;&amp;
 caffeinate -i /bin/bash start.sh {methode}</code></pre></div>'''
 
 

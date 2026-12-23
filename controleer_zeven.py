@@ -22,7 +22,7 @@ def controleer():
         assert verwacht==(DOCS/naam).read_bytes()
         for i in range(35):
             try:
-                with urlopen(f'https://robbertvdzon.github.io/reparatiedienst-ai/methoden/{naam}?versie={rev}-{i}',timeout=12) as res:
+                with urlopen(f'https://robbertvdzon.github.io/finetunen-ai/methoden/{naam}?versie={rev}-{i}',timeout=12) as res:
                     if res.read()==verwacht:
                         break
             except OSError:
