@@ -114,16 +114,32 @@ def techniek(k):
     plek=route(k,zeven=True).replace('testplan-inlichtingen.html','../#modelkeuze')
     plek=plek.replace('op het voorspellen van de goede letter','op het voorspellen van het juiste antwoordwoord')
     if k==KOP:
-        kop='Hoe krijgt elke afdeling een score?'
-        alinea=[
-            'Je kunt de uitvoer van het laatste blok van Qwen zien als een tabel met één rij per token. Een token is een stukje tekst. Bij deze versie van Qwen heeft de tabel 896 kolommen. Het aantal rijen hangt af van de lengte van de invoer, inclusief de instructie. We berekenen voor elke kolom het gemiddelde en voegen de laatste rij toe. Die rij bevat informatie uit de hele voorafgaande tekst. Zo krijgt de classificatielaag voor elke mail 896 + 896 = 1.792 getallen.',
-            'Van elk kenmerk trekken we het gemiddelde uit de trainingsset af. Dan delen we door de standaardafwijking, met 0,01 als ondergrens. Zo krijgt een kenmerk met grote waarden minder snel een onevenredig groot aandeel. Bij een nieuwe mail gebruiken we dezelfde gemiddelden en spreidingen.',
-            'De classificatiematrix heeft zeven rijen van 1.792 gewichten. Per rij tellen we de gewogen waarden en één extra startwaarde bij elkaar op. De hoogste score bepaalt de afdeling. Tijdens de training vergelijkt de software die zeven scores met het juiste label. Alleen de 12.551 getallen van de nieuwe laag veranderen.',
-        ]
-        blokken=[('vast','Twee kenmerken','Gemiddelde en laatste rij, hier sterk ingekort.',(('0,50','0,20'),)),
-                 ('trainbaar','Rij voor Planning','Twee voorbeeldgewichten en de startwaarde.',(('0,80','−0,30'),('+0,10','bias'))),
-                 ('uitvoer','Score voor Planning','0,50 × 0,80 − 0,20 × 0,30 + 0,10',(('0,44',),))]
-        tekst=diagram(blokken,'Vereenvoudigd voorbeeld met twee bijdragen. In de echte berekening tellen er 1.792 mee per afdeling.')
+        kop='Hoe kiest de classificatielaag een afdeling?'
+        alinea=[]
+        blokken=[('vast','Twee kenmerken','Twee van de 1.792 waarden, hier verzonnen.',(('0,50','0,20'),)),
+                 ('trainbaar','Rij voor Facturatie','Twee voorbeeldgewichten en de startwaarde.',(('0,80','−0,30'),('+0,10','bias'))),
+                 ('uitvoer','Score voor Facturatie','0,50 × 0,80 − 0,20 × 0,30 + 0,10',(('0,44',),))]
+        voorbeeld=diagram(blokken,'Vereenvoudigd rekenvoorbeeld. In de echte berekening tellen er 1.792 waarden mee per afdeling.')
+        tekst=f'''
+        <p>Neem de mail uit het <a href="../#praktijk">voorbeeld van de reparatiedienst</a>. De klant schrijft ‘Waarom is de afgesproken korting niet op de rekening voor de magnetron verwerkt? Het modelnummer is van de sticker afgesleten.’ Hoe komt het filter bij Facturatie uit?</p>
+        <p>De classificatielaag gebruikt het tussenresultaat dat Qwen na het laatste transformerblok heeft berekend, vlak voordat het een volgend token zou voorspellen.</p>
+        <p>Stel je dat tussenresultaat voor als een tabel. Elke rij hoort bij één stukje tekst, een <em>token</em>. Bestaan de instructie en de mail samen bijvoorbeeld uit 250 tokens, dan heeft de tabel 250 rijen. Het aantal kolommen ligt vast. De makers van deze versie van Qwen hebben gekozen voor <strong>896 kolommen</strong>. De getallen in een rij beschrijven samen het stukje tekst in de context van wat eraan voorafging.</p>
+        <p>De classificatielaag verwacht voor elke mail evenveel getallen. Daarom berekent het filter voor elke kolom het gemiddelde. Dat levert 896 getallen op. Daarnaast neemt het filter de laatste rij mee, omdat Qwen daar de hele voorafgaande tekst heeft kunnen meewegen. Samen zijn dat <strong>896 + 896 = 1.792 getallen per mail</strong>, hoe kort of lang de mail ook is.</p>
+        <figure class="kop-voorbeeld">
+          <div class="route-label">Eindtestmail 247 · de ontbrekende korting</div>
+          <div class="kop-schema">
+            <div class="leeslaag"><small>Qwen · vast</small><strong>Na blok 24</strong><span>Gemiddelde per kolom <b>896</b></span><span>Laatste rij <b>896</b></span><em>1.792 waarden per mail</em></div>
+            <div class="kop-matrix"><small>Trainbaar</small><strong>Classificatielaag</strong><div class="matrix-strook" aria-hidden="true"></div><em>7 rijen × 1.792 gewichten<br>+ 7 startwaarden</em></div>
+            <div class="kop-uit"><small>Score per afdeling</small><span>Inlichtingen <b>3,36</b></span><span>Nieuwe reparaties <b>−8,49</b></span><span>Planning <b>−4,56</b></span><span>Nazorg <b>−1,72</b></span><span>Onderdelen <b>−1,04</b></span><span class="winnaar">Facturatie <b>15,47</b></span><span>Klantenservice <b>4,51</b></span></div>
+          </div>
+          <figcaption>Werkelijke scores van de getrainde laag voor deze mail, afgerond op twee decimalen. Het zijn geen percentages. Facturatie heeft de hoogste score.</figcaption>
+        </figure>
+        <h3>Wat leert die laag?</h3>
+        <p>De classificatielaag heeft een eigen tabel met zeven rijen, één per afdeling. In de rij van Facturatie staat voor elk van de 1.792 invoerwaarden hoe zwaar die waarde meetelt. De laag vermenigvuldigt iedere invoerwaarde met het bijbehorende gewicht, telt de producten op en voegt één startwaarde toe. Diezelfde berekening levert voor elke andere afdeling ook een score op.</p>
+        <p>Om de invoerwaarden op een vergelijkbare schaal te brengen, trekken we per kolom het gemiddelde van de trainingsmails af. Daarna delen we door de standaardafwijking van die kolom, met 0,01 als ondergrens. Bij een nieuwe mail gebruiken we dezelfde gemiddelden en spreidingen.</p>
+        {voorbeeld}
+        <p>Bij de training is de juiste afdeling bekend. Krijgt een mail over een dubbele betaling vooral punten voor Nazorg, dan is de fout groot. De optimizer past de gewichten en startwaarden van de zeven rijen aan. Zo leert elke rij welke combinaties van kenmerken vaak bij die afdeling horen.</p>
+        <p>In totaal leert de laag <strong>7 × 1.792 + 7 = 12.551 getallen</strong>. Alle 494 miljoen gewichten van Qwen blijven gelijk. Hieronder zie je een paar gewichten uit de getrainde laag.</p>'''
     elif k=='lora':
         kop='Waarom twee kleine matrices naast de grote?'
         alinea=[
@@ -143,12 +159,18 @@ def techniek(k):
     if k!='basis':
         bijschrift='Echte gewichten uit de versie die de hoogste validatiescore haalde, afgerond op vijf decimalen.'
         tekst+=gewichtsuitsnede(k,W/k/'beste.safetensors',bijschrift)
+    if k==KOP:
+        tekst+='''
+        <h3>Wat heb je daarvoor nodig?</h3>
+        <p>In deze proef laadt <strong>MLX LM</strong> het model op een Mac met Apple Silicon. <strong>MLX</strong> berekent de kenmerken van elke trainingsmail één keer en traint daarna de kleine laag. Het bestand <code>beste.safetensors</code> bevat de tabel en de zeven startwaarden. In <code>normalisatie.safetensors</code> staat hoe de invoerwaarden op een vergelijkbare schaal zijn gebracht. Bij een nieuwe mail gebruik je dezelfde schaal.</p>
+        <p><strong>Ollama</strong> kan Qwen lokaal draaien. De classificatielaag heeft de tussenresultaten van alle tokens nodig. Daarom draait het filter met de classificatielaag via een kleine lokale Python-service. In de <a href="../zelf-aan-de-slag.html">handleiding</a> zie je hoe je beide varianten met <code>curl</code> aanroept.</p>'''
     if k in BRONNEN:
         label,url=BRONNEN[k]
         tekst+=f'<p><a href="{url}">{label}</a></p>'
     elif k=='basis':
         tekst+='<p><a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/main/config.json">Modelconfiguratie van Qwen</a></p>'
-    return plek+f'<section class="chapter"><h2>{kop}</h2>{uitleg}{tekst}</section>'
+    anker=' id="werking"' if k==KOP else ''
+    return plek+f'<section class="chapter"{anker}><h2>{kop}</h2>{uitleg}{tekst}</section>'
 
 
 INTRO = {

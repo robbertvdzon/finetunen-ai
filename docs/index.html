@@ -117,35 +117,22 @@ Kies het juiste trefwoord uit de lijst.</code></pre></div>
         <p>Bij het standaardmodel vergelijkt het filter de scores voor de zeven antwoordwoorden. Elk woord past hier in één token. De hoogste score bepaalt de afdeling. Zo staat <code>controle</code> voor Nazorg en <code>geld</code> voor Facturatie. Die woorden zijn antwoordopties. Een mail over een betaling kan dus naar Facturatie gaan zonder dat het woord ‘geld’ erin voorkomt.</p>
       </section>
       <section id="training" class="chapter">
-        <h2>Hoe kiest de classificatielaag een afdeling?</h2>
-        <p>Bij de mail over de ontbrekende korting willen we weten welke afdeling de vraag kan beantwoorden. Qwen heeft de tekst al verwerkt voordat het een antwoord schrijft. De classificatielaag gebruikt dat tussenresultaat om elke afdeling een score te geven.</p>
-        <p>Stel je dat tussenresultaat voor als een tabel. Elke rij hoort bij één stukje tekst, een <em>token</em>. Bestaan de instructie en de mail samen bijvoorbeeld uit 250 tokens, dan heeft de tabel 250 rijen. Het aantal kolommen ligt vast. De makers van deze versie van Qwen hebben gekozen voor <strong>896 kolommen</strong>. De getallen in een rij beschrijven samen het stukje tekst in de context van wat eraan voorafging.</p>
-        <p>De classificatielaag verwacht voor elke mail evenveel getallen. Daarom berekent het filter voor elke kolom het gemiddelde. Dat levert 896 getallen op. Daarnaast neemt het filter de laatste rij mee, omdat Qwen daar de hele voorafgaande tekst heeft kunnen meewegen. Samen zijn dat <strong>896 + 896 = 1.792 getallen per mail</strong>, hoe kort of lang de mail ook is.</p>
-        <figure class="kop-voorbeeld">
-          <div class="route-label">Eindtestmail 247 · de ontbrekende korting</div>
-          <div class="kop-schema">
-            <div class="leeslaag"><small>Qwen · vast</small><strong>Na blok 24</strong><span>Gemiddelde per kolom <b>896</b></span><span>Laatste rij <b>896</b></span><em>1.792 waarden per mail</em></div>
-            <div class="kop-matrix"><small>Trainbaar</small><strong>Classificatielaag</strong><div class="matrix-strook" aria-hidden="true"></div><em>7 rijen × 1.792 gewichten<br>+ 7 startwaarden</em></div>
-            <div class="kop-uit"><small>Score per afdeling</small><span>Inlichtingen <b>3,36</b></span><span>Nieuwe reparaties <b>−8,49</b></span><span>Planning <b>−4,56</b></span><span>Nazorg <b>−1,72</b></span><span>Onderdelen <b>−1,04</b></span><span class="winnaar">Facturatie <b>15,47</b></span><span>Klantenservice <b>4,51</b></span></div>
-          </div>
-          <figcaption>Werkelijke scores van de getrainde laag voor deze mail, afgerond op twee decimalen. Het zijn geen percentages. Facturatie heeft de hoogste score.</figcaption>
-        </figure>
-        <h3>Wat leert die laag?</h3>
-        <p>De classificatielaag heeft een eigen tabel met zeven rijen, één per afdeling. In de rij van Facturatie staat voor elk van de 1.792 invoerwaarden hoe zwaar die waarde meetelt. De laag vermenigvuldigt iedere invoerwaarde met het bijbehorende gewicht, telt de producten op en voegt één startwaarde toe. Diezelfde berekening levert voor elke andere afdeling ook een score op.</p>
-        <p>Bij de training is de juiste afdeling bekend. Als een mail over een dubbele betaling vooral punten krijgt voor Nazorg, is de fout groot. De optimizer past de gewichten van de zeven rijen aan. Zo leert elke rij welke combinaties van kenmerken vaak bij de bijbehorende afdeling voorkomen.</p>
-        <p>In totaal leert de laag <strong>12.551 getallen</strong>. Alle 494 miljoen gewichten van Qwen blijven gelijk. Strikt genomen trainen we hier een classificatielaag op een vast taalmodel. Juist daarom is de vergelijking met het finetunen van Qwen zelf interessant.</p>
-        <h3>Wat heb je daarvoor nodig?</h3>
-        <p>In deze proef laadt <strong>MLX LM</strong> het model op een Mac met Apple Silicon. <strong>MLX</strong> berekent de kenmerken van elke trainingsmail één keer en traint daarna de kleine laag. Het bestand <code>beste.safetensors</code> bevat de tabel en de zeven startwaarden. In <code>normalisatie.safetensors</code> staat hoe de invoerwaarden op een vergelijkbare schaal zijn gebracht. Bij een nieuwe mail gebruik je dezelfde schaal.</p>
-        <p><strong>Ollama</strong> kan Qwen lokaal draaien. De classificatielaag heeft de tussenresultaten van alle tokens nodig. Daarom draait het filter met de classificatielaag via een kleine lokale Python-service. Verderop kun je beide varianten met <code>curl</code> aanroepen.</p>
+        <h2>Hoe hebben we het e-mailfilter getraind?</h2>
+        <p>We hebben alle zeven aanpakken uit het schema afzonderlijk uitgeprobeerd. Elke keer begonnen we met dezelfde versie van Qwen, dezelfde instructie en dezelfde mails. Zo konden we elke aanpak vergelijken met het filter dat de reparatiedienst al gebruikte.</p>
+        <p>Neem een mail als ‘De monteur komt dinsdag. Kan dat ook donderdag?’ De klant wil een bestaande afspraak verzetten. De juiste afdeling is dus Planning. Tijdens de training is dat antwoord al bekend. De trainingssoftware berekent hoe ver de voorspelling ernaast zit en past na elke groep van acht mails de trainbare gewichten aan.</p>
+        <h3>Wat verschilt er per aanpak?</h3>
+        <p>Bij zes van de zeven aanpakken trainen we Qwen om bij deze mail het woord <code>planning</code> te voorspellen. Soms passen we daarvoor alle gewichten aan, soms alleen die in de laatste vier blokken. Bij LoRA blijven de oorspronkelijke gewichten gelijk en trainen we kleine extra matrices.</p>
+        <p>Bij de zevende aanpak verwerkt Qwen de mail zoals altijd. Alleen een aparte <strong>classificatielaag</strong> leert om uit de berekeningen van Qwen direct de juiste afdeling te kiezen.</p>
         <h3 id="datasets">Waarom drie bestanden met mails?</h3>
         <p>De mails zijn synthetisch. Er zitten onder meer tikfouten, korte vragen en doorgestuurde berichten tussen. Voor elke mail ligt vooraf vast welke afdeling hem moet krijgen.</p>
         <div class="data-grid">
-          <div><strong>20.000 trainingsmails</strong><p>Elk voorbeeld bevat een onderwerp, een mail en de juiste afdeling. Per stap verwerkt de training acht mails. Na 2.500 stappen is de hele set één keer aan bod gekomen.</p></div>
-          <div><strong>1.000 validatiemails</strong><p>Elke 100 stappen meet je hoe vaak Qwen de juiste afdeling kiest. Daarmee bepaal je welke versie je bewaart. Ook vóór de eerste stap meten we de score.</p></div>
-          <div><strong>1.000 eindtestmails</strong><p>Met deze mails vergelijk je de gekozen versie met het standaardmodel. Ze tellen niet mee bij het kiezen van de trainingsstap.</p></div>
+          <div><strong>20.000 trainingsmails</strong><p>Met deze voorbeelden passen we de gewichten aan. Na 2.500 stappen van acht mails is de hele set één keer aan bod gekomen.</p></div>
+          <div><strong>1.000 validatiemails</strong><p>Vóór de training en daarna elke 100 stappen tellen we hoeveel mails bij de juiste afdeling terechtkomen. We bewaren de versie met de hoogste score.</p></div>
+          <div><strong>1.000 eindtestmails</strong><p>Met deze mails vergelijken we de gekozen versie van elke aanpak met het oorspronkelijke filter. Deze mails tellen niet mee bij het trainen of bij de keuze van de beste trainingsstap.</p></div>
         </div>
-        <p>Waarom een aparte eindtest? Stel dat je twintig versies vergelijkt op dezelfde validatiemails. De winnaar kan toevallig goed scoren op de formuleringen in die specifieke set. Daarom meten we de gekozen versie ook op een andere set mails. Die eindtest is al eerder gebruikt in verkennende proeven.</p>
-        <p>De training duurt minimaal één volledige ronde. Daarna stopt de training zodra de validatiescore vijf controles achter elkaar geen nieuw record heeft bereikt. De versie met de hoogste score gaat door naar de eindtest. Dat kan een eerdere versie zijn dan de laatste.</p>
+        <p>Waarom een aparte eindtest? Als je tientallen versies op dezelfde validatiemails vergelijkt, kan één versie toevallig goed scoren op precies die formuleringen. Daarom beoordelen we de gekozen versie ook op een andere set mails. Die eindtest is al eerder gebruikt in verkennende proeven.</p>
+        <p>Elke training duurt minstens één volledige ronde. Daarna stoppen we zodra de validatiescore vijf controles op rij niet is verbeterd. De beste versie kan dus al honderden stappen eerder zijn opgeslagen.</p>
+        <p>Van de zeven aanpakken leverde de <a href="methoden/reeks-classificatielaag.html#werking">classificatielaag</a> in deze proef de grootste verbetering op. Via het <a href="methoden/">overzicht van de meetresultaten</a> vind je per methode de technische uitleg, de trainingsgrafiek en de commando’s om het zelf te proberen.</p>
       </section>
       <section id="resultaten" class="chapter">
         <h2>Van 279 naar 823 goed bezorgde mails</h2>
@@ -232,7 +219,7 @@ Kies het juiste trefwoord uit de lijst.</code></pre></div>
           </div>
           <div aria-hidden="true" style="height:10px;background:#dfe8e1;border-radius:4px;margin-top:.35rem"><div style="height:100%;border-radius:4px;background:#b64022;width:27.9%"></div></div></div>
 <p>Dit zijn resultaten op synthetische mails. Een klein verschil tussen twee methoden kan op een andere set mails anders uitvallen.</p><!-- einde-reeks-duizend -->
-        <p>De classificatielaag haalde in deze proef de hoogste score (82,3%) en kostte de minste trainingstijd. Met alleen de laatste vier blokken kwam het filter op 78,8%. Het hele model trainen duurde ruim 110 minuten en leverde 48,6% op.</p>
+        <p>De classificatielaag kostte ook de minste trainingstijd. Met alleen de laatste vier blokken kwam het filter op 78,8%. Het hele model trainen duurde ruim 110 minuten en leverde 48,6% op.</p>
         <p>Het leertempo en de precisie waarmee de gewichten zijn opgeslagen, verschilden per methode. We hebben die instellingen niet per methode geoptimaliseerd. De cijfers laten zien wat deze aanpakken in dit experiment opleverden. Met andere instellingen kan de volgorde veranderen.</p>
         <p><a href="methoden/">Bekijk de meetresultaten en instellingen per methode ↗</a></p>
       </section>
@@ -249,7 +236,7 @@ Kies het juiste trefwoord uit de lijst.</code></pre></div>
       </section>
       <section id="zelf-doen" class="chapter">
         <h2>Probeer het zelf</h2>
-        <p>Op een Mac met Apple Silicon kun je de proef vanaf de commandline herhalen. Kopieer de blokken in Terminal. Je haalt alleen de voorbeelddata van deze site. De volledige Python-code staat op de pagina.</p>
+        <p>Op een Mac met Apple Silicon kun je de proef vanaf de commandline herhalen. Voor de training gebruik je MLX en MLX LM. De handleiding bevat alle installatiecommando’s en de volledige Python-code. Je kunt de blokken direct in Terminal plakken. Van deze site download je alleen de voorbeelddata.</p>
         <p><a class="text-link" href="zelf-aan-de-slag.html">Train zelf de classificatielaag en test met curl ↗</a></p>
         <p>Wil je beide modellen rechtstreeks in Ollama draaien? Kies dan <a href="methoden/zelf-laatste-lagen.html">de laatste vier blokken</a>. Deze variant past in een standaard Qwen-model. De handleiding laat zien hoe je beide versies onder een eigen naam start en dezelfde mail naar beide stuurt.</p>
       </section>
