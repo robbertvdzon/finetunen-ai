@@ -36,7 +36,7 @@
       <aside class="kanttekening" aria-labelledby="nog-even-dit">
         <h2 id="nog-even-dit">Nog even dit</h2>
         <p>Laten we eerlijk zijn. Ik heb dit artikel niet helemaal zelf geschreven. Samen met Astra, mijn AI-assistent, heb ik aan heel wat versies geschaafd. Soms omdat ik de uitleg zelf nog niet begreep, soms omdat de uitkomst me verbaasde. Het is zo een eerlijk verslag geworden van mijn zoektocht en mijn experimenten met finetuning. Alle cijfers komen uit tests die ik op mijn eigen laptop heb uitgevoerd.</p>
-        <p>Op de subpagina’s gaan we dieper in op de techniek. Om alle berekeningen zelf te kunnen volgen, zou ik veel meer van wiskunde en de werking van taalmodellen moeten weten. Daarom heb ik Astra gevraagd per methode in grote lijnen uit te leggen wat er tijdens het trainen verandert en waar dat in Qwen gebeurt.</p>
+        <p>Op de subpagina’s gaan we dieper in op de techniek. Als ik de berekeningen stap voor stap probeer te volgen, merk ik dat ik de wiskundige basis mis om precies te begrijpen hoe taalmodellen en de verschillende manieren van finetunen werken. Daarom heb ik Astra gevraagd per methode in grote lijnen uit te leggen wat er tijdens het trainen verandert en waar dat in Qwen gebeurt.</p>
       </aside>
 
       <section id="theorie" class="chapter">
@@ -75,12 +75,9 @@
 
       <section id="praktijk" class="chapter">
         <h2>Use case: binnenkomende e-mail doorsturen naar de juiste afdeling van een reparatiedienst</h2>
-        <p>Bij een fictieve reparatiedienst komt alle e-mail binnen op één adres. Het bedrijf gebruikt al een lokaal e-mailfilter met <strong>Qwen2.5 0,5B Instruct</strong> en de Nederlandse prompt die je hieronder ziet. Dat filter moet elke mail naar een van de zeven afdelingen sturen.</p>
-        <div class="customer-brief">
-          <blockquote>Onze medewerkers moeten nog vaak uitzoeken waar een mail thuishoort. Van duizenden afgehandelde mails weten we al wie ze had moeten krijgen. Kunnen we die voorbeelden gebruiken om ons filter te verbeteren?</blockquote>
-          <p>De vraag van de reparatiedienst</p>
-        </div>
-        <p>De instructie en de rest van het filter blijven gelijk. <strong>Hoeveel vaker kiest Qwen de juiste afdeling na finetuning met afgehandelde mails?</strong></p>
+        <p>Om finetuning in de praktijk uit te proberen, heb ik een fictieve reparatiedienst bedacht. Alle e-mail komt binnen in één mailbox. Een lokaal filter gebruikt <strong>Qwen2.5 0,5B Instruct</strong> om elke mail automatisch door te sturen naar een van de zeven afdelingen.</p>
+        <p>Veel mails belanden nog bij de verkeerde afdeling. Medewerkers moeten die berichten opnieuw lezen, uitzoeken wie de vraag kan beantwoorden en de mail doorsturen. Dat kost tijd en klanten wachten langer op antwoord.</p>
+        <p>Van duizenden afgehandelde mails weet de reparatiedienst al welke afdeling ze had moeten krijgen. <strong>Hoeveel minder mails komen bij de verkeerde afdeling terecht als we Qwen finetunen met die voorbeelden?</strong></p>
         <figure class="inbox">
           <div class="postroute">
             <div class="voorbeeldbrief"><strong>Aan · info@reparatiedienst.example</strong><blockquote>Ik heb de reparatie van mijn droger al betaald. Waarom krijg ik nu een herinnering?</blockquote></div>
