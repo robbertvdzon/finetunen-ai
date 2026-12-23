@@ -22,7 +22,7 @@
   <main id="inhoud" class="wrap story">
 <header class="tutorial-title"><p class="eyebrow">Zelf aan de slag · eenmalige installatie</p>
     <h1>MLX en Qwen installeren op je Mac</h1>
-    <p>Met één blok commando’s zet je het taalmodel, de software en de voorbeeldmails klaar. Daarna kun je alle acht proeven vanuit Terminal uitvoeren. Je hebt een Mac met een M-chip, een recente versie van macOS en enkele GB vrije schijfruimte nodig.</p>
+    <p>Met één blok commando’s zet je het taalmodel, de software en de voorbeeldmails klaar. Daarna kun je alle proeven vanuit Terminal uitvoeren. Je hebt een Mac met een M-chip, een recente versie van macOS en enkele GB vrije schijfruimte nodig.</p>
     <p>Heb je de bestanden al in <code>~/qwen-post</code>? Dan kun je meteen <a href="../zelf-aan-de-slag.html">de korte proef met de classificatielaag doen</a>.</p></header>
     <section class="chapter"><h2>Hoe draait Qwen op je laptop?</h2>
     <p><strong>Qwen</strong> is het taalmodel. <a href="https://github.com/ml-explore/mlx">MLX</a> is de software van Apple die de berekeningen op je Mac uitvoert. Met <a href="https://github.com/ml-explore/mlx-lm">MLX LM</a> kun je een taalmodel laden, tekst laten genereren en het model bijtrainen.</p>
@@ -73,8 +73,8 @@ ls -lh qwen/model.safetensors train.jsonl validatie.jsonl eindtest.jsonl
   --prompt "Wat is de hoofdstad van Nederland? Antwoord met één woord."</code></pre></div></section>
     <section class="chapter"><h2>3. Kies een proef</h2>
     <p>Begin bijvoorbeeld met <a href="../zelf-aan-de-slag.html">de classificatielaag in 50 stappen</a>. Je ziet meteen hoe je dezelfde mail vóór en na het trainen laat beoordelen. Het volledige script staat op de pagina van elke proef.</p>
-    <p>De tijden zijn schattingen voor de laptop uit het artikel, inclusief de vergelijking na het trainen. De korte proef met de classificatielaag duurde 35 seconden.</p>
-    <ul class="keuzes"><li><a href="../methoden/zelf-basis.html">Zonder finetuning</a> · ± 1 min 10 s</li><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a> · 35 s kort / ± 15 min</li><li><a href="../methoden/zelf-laatste-lagen.html">Laatste vier blokken</a> · ± 47 min</li><li><a href="../methoden/zelf-adapterlagen.html">Extra adapterlagen</a> · ± 45 min</li><li><a href="../methoden/zelf-lora.html">LoRA</a> · ± 61 min</li><li><a href="../methoden/zelf-bitfit.html">BitFit</a> · ± 84 min</li><li><a href="../methoden/zelf-qlora.html">QLoRA</a> · ± 77 min</li><li><a href="../methoden/zelf-volledig.html">Hele model</a> · ± 113 min</li></ul></section>
+    <p>Elke methode heeft een korte en een volledige proef. Met <code>--kort</code> gebruiken alle scripts dezelfde steekproef. De tijden zijn grove schattingen op basis van de volledige proeven, inclusief de vergelijking na het trainen. De korte proef met de classificatielaag duurde 35 seconden.</p>
+    <ul class="keuzes"><li><a href="../methoden/zelf-basis.html">Zonder finetuning</a> · kort ± 10–20 s · volledig ± 1 min 10 s</li><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a> · kort 35 s · volledig ± 15 min</li><li><a href="../methoden/zelf-laatste-lagen.html">Laatste vier blokken</a> · kort ± 1–3 min · volledig ± 47 min</li><li><a href="../methoden/zelf-adapterlagen.html">Extra adapterlagen</a> · kort ± 1–3 min · volledig ± 45 min</li><li><a href="../methoden/zelf-lora.html">LoRA</a> · kort ± 1–3 min · volledig ± 61 min</li><li><a href="../methoden/zelf-bitfit.html">BitFit</a> · kort ± 1–3 min · volledig ± 84 min</li><li><a href="../methoden/zelf-qlora.html">QLoRA</a> · kort ± 2–4 min · volledig ± 77 min</li><li><a href="../methoden/zelf-volledig.html">Hele model</a> · kort ± 2–4 min · volledig ± 113 min</li></ul></section>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
 <script src="../kopieer.js" defer></script>

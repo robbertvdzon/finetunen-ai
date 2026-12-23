@@ -80,14 +80,40 @@ class Blog(unittest.TestCase):
                 code = script.split("<<'PY'\n")[1].split('\nPY\n')[0]
                 compile(code, k, 'exec')
                 self.assertNotIn('caffeinate', script)
-                self.assertEqual('--kort' in script, k == KOP)
+                self.assertIn('--kort', script)
                 opdrachten = '\n'.join(acties)
                 self.assertNotRegex(opdrachten, r'curl|uv pip|hf download')
                 self.assertIn(f'{k}.py mail', opdrachten)
                 self.assertIn(f'{k}.py meet', opdrachten)
                 self.assertEqual(f'{k}.py train' in opdrachten, k != 'basis')
-                self.assertEqual('--kort' in opdrachten, k == KOP)
-                if k == KOP:
+                self.assertIn('--kort meet', opdrachten)
+                self.assertIn('400 if naam == "train" else 100', script)
+                if k != 'basis':
+                    self.assertIn('interval = 10 if kort else 100' if k == KOP else 'steps_per_report=10 if kort else 100', script)
+                    self.assertIn('stappen_per_ronde if kort else 50000' if k == KOP else 'iters=50 if kort else 50000', script)
                     self.assertIn('--kort train', acties[0])
                     self.assertIn('--kort meet', acties[0])
                     self.assertIn('--kort mail', acties[1])
+
+    def test_generate(self):
+        for k in REEKS:
+            with self.subTest(methode=k):
+                html = (DOCS/link(k)).read_text()
+                blokken = self.blokken(link(k))[1:]
+                opdrachten = [s for s in blokken if '.venv/bin/mlx_lm.generate ' in s]
+                if k in (KOP, 'adapterlagen'):
+                    self.assertFalse(opdrachten)
+                    self.assertIn('Waarom werkt <code>mlx_lm.generate</code> hier niet?', html)
+                    continue
+                self.assertEqual(len(opdrachten), 1 if k == 'basis' else 2)
+                for opdracht in opdrachten:
+                    self.assertIn('--prefill-response', opdracht)
+                    self.assertEqual('--adapter-path' in opdracht, k != 'basis')
+                    self.assertEqual('--model ./qwen-4bit' in opdracht, k == 'qlora')
+                if k != 'basis':
+                    self.assertIn(f'--adapter-path ./{k}-kort/mlx', opdrachten[0])
+                    self.assertIn(f'--adapter-path ./{k}/mlx', opdrachten[1])
+                    config, = [s for s in blokken if 'adapter_config.json' in s]
+                    self.assertIn(f'for map in {k}-kort {k}', config)
+                    self.assertIn('"fine_tune_type":"lora"' if k in ('lora','qlora')
+                                  else '"fine_tune_type":"full"', config)

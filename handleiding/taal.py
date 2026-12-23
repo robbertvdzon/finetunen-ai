@@ -16,7 +16,8 @@ def train(mails, valid):
         data.append((x + antwoord + [tok.eos_token_id], len(x)))
     selectie = Selectie(q, lambda: tel(valid, voorspel(valid)), len(valid))
     selectie.controle(0)
-    args = TrainingArgs(batch_size=8, iters=50000, steps_per_report=100,
+    args = TrainingArgs(batch_size=8, iters=50 if kort else 50000,
+                        steps_per_report=10 if kort else 100,
                         steps_per_save=50001, max_seq_length=512,
                         grad_checkpoint=methode == "volledig",
                         adapter_file=mapje / "laatste.safetensors")

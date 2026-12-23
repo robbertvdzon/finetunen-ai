@@ -20,7 +20,7 @@
     </nav>
   </header>
   <main id="inhoud" class="wrap story">
-<header class="tutorial-title"><p class="eyebrow">Terminal · Mac met Apple Silicon · Geschatte duur ± 1 min 10 s</p>
+<header class="tutorial-title"><p class="eyebrow">Terminal · Mac met Apple Silicon · Korte proef ± 10–20 s · Volledig ± 1 min 10 s</p>
     <h1>De nulmeting uitvoeren</h1><p>Probeer het oorspronkelijke model op één mail en meet daarna hoe vaak het de juiste afdeling kiest.</p>
     <p>De eerste keer? <a href="../methoden/installatie.html">Installeer MLX en download Qwen en de mails</a>. Als je <code>~/qwen-post</code> al hebt ingericht, kun je direct beginnen.</p>
     <p><a href="../methoden/reeks-basis.html">Uitleg en meetresultaten voor deze proef</a></p></header>
@@ -51,6 +51,7 @@ Kies het juiste trefwoord uit de lijst."""
 
 parser = argparse.ArgumentParser()
 parser.add_argument("actie", choices=['mail', 'meet'])
+parser.add_argument("--kort", action="store_true", help="100 mails per set")
 
 import json
 from itertools import batched
@@ -148,14 +149,39 @@ cd "$HOME/qwen-post"
   "Afspraak verzetten" \
   "Kan mijn afspraak van dinsdag naar maandag?"
 )</code></pre></div></section>
-        <section class="chapter"><h2>3. Voer de nulmeting uit</h2>
+        <section class="chapter"><h2>3. Doe een korte nulmeting</h2>
+        <p>Met <code>--kort</code> gebruik je dezelfde 100 validatiemails en 100 eindtestmails als bij de korte trainingen. Reken op ± 10–20 s.</p>
+        <div class="command terminal"><pre tabindex="0"><code>(
+set -eu
+cd "$HOME/qwen-post"
+.venv/bin/python -u basis.py --kort meet
+)</code></pre></div></section>
+        <section class="chapter"><h2>4. Voer de volledige nulmeting uit</h2>
         <p>Reken op ongeveer 1 min 10 s voor de twee metingen samen. Het script telt de juiste antwoorden voor de validatieset en de eindtest afzonderlijk. Het gebruikt geen trainingsmails.</p>
         <div class="command terminal"><pre tabindex="0"><code>(
 set -eu
 cd "$HOME/qwen-post"
 .venv/bin/python -u basis.py meet
 )</code></pre></div>
-        <p>In de proef waren 285 van de 1.000 validatiemails en 279 van de 1.000 eindtestmails goed ingedeeld.</p></section><section class="chapter"><h2>Een andere methode proberen</h2><ul class="keuzes"><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a> · 35 s kort / ± 15 min</li><li><a href="../methoden/zelf-laatste-lagen.html">Laatste vier blokken</a> · ± 47 min</li><li><a href="../methoden/zelf-adapterlagen.html">Extra adapterlagen</a> · ± 45 min</li><li><a href="../methoden/zelf-lora.html">LoRA</a> · ± 61 min</li><li><a href="../methoden/zelf-bitfit.html">BitFit</a> · ± 84 min</li><li><a href="../methoden/zelf-qlora.html">QLoRA</a> · ± 77 min</li><li><a href="../methoden/zelf-volledig.html">Hele model</a> · ± 113 min</li></ul></section>
+        <p>In de proef waren 285 van de 1.000 validatiemails en 279 van de 1.000 eindtestmails goed ingedeeld.</p></section><section class="chapter"><h2>Een mail beoordelen met <code>mlx_lm.generate</code></h2>
+    <p>Je kunt Qwen ook rechtstreeks vanuit Terminal één antwoordtoken laten genereren. Het script uit de vorige stappen vergelijkt alleen de zeven toegestane antwoorden. Bij <code>mlx_lm.generate</code> kan Qwen uit zijn hele woordenschat kiezen. Gebruik voor de cijfers uit het artikel daarom de opdracht <code>meet</code>.</p><p>Pas de twee regels onder <code>Klantmail:</code> aan om een andere mail te proberen. Het gewenste antwoord is hier <code>planning</code>.</p><div class="command terminal"><pre tabindex="0"><code>cd "$HOME/qwen-post" &amp;&amp;
+.venv/bin/mlx_lm.generate --model ./qwen \
+  --temp 0 --max-tokens 1 --verbose false \
+  --system-prompt 'Je verdeelt de binnenkomende e-mail van een reparatiedienst. Kies de afdeling die het verzoek van de klant moet afhandelen.' \
+  --prefill-response 'Trefwoord:' \
+  --prompt 'informatie = algemene vraag over diensten, prijzen of voorwaarden
+storing = eerste reparatie of monteursbezoek aanvragen
+planning = bestaande afspraak afstemmen, wijzigen of annuleren
+controle = probleem na een eerdere reparatie
+bestellen = los onderdeel zoeken, kopen, volgen of ruilen
+geld = bestaande factuur, betaling of terugbetaling
+service = meerdere verzoeken waarvoor verschillende afdelingen nodig zijn
+
+Klantmail:
+Afspraak verzetten
+Kan mijn afspraak van dinsdag naar maandag?
+
+Kies het juiste trefwoord uit de lijst.'</code></pre></div></section><section class="chapter"><h2>Een andere methode proberen</h2><ul class="keuzes"><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a> · kort 35 s · volledig ± 15 min</li><li><a href="../methoden/zelf-laatste-lagen.html">Laatste vier blokken</a> · kort ± 1–3 min · volledig ± 47 min</li><li><a href="../methoden/zelf-adapterlagen.html">Extra adapterlagen</a> · kort ± 1–3 min · volledig ± 45 min</li><li><a href="../methoden/zelf-lora.html">LoRA</a> · kort ± 1–3 min · volledig ± 61 min</li><li><a href="../methoden/zelf-bitfit.html">BitFit</a> · kort ± 1–3 min · volledig ± 84 min</li><li><a href="../methoden/zelf-qlora.html">QLoRA</a> · kort ± 2–4 min · volledig ± 77 min</li><li><a href="../methoden/zelf-volledig.html">Hele model</a> · kort ± 2–4 min · volledig ± 113 min</li></ul></section>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
 <script src="../kopieer.js" defer></script>

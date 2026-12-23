@@ -258,7 +258,7 @@ else:
 PY
 echo "Opgeslagen in $PWD/classificatielaag.py"
 )</code></pre></div></section><section class="chapter"><h2>2. Probeer het in 50 stappen</h2>
-    <p>Voordat de training begint, leest Qwen de mails en vat het script elke mail samen in 1.792 getallen. Dat kost de meeste tijd. Met <code>--kort</code> nemen we daarom ook een kleinere steekproef uit elk bestand. Bij herhaling krijg je dezelfde mails.</p>
+    <p>Voordat de training begint, leest Qwen de mails en vat het script elke mail samen in 1.792 getallen. Dat kost de meeste tijd. Met <code>--kort</code> nemen we een kleinere steekproef uit elk bestand. Bij herhaling krijg je dezelfde mails.</p>
     <div class="table-frame results"><table>
       <thead><tr><th scope="col">Wat vergelijken we?</th><th scope="col">Korte proef</th><th scope="col">Volledige proef</th></tr></thead>
       <tbody>
@@ -269,8 +269,8 @@ echo "Opgeslagen in $PWD/classificatielaag.py"
         <tr><th scope="row">Eindtest</th><td>100 mails</td><td>1.000 mails</td></tr>
       </tbody>
     </table></div>
-    <p>Bij elke stap past het programma de gewichten van de classificatielaag aan op basis van acht mails. Na 50 stappen zijn alle 400 mails één keer aan bod gekomen. We bewaren de eerste versie met de hoogste validatiescore.</p>
-    <p>De totale duur omvat beide commando’s op de laptop uit het artikel. Het commando <code>train</code> traint de laag. Daarna vergelijkt <code>meet</code> de beste versie met de oorspronkelijke Qwen op dezelfde 100 eindtestmails. De resultaten komen in <code>~/qwen-post/classificatielaag-kort/</code>.</p>
+    <p>Bij elke stap past het programma de trainbare gewichten aan op basis van acht mails. Na 50 stappen zijn alle 400 mails één keer aan bod gekomen. We bewaren de eerste versie met de hoogste validatiescore.</p>
+    <p>De totale duur omvat beide commando’s op de laptop uit het artikel. Het commando <code>train</code> start de training. Daarna vergelijkt <code>meet</code> de beste versie met de oorspronkelijke Qwen op dezelfde 100 eindtestmails. De resultaten komen in <code>~/qwen-post/classificatielaag-kort/</code>.</p>
     <div class="command terminal"><pre tabindex="0"><code>(
 set -eu
 cd "$HOME/qwen-post"
@@ -278,10 +278,10 @@ caffeinate -i .venv/bin/python -u classificatielaag.py --kort train
 .venv/bin/python -u classificatielaag.py --kort meet
 )</code></pre></div>
     <h3>Wat zie je in Terminal?</h3>
-    <p>Bij <code>Stap 0</code> zie je de score van de nieuw aangemaakte classificatielaag met willekeurige gewichten. Pas bij <code>Zonder training</code> zie je de score van Qwen met zijn eigen taaluitgang. Vergelijk die regel met <code>Met training</code>. Beide aantallen gaan over dezelfde 100 eindtestmails.</p>
+    <p>Bij <code>Stap 0</code> zie je de validatiescore van de nieuw aangemaakte classificatielaag met willekeurige gewichten. Bij <code>Zonder training</code> zie je de score van Qwen met zijn eigen taaluitgang. Vergelijk die regel met <code>Met training</code>. Beide aantallen gaan over dezelfde 100 eindtestmails.</p>
     <p>De kleine proef is bedoeld om de stappen te leren kennen. Het percentage kan flink verschillen van de uitkomst op de volledige dataset.</p></section>
     <section class="chapter"><h2>3. Laat je eigen mail beoordelen</h2>
-    <p>Reken op enkele seconden per aanroep, inclusief het laden van Qwen. De eerste tekst is het onderwerp, de tweede is de mail. Vervang ze gerust. Het programma toont de afdeling die Qwen kiest en daarna de keuze van je getrainde laag. Voor deze mail is <code>planning</code> het gewenste antwoord.</p>
+    <p>Reken op enkele seconden per aanroep, inclusief het laden van Qwen. De eerste tekst is het onderwerp, de tweede is de mail. Vervang ze gerust. Het programma toont de afdeling die Qwen kiest en daarna de keuze van de getrainde versie. Voor deze mail is <code>planning</code> het gewenste antwoord.</p>
     <div class="command terminal"><pre tabindex="0"><code>(
 set -eu
 cd "$HOME/qwen-post"
@@ -289,9 +289,9 @@ cd "$HOME/qwen-post"
   "Afspraak verzetten" \
   "Kan mijn afspraak van dinsdag naar maandag?"
 )</code></pre></div>
-    <p>Je kunt dit zo vaak herhalen als je wilt. Elke keer laadt het programma de bewaarde laag uit <code>~/qwen-post/classificatielaag-kort/</code>. Er wordt niets opnieuw getraind.</p></section><section class="chapter"><h2>4. Optioneel · Train met alle 20.000 mails</h2>
+    <p>Je kunt dit zo vaak herhalen als je wilt. Elke keer laadt het programma de bewaarde gewichten uit <code>~/qwen-post/classificatielaag-kort/</code>. Er wordt niets opnieuw getraind.</p></section><section class="chapter"><h2>4. Optioneel · Train met alle 20.000 mails</h2>
         <p>Op de laptop uit het artikel duurde de training <strong>13 min 14 s</strong>. Reken inclusief de vergelijking op ongeveer <strong>15 min</strong>.</p>
-        <p>Deze training begint met een nieuwe laag. Je korte proef blijft apart bewaard. De voortgang verschijnt in Terminal. Het commando <code>caffeinate</code> houdt de Mac wakker zolang de training loopt.</p>
+        <p>Deze training begint opnieuw met de oorspronkelijke Qwen. Je korte proef blijft apart bewaard. De voortgang verschijnt in Terminal. Het commando <code>caffeinate</code> houdt de Mac wakker zolang de training loopt.</p>
         <p>Na elke 100 stappen controleren we de score op 1.000 validatiemails. Na minimaal 2.500 stappen stopt de training zodra vijf controles achter elkaar geen verbetering opleveren. De bovengrens is 50.000 stappen.</p>
         <div class="command terminal"><pre tabindex="0"><code>(
 set -eu
@@ -309,8 +309,8 @@ cd "$HOME/qwen-post"
   "Afspraak verzetten" \
   "Kan mijn afspraak van dinsdag naar maandag?"
 )</code></pre></div></section><section class="chapter"><h2>Je resultaten opnieuw gebruiken</h2>
-        <p>In <code>~/qwen-post/classificatielaag/</code> staan de gekozen gewichten in <code>beste.safetensors</code> en de validatiescore in <code>validatie.txt</code>. De korte proef staat apart in <code>~/qwen-post/classificatielaag-kort/</code>. Bewaar in beide mappen ook <code>normalisatie.safetensors</code>. Dat bestand bevat de schaal per kenmerk. De originele modelmap <code>qwen/</code> blijft intact.</p>
-        <p>De opdracht <code>train</code> stopt als de resultaatmap al bestaat. Geef die map alleen een andere naam als je bewust opnieuw wilt trainen. Met <code>meet</code> kun je de vergelijking herhalen zonder training.</p><h3>Korte proef</h3><p>Reken op ongeveer 10 tot 15 seconden.</p><div class="command terminal"><pre tabindex="0"><code>(
+        <p>In <code>~/qwen-post/classificatielaag-kort/</code> of <code>~/qwen-post/classificatielaag/</code> staan de gekozen gewichten in <code>beste.safetensors</code> en de validatiescore in <code>validatie.txt</code>. Bewaar in beide mappen ook <code>normalisatie.safetensors</code>. Dat bestand bevat de schaal per kenmerk. De originele modelmap <code>qwen/</code> blijft intact.</p>
+        <p>De opdracht <code>train</code> stopt als de resultaatmap al bestaat. Geef die map alleen een andere naam als je bewust opnieuw wilt trainen. Met <code>meet</code> kun je de vergelijking herhalen zonder training.</p><h3>Korte proef</h3><p>Reken op ongeveer 10 tot 20 seconden.</p><div class="command terminal"><pre tabindex="0"><code>(
 set -eu
 cd "$HOME/qwen-post"
 .venv/bin/python -u classificatielaag.py --kort meet
@@ -318,7 +318,9 @@ cd "$HOME/qwen-post"
 set -eu
 cd "$HOME/qwen-post"
 .venv/bin/python -u classificatielaag.py meet
-)</code></pre></div></section><section class="chapter"><h2>Een andere methode proberen</h2><ul class="keuzes"><li><a href="methoden/zelf-basis.html">Zonder finetuning</a> · ± 1 min 10 s</li><li><a href="methoden/zelf-laatste-lagen.html">Laatste vier blokken</a> · ± 47 min</li><li><a href="methoden/zelf-adapterlagen.html">Extra adapterlagen</a> · ± 45 min</li><li><a href="methoden/zelf-lora.html">LoRA</a> · ± 61 min</li><li><a href="methoden/zelf-bitfit.html">BitFit</a> · ± 84 min</li><li><a href="methoden/zelf-qlora.html">QLoRA</a> · ± 77 min</li><li><a href="methoden/zelf-volledig.html">Hele model</a> · ± 113 min</li></ul></section>
+)</code></pre></div></section><section class="chapter"><h2>Waarom werkt <code>mlx_lm.generate</code> hier niet?</h2>
+        <p>Na blok 24 slaat het mailfilter de gewone taaluitgang over. De classificatielaag gebruikt 1.792 waarden per mail om zeven afdelingsscores te berekenen. <code>mlx_lm.generate</code> zou de gewone taaluitgang van Qwen gebruiken en de getrainde laag overslaan. Dat geldt voor de korte én de volledige proef.</p>
+        <p>Gebruik voor een eigen mail het commando met <code>classificatielaag.py mail</code> hierboven. Het laadt je bewaarde gewichten en toont de keuze vóór en na training.</p></section><section class="chapter"><h2>Een andere methode proberen</h2><ul class="keuzes"><li><a href="methoden/zelf-basis.html">Zonder finetuning</a> · kort ± 10–20 s · volledig ± 1 min 10 s</li><li><a href="methoden/zelf-laatste-lagen.html">Laatste vier blokken</a> · kort ± 1–3 min · volledig ± 47 min</li><li><a href="methoden/zelf-adapterlagen.html">Extra adapterlagen</a> · kort ± 1–3 min · volledig ± 45 min</li><li><a href="methoden/zelf-lora.html">LoRA</a> · kort ± 1–3 min · volledig ± 61 min</li><li><a href="methoden/zelf-bitfit.html">BitFit</a> · kort ± 1–3 min · volledig ± 84 min</li><li><a href="methoden/zelf-qlora.html">QLoRA</a> · kort ± 2–4 min · volledig ± 77 min</li><li><a href="methoden/zelf-volledig.html">Hele model</a> · kort ± 2–4 min · volledig ± 113 min</li></ul></section>
   </main>
   <footer class="wrap footer"><a href="methoden/">Vergelijk alle methoden</a></footer>
 <script src="kopieer.js" defer></script>
