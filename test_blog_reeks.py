@@ -115,3 +115,17 @@ class Blog(unittest.TestCase):
                 lijst = html.split('<h2>Een andere methode proberen</h2>')[1]
                 doel = '#start-menu' if k == 'basis' else ('' if k == KOP else '../') + link('basis')
                 self.assertIn(f'<a href="{doel}">Qwen zonder finetuning proberen</a>', lijst)
+
+    def test_voorbeeldmails(self):
+        from handleiding_reeks import VOORBEELDEN
+        self.assertEqual(set(VOORBEELDEN), set(REEKS) - {'basis'})
+        for k, (mail, voor, na, kort) in VOORBEELDEN.items():
+            with self.subTest(methode=k):
+                self.assertNotEqual(voor, na)
+                self.assertEqual(len(mail.splitlines()), 1)
+                for pad in (link(k), f'methoden/reeks-{k}.html'):
+                    html = unescape((DOCS/pad).read_text())
+                    self.assertIn(f'<blockquote>{mail}</blockquote>', html)
+                    self.assertIn(f'Zonder training koos Qwen <strong>{voor}</strong>', html)
+                    self.assertIn(f'juiste afdeling, <strong>{na}</strong>', html)
+                    self.assertEqual('Ook na de korte training koos' in html, kort)

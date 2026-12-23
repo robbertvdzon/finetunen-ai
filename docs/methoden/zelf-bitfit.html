@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="canonical" href="https://robbertvdzon.github.io/finetunen-ai/methoden/zelf-bitfit.html">
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="../qwen/artikel.css?v=praktijk3">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=praktijk4">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <title>BitFit zelf proberen · Een lokaal model finetunen</title>
 </head>
@@ -284,13 +284,15 @@ echo "Opgeslagen in $PWD/bitfit.py"
 3. Start volledige training (± 82 min)
 4. Probeer Qwen met korte training
 5. Probeer Qwen met volledige training
-0. Afsluiten</code></pre>
-    <p>Kies <strong>1</strong> en druk op Enter. Typ bijvoorbeeld <em>Kan mijn afspraak van dinsdag naar maandag?</em> en druk opnieuw op Enter. Na enkele seconden zie je de gekozen afdeling. Daarna verschijnt het menu weer.</p><p>Kies <strong>2</strong> voor de korte training. Zodra het menu terugkomt, kies je <strong>4</strong> en voer je dezelfde mail in. Voor de volledige training gebruik je <strong>3</strong> en daarna <strong>5</strong>.</p>
+0. Afsluiten</code></pre><h3>Probeer deze mail</h3><p>Kies <strong>1</strong> in het menu. Plak de tekst bij <code>E-mail:</code> en druk op Enter.</p>
+    <div class="voorbeeldbrief kopieer-mail"><blockquote>Ik ben morgen onverwacht weg. Kunnen jullie de afspraak van morgen annuleren?</blockquote></div>
+    <p>Zonder training koos Qwen <strong>Nazorg</strong>. Na de volledige training ging de mail naar de juiste afdeling, <strong>Planning</strong>. Dit voorbeeld is alleen met de volledige training gecontroleerd.</p><h3>Een training starten</h3>
+        <p>Kies <strong>2</strong> voor de korte training of <strong>3</strong> voor de volledige training. Zodra het menu terugkomt, kies je <strong>4</strong> (kort) of <strong>5</strong> (volledig) en plak je dezelfde mail opnieuw.</p>
         <p>Beide trainingen beginnen bij het oorspronkelijke model. De korte proef gebruikt 400 mails in 50 stappen, de volledige proef 20.000 mails in minstens 2.500 stappen. Tijdens het trainen zie je de validatiescore. Het menu voert geen eindtest uit.</p><p>Met <strong>0</strong> sluit je af. Om later verder te gaan hoef je alleen het menu opnieuw te starten.</p></section>
     <section class="chapter"><h2>Hoe start het script Qwen?</h2>
     <p>Na je keuze start het script een apart Python-proces. Met <code>load("qwen", return_config=True)</code> leest MLX LM het model en de tokenizer uit de lokale map <code>qwen</code>. Het script combineert je mail met de instructie van de reparatiedienst. Qwen hoeft dus niet op de achtergrond te draaien.</p><p>De training bewaart de versie met de hoogste validatiescore in <code>beste.safetensors</code>. Bij keuze 4 laadt het script die gewichten uit <code>bitfit-kort/</code>, bij keuze 5 uit <code>bitfit/</code>. Bij keuze 1 gebruikt het alleen de oorspronkelijke Qwen.</p></section><section class="chapter"><h2>Een andere methode proberen</h2><ul class="keuzes"><li><a href="../methoden/zelf-basis.html">Qwen zonder finetuning proberen</a></li><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a> · kort 35 s · volledig ± 13 min</li><li><a href="../methoden/zelf-laatste-lagen.html">Laatste vier blokken</a> · kort ± 1–3 min · volledig ± 46 min</li><li><a href="../methoden/zelf-adapterlagen.html">Extra adapterlagen</a> · kort ± 1–3 min · volledig ± 43 min</li><li><a href="../methoden/zelf-lora.html">LoRA</a> · kort ± 1–3 min · volledig ± 59 min</li><li><a href="../methoden/zelf-qlora.html">QLoRA</a> · kort ± 2–4 min · volledig ± 74 min</li><li><a href="../methoden/zelf-volledig.html">Hele model</a> · kort ± 2–4 min · volledig ± 111 min</li></ul></section>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
-<script src="../kopieer.js" defer></script>
+<script src="../kopieer.js?v=mail" defer></script>
 </body>
 </html>

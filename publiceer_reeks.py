@@ -5,7 +5,7 @@ from html import escape
 from xml.etree import ElementTree
 
 from collections import Counter
-from handleiding_reeks import INSTALLATIE, KOP, document, link, doe_het_zelf, installatiepagina, looptijden
+from handleiding_reeks import INSTALLATIE, KOP, voorbeeld, document, link, doe_het_zelf, installatiepagina, looptijden
 from reeks_duizend import W, ROOT, REEKS, TRAIN, VALIDATIE, EIND, vingerafdruk
 from zeven_pagina import LABELS, lees, regels, duur, getal, tabel
 
@@ -264,8 +264,10 @@ def detail(key,r):
         tekst+=grafiek(curve,b)+tabel('Validatie per 100 stappen',['Stap','Goed','Fout','Correct','Verschil in aantal goed'],rijen)+'</section>'
     else:
         tekst+='<p>Op de 1.000 validatiemails koos Qwen 285 keer de juiste afdeling. Er is geen trainingscurve, want de nulmeting heeft geen trainingsstappen.</p>'
+    if key != 'basis':
+        tekst += '<section class="chapter">' + voorbeeld(key) + '</section>'
     runtime = ('Probeer een eigen mail in het menu en kijk welke afdeling Qwen kiest.' if key == 'basis' else
-               'Je kunt eerst een korte proef doen met 400 mails en 50 stappen.')
+               'Met het menu kun je deze mail ook zelf vóór en na het trainen laten beoordelen.')
     tekst+=f'''<section class="chapter"><h2>Probeer het zelf</h2><p>{runtime} Na de <a href="installatie.html">eenmalige installatie</a> voer je alle stappen lokaal uit in Terminal.</p>
     <p><a class="text-link" href="{doe}">Naar de commando’s voor deze proef ↗</a></p></section>'''
     return document(paginatitel+' · 1.000 mails',tekst,'methoden/reeks-'+key+'.html')

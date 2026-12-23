@@ -136,6 +136,9 @@ def document(titel, inhoud, pad):
         html=html.replace('href="./">Vergelijk alle methoden','href="methoden/">Vergelijk alle methoden')
     if 'class="command terminal"' in html:
         src=('../' if pad.startswith('methoden/') else '')+'kopieer.js'
+        if 'kopieer-mail' in html:
+            html=html.replace('v=praktijk3', 'v=praktijk4')
+            src+='?v=mail'
         html=html.replace('</body>',f'<script src="{src}" defer></script>\n</body>')
     return "\n".join(line.rstrip() for line in html.split("\n"))
 
@@ -201,6 +204,46 @@ echo "Opgeslagen in $PWD/{k}.py"
 )'''
 
 
+# Eén regel per mail, gecontroleerd via het menu zonder apart onderwerp.
+# Mail, oorspronkelijke keuze, juiste afdeling, ook met de korte training gecontroleerd.
+VOORBEELDEN = {
+    'classificatielaag': (
+        'Repareren jullie ook inbouwovens van andere merken?',
+        'Nazorg', 'Inlichtingen', True),
+    'laatste-lagen': (
+        'Ik wil de droger door jullie laten herstellen. Er is nog geen afspraak gemaakt.',
+        'Planning', 'Nieuwe reparaties', True),
+    'adapterlagen': (
+        'Kan ik een kopie van mijn factuur krijgen en mijn afspraak van dinsdag verzetten?',
+        'Nazorg', 'Klantenservice', False),
+    'lora': (
+        'Ik heb vorige week een deurrubber besteld. Wanneer wordt het bezorgd?',
+        'Planning', 'Onderdelen', True),
+    'bitfit': (
+        'Ik ben morgen onverwacht weg. Kunnen jullie de afspraak van morgen annuleren?',
+        'Nazorg', 'Planning', False),
+    'qlora': (
+        'De monteur heeft een uur gewerkt, maar op de factuur staan drie uren. Klopt dat?',
+        'Nazorg', 'Facturatie', False),
+    'volledig': (
+        'Kunt u mij een kopie van de factuur voor de reparatie van mijn droger sturen?',
+        'Klantenservice', 'Facturatie', False),
+}
+
+
+def voorbeeld(k, menu=False):
+    mail, voor, na, kort = VOORBEELDEN[k]
+    uitleg = ('Ook na de korte training koos het filter voor dezelfde afdeling.' if kort else
+              'Dit voorbeeld is alleen met de volledige training gecontroleerd.')
+    instructie = ''
+    if menu:
+        instructie = '<p>Kies <strong>1</strong> in het menu. Plak de tekst bij <code>E-mail:</code> en druk op Enter.</p>'
+    kop = 'Probeer deze mail' if menu else 'Een mail vóór en na de training'
+    return f'''<h3>{kop}</h3>{instructie}
+    <div class="voorbeeldbrief{' kopieer-mail' if menu else ''}"><blockquote>{escape(mail)}</blockquote></div>
+    <p>Zonder training koos Qwen <strong>{voor}</strong>. Na de volledige training ging de mail naar de juiste afdeling, <strong>{na}</strong>. {uitleg}</p>'''
+
+
 def doe_het_zelf(k, r, tijden):
     basis = k == 'basis'
     root = '' if k == KOP else '../'
@@ -220,10 +263,13 @@ def doe_het_zelf(k, r, tijden):
     <section class="chapter"><h2 id="start-menu">2. Start het menu</h2>
     {commando(start)}
     <p>In Terminal verschijnt dit menu.</p>
-    <pre style="white-space:pre-wrap"><code>{escape(menutekst(k, tijd))}</code></pre>
-    <p>Kies <strong>1</strong> en druk op Enter. Typ bijvoorbeeld <em>Kan mijn afspraak van dinsdag naar maandag?</em> en druk opnieuw op Enter. Na enkele seconden zie je de gekozen afdeling. Daarna verschijnt het menu weer.</p>'''
-    if not basis:
-        html += f'''<p>Kies <strong>2</strong> voor de korte training. Zodra het menu terugkomt, kies je <strong>4</strong> en voer je dezelfde mail in. Voor de volledige training gebruik je <strong>3</strong> en daarna <strong>5</strong>.</p>
+    <pre style="white-space:pre-wrap"><code>{escape(menutekst(k, tijd))}</code></pre>'''
+    if basis:
+        html += '<p>Kies <strong>1</strong> en druk op Enter. Typ bijvoorbeeld <em>Kan mijn afspraak van dinsdag naar maandag?</em> en druk opnieuw op Enter. Na enkele seconden zie je de gekozen afdeling. Daarna verschijnt het menu weer.</p>'
+    else:
+        html += voorbeeld(k, menu=True)
+        html += '''<h3>Een training starten</h3>
+        <p>Kies <strong>2</strong> voor de korte training of <strong>3</strong> voor de volledige training. Zodra het menu terugkomt, kies je <strong>4</strong> (kort) of <strong>5</strong> (volledig) en plak je dezelfde mail opnieuw.</p>
         <p>Beide trainingen beginnen bij het oorspronkelijke model. De korte proef gebruikt 400 mails in 50 stappen, de volledige proef 20.000 mails in minstens 2.500 stappen. Tijdens het trainen zie je de validatiescore. Het menu voert geen eindtest uit.</p>'''
     html += '''<p>Met <strong>0</strong> sluit je af. Om later verder te gaan hoef je alleen het menu opnieuw te starten.</p></section>
     <section class="chapter"><h2>Hoe start het script Qwen?</h2>
