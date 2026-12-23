@@ -154,17 +154,16 @@ def kortetijd(k):
 def keuzelijst(root, tijden, behalve=None):
     regels = []
     for k, (naam, _) in REEKS.items():
-        if k == behalve:
-            continue
-        tijd = 'één mail proberen' if k == 'basis' else f'kort {kortetijd(k)} · volledig ± {tijden[k]}'
-        regels.append(f'<li><a href="{root}{link(k)}">{naam}</a> · {tijd}</li>')
+        if k == 'basis':
+            doel = '#start-menu' if behalve == k else root + link(k)
+            regels.append(f'<li><a href="{doel}">Qwen zonder finetuning proberen</a></li>')
+        elif k != behalve:
+            tijd = f'kort {kortetijd(k)} · volledig ± {tijden[k]}'
+            regels.append(f'<li><a href="{root}{link(k)}">{naam}</a> · {tijd}</li>')
     return '<ul class="keuzes">' + ''.join(regels) + '</ul>'
 
 
 def installatiepagina(tijden):
-    proef = r'''cd "$HOME/qwen-post" &&
-.venv/bin/mlx_lm.generate --model ./qwen --max-tokens 24 \
-  --prompt "Wat is de hoofdstad van Nederland? Antwoord met één woord."'''
     titel = 'MLX en Qwen installeren op je Mac'
     html = f'''<header class="tutorial-title"><p class="eyebrow">Zelf aan de slag · eenmalige installatie</p>
     <h1>{titel}</h1>
@@ -184,12 +183,9 @@ def installatiepagina(tijden):
     <p>Kopieer het hele blok, plak het in Terminal en druk op Enter. Dit werkt in zsh en Bash. Het blok start nog geen training.</p>
     {commando(installatie())}
     <p>Als de drie databestanden kloppen, zie je drie keer <code>OK</code>. Daarna toont Terminal het volledige pad en de bestandsgroottes. Met <code>open ~/qwen-post</code> open je de map in Finder.</p></section>
-    <section class="chapter"><h2>2. Stel Qwen een vraag</h2>
-    <p>Met dit commando controleer je of MLX LM het model kan laden. Zodra er een antwoord in Terminal staat, kun je verder.</p>
-    {commando(proef)}</section>
-    <section class="chapter"><h2>3. Kies een proef</h2>
+    <section class="chapter"><h2>2. Kies een proef</h2>
     <p>Begin bijvoorbeeld met <a href="../zelf-aan-de-slag.html">de classificatielaag in 50 stappen</a>. Je ziet meteen hoe je dezelfde mail vóór en na het trainen laat beoordelen. Het volledige script staat op de pagina van elke proef.</p>
-    <p>Kopieer bij de gekozen methode het script en start het menu. Kies 1 om een mail in te voeren. Met 2 start je de korte training, met 4 probeer je daarna dezelfde mail opnieuw. De tijden zijn schattingen voor de laptop uit het artikel. De 35 seconden voor de classificatielaag zijn gemeten inclusief de toenmalige eindtest.</p>
+    <p>Kopieer bij de gekozen methode het script en start het menu. Kies 1 om een mail in te voeren. Bij de trainingsmethoden start je met 2 de korte training en probeer je met 4 dezelfde mail opnieuw. De tijden zijn schattingen voor de laptop uit het artikel. De 35 seconden voor de classificatielaag zijn gemeten inclusief de toenmalige eindtest.</p>
     {keuzelijst('../', tijden)}</section>'''
     return document(titel, html, INSTALLATIE)
 
@@ -203,77 +199,6 @@ cat > {k}.py <<'PY'
 PY
 echo "Opgeslagen in $PWD/{k}.py"
 )'''
-
-
-def genereren(k):
-    if k in (KOP, 'adapterlagen'):
-        reden = (
-            'Na blok 24 slaat het mailfilter de gewone taaluitgang over. De classificatielaag gebruikt '
-            '1.792 waarden per mail om zeven afdelingsscores te berekenen. '
-            '<code>mlx_lm.generate</code> zou de gewone taaluitgang van Qwen gebruiken en de '
-            'getrainde laag overslaan. Dat geldt voor de korte én de volledige proef.'
-            if k == KOP else
-            'Na elk van de laatste vier blokken voert ons script een extra berekening uit. '
-            'De standaardversie van Qwen in MLX LM bevat die lagen niet. Ook met '
-            '<code>--adapter-path</code> kan MLX LM deze extra berekeningen niet toevoegen.'
-        )
-        return f'''<section class="chapter"><h2>Waarom werkt <code>mlx_lm.generate</code> hier niet?</h2>
-        <p>{reden}</p>
-        <p>Gebruik daarom keuze 4 of 5 in het menu. Het script laadt dan ook de extra gewichten.</p></section>'''
-
-    html = '''<section class="chapter"><h2>Een mail beoordelen met <code>mlx_lm.generate</code></h2>
-    <p>Je kunt Qwen ook rechtstreeks vanuit Terminal één antwoordtoken laten genereren. Het script uit de vorige stappen vergelijkt alleen de zeven toegestane antwoorden. Bij <code>mlx_lm.generate</code> kan Qwen uit zijn hele woordenschat kiezen. Het antwoord kan dus afwijken van de keuze in het menu.</p>'''
-    model = './qwen'
-    if k != 'basis':
-        if k in ('lora', 'qlora'):
-            instellingen = '{"fine_tune_type":"lora","num_layers":4,"lora_parameters":{"rank":8,"scale":20.0,"dropout":0.0}}'
-            uitleg = 'MLX LM voegt de kleine matrices toe aan de laatste vier blokken. De instellingen hieronder horen bij de training uit deze handleiding.'
-        else:
-            instellingen = '{"fine_tune_type":"full"}'
-            uitleg = ('MLX LM leest met <code>full</code> vervangende gewichten voor bestaande onderdelen van Qwen. '
-                      'Alleen de gewichten die in het bestand staan worden vervangen. De rest blijft gelijk.')
-        html += f'''<h3>Eenmalig na de training</h3>
-        <p>{uitleg} Voer dit blok uit na de korte of de volledige training. Het maakt in elke beschikbare resultaatmap een map <code>mlx</code> met de instellingen en een verwijzing naar je beste gewichten. Herhaal dit als je later de andere variant traint. Je hoeft niets opnieuw te trainen. De oorspronkelijke bestanden blijven intact.</p>'''
-        voorbereiding = f'''(
-set -eu
-cd "$HOME/qwen-post"
-test -f {k}-kort/beste.safetensors || test -f {k}/beste.safetensors || {{ echo "Train eerst deze methode."; exit 1; }}
-for map in {k}-kort {k}; do
-  test -f "$map/beste.safetensors" || continue
-  mkdir -p "$map/mlx"
-  if [ ! -L "$map/mlx/adapters.safetensors" ]; then
-    ln -s ../beste.safetensors "$map/mlx/adapters.safetensors"
-  fi
-  cat > "$map/mlx/adapter_config.json" <<'JSON'
-{instellingen}
-JSON
-  echo "Klaar: $map/mlx"
-done
-)'''
-        html += commando(voorbereiding)
-        if k == 'qlora':
-            model = './qwen-4bit'
-            html += '''<p>Maak ook eenmalig dezelfde compacte basis als bij de training. Elke groep van 64 gewichten gebruikt 4 bits per gewicht en gedeelde schaalgegevens. De oorspronkelijke map <code>qwen</code> blijft staan.</p>'''
-            html += commando(r'''cd "$HOME/qwen-post" &&
-.venv/bin/mlx_lm.convert --hf-path ./qwen --mlx-path ./qwen-4bit \
-  -q --q-bits 4 --q-group-size 64''')
-        html += f'''<h3>Gebruik de getrainde versie</h3>
-        <p>Het argument <code>--adapter-path</code> wijst naar de map <code>mlx</code> van de gekozen proef. Voor de oorspronkelijke Qwen gebruik je alleen <code>--model ./qwen</code> en laat je <code>--adapter-path</code> weg.</p>'''
-        model += ' \\\n  --adapter-path ./' + k + '/mlx'
-    systeem, prompt = lees(W/'vast.json')['instructie']
-    prompt = prompt.replace('[onderwerp]\n[mailtekst]', 'Afspraak verzetten\nKan mijn afspraak van dinsdag naar maandag?')
-    html += '''<p>Pas de twee regels onder <code>Klantmail:</code> aan om een andere mail te proberen. Het gewenste antwoord is hier <code>planning</code>.</p>'''
-    opdracht = rf'''cd "$HOME/qwen-post" &&
-.venv/bin/mlx_lm.generate --model {model} \
-  --temp 0 --max-tokens 1 --verbose false \
-  --system-prompt '{systeem}' \
-  --prefill-response 'Trefwoord:' \
-  --prompt '{prompt}' '''.rstrip()
-    if k != 'basis':
-        html += '<h3>Na de korte proef</h3>' + commando(opdracht.replace(f'./{k}/mlx', f'./{k}-kort/mlx'))
-        html += '<h3>Na de volledige proef</h3>'
-    html += commando(opdracht)
-    return html + '</section>'
 
 
 def doe_het_zelf(k, r, tijden):
@@ -292,7 +217,7 @@ def doe_het_zelf(k, r, tijden):
     <section class="chapter"><h2>1. Sla het script op</h2>
     <p>Kopieer het hele blok en plak het in Terminal. Dit maakt of vervangt <code>~/qwen-post/{k}.py</code>. Eerder getrainde gewichten blijven bewaard. Deze stap hoef je maar één keer te doen.</p>
     {commando(maak_script(k, tijd))}</section>
-    <section class="chapter"><h2>2. Start het menu</h2>
+    <section class="chapter"><h2 id="start-menu">2. Start het menu</h2>
     {commando(start)}
     <p>In Terminal verschijnt dit menu.</p>
     <pre style="white-space:pre-wrap"><code>{escape(menutekst(k, tijd))}</code></pre>
@@ -306,6 +231,6 @@ def doe_het_zelf(k, r, tijden):
     if not basis:
         extra = (' Het script laadt ook <code>normalisatie.safetensors</code> om de invoer voor de classificatielaag op dezelfde schaal te brengen als tijdens de training.' if k == KOP else '')
         html += f'''<p>De training bewaart de versie met de hoogste validatiescore in <code>beste.safetensors</code>. Bij keuze 4 laadt het script die gewichten uit <code>{k}-kort/</code>, bij keuze 5 uit <code>{k}/</code>.{extra} Bij keuze 1 gebruikt het alleen de oorspronkelijke Qwen.</p>'''
-    html += '</section>' + genereren(k)
+    html += '</section>'
     html += f'<section class="chapter"><h2>Een andere methode proberen</h2>{keuzelijst(root, tijden, k)}</section>'
     return document(titel, html, link(k))

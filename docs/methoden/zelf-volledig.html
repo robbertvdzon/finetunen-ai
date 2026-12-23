@@ -271,7 +271,7 @@ else:
 PY
 echo "Opgeslagen in $PWD/volledig.py"
 )</code></pre></div></section>
-    <section class="chapter"><h2>2. Start het menu</h2>
+    <section class="chapter"><h2 id="start-menu">2. Start het menu</h2>
     <div class="command terminal"><pre tabindex="0"><code>cd "$HOME/qwen-post" &amp;&amp;
 .venv/bin/python volledig.py</code></pre></div>
     <p>In Terminal verschijnt dit menu.</p>
@@ -286,61 +286,7 @@ echo "Opgeslagen in $PWD/volledig.py"
     <p>Kies <strong>1</strong> en druk op Enter. Typ bijvoorbeeld <em>Kan mijn afspraak van dinsdag naar maandag?</em> en druk opnieuw op Enter. Na enkele seconden zie je de gekozen afdeling. Daarna verschijnt het menu weer.</p><p>Kies <strong>2</strong> voor de korte training. Zodra het menu terugkomt, kies je <strong>4</strong> en voer je dezelfde mail in. Voor de volledige training gebruik je <strong>3</strong> en daarna <strong>5</strong>.</p>
         <p>Beide trainingen beginnen bij het oorspronkelijke model. De korte proef gebruikt 400 mails in 50 stappen, de volledige proef 20.000 mails in minstens 2.500 stappen. Tijdens het trainen zie je de validatiescore. Het menu voert geen eindtest uit.</p><p>Met <strong>0</strong> sluit je af. Om later verder te gaan hoef je alleen het menu opnieuw te starten.</p></section>
     <section class="chapter"><h2>Hoe start het script Qwen?</h2>
-    <p>Na je keuze start het script een apart Python-proces. Met <code>load("qwen", return_config=True)</code> leest MLX LM het model en de tokenizer uit de lokale map <code>qwen</code>. Het script combineert je mail met de instructie van de reparatiedienst. Qwen hoeft dus niet op de achtergrond te draaien.</p><p>De training bewaart de versie met de hoogste validatiescore in <code>beste.safetensors</code>. Bij keuze 4 laadt het script die gewichten uit <code>volledig-kort/</code>, bij keuze 5 uit <code>volledig/</code>. Bij keuze 1 gebruikt het alleen de oorspronkelijke Qwen.</p></section><section class="chapter"><h2>Een mail beoordelen met <code>mlx_lm.generate</code></h2>
-    <p>Je kunt Qwen ook rechtstreeks vanuit Terminal één antwoordtoken laten genereren. Het script uit de vorige stappen vergelijkt alleen de zeven toegestane antwoorden. Bij <code>mlx_lm.generate</code> kan Qwen uit zijn hele woordenschat kiezen. Het antwoord kan dus afwijken van de keuze in het menu.</p><h3>Eenmalig na de training</h3>
-        <p>MLX LM leest met <code>full</code> vervangende gewichten voor bestaande onderdelen van Qwen. Alleen de gewichten die in het bestand staan worden vervangen. De rest blijft gelijk. Voer dit blok uit na de korte of de volledige training. Het maakt in elke beschikbare resultaatmap een map <code>mlx</code> met de instellingen en een verwijzing naar je beste gewichten. Herhaal dit als je later de andere variant traint. Je hoeft niets opnieuw te trainen. De oorspronkelijke bestanden blijven intact.</p><div class="command terminal"><pre tabindex="0"><code>(
-set -eu
-cd "$HOME/qwen-post"
-test -f volledig-kort/beste.safetensors || test -f volledig/beste.safetensors || { echo "Train eerst deze methode."; exit 1; }
-for map in volledig-kort volledig; do
-  test -f "$map/beste.safetensors" || continue
-  mkdir -p "$map/mlx"
-  if [ ! -L "$map/mlx/adapters.safetensors" ]; then
-    ln -s ../beste.safetensors "$map/mlx/adapters.safetensors"
-  fi
-  cat &gt; "$map/mlx/adapter_config.json" &lt;&lt;'JSON'
-{"fine_tune_type":"full"}
-JSON
-  echo "Klaar: $map/mlx"
-done
-)</code></pre></div><h3>Gebruik de getrainde versie</h3>
-        <p>Het argument <code>--adapter-path</code> wijst naar de map <code>mlx</code> van de gekozen proef. Voor de oorspronkelijke Qwen gebruik je alleen <code>--model ./qwen</code> en laat je <code>--adapter-path</code> weg.</p><p>Pas de twee regels onder <code>Klantmail:</code> aan om een andere mail te proberen. Het gewenste antwoord is hier <code>planning</code>.</p><h3>Na de korte proef</h3><div class="command terminal"><pre tabindex="0"><code>cd "$HOME/qwen-post" &amp;&amp;
-.venv/bin/mlx_lm.generate --model ./qwen \
-  --adapter-path ./volledig-kort/mlx \
-  --temp 0 --max-tokens 1 --verbose false \
-  --system-prompt 'Je verdeelt de binnenkomende e-mail van een reparatiedienst. Kies de afdeling die het verzoek van de klant moet afhandelen.' \
-  --prefill-response 'Trefwoord:' \
-  --prompt 'informatie = algemene vraag over diensten, prijzen of voorwaarden
-storing = eerste reparatie of monteursbezoek aanvragen
-planning = bestaande afspraak afstemmen, wijzigen of annuleren
-controle = probleem na een eerdere reparatie
-bestellen = los onderdeel zoeken, kopen, volgen of ruilen
-geld = bestaande factuur, betaling of terugbetaling
-service = meerdere verzoeken waarvoor verschillende afdelingen nodig zijn
-
-Klantmail:
-Afspraak verzetten
-Kan mijn afspraak van dinsdag naar maandag?
-
-Kies het juiste trefwoord uit de lijst.'</code></pre></div><h3>Na de volledige proef</h3><div class="command terminal"><pre tabindex="0"><code>cd "$HOME/qwen-post" &amp;&amp;
-.venv/bin/mlx_lm.generate --model ./qwen \
-  --adapter-path ./volledig/mlx \
-  --temp 0 --max-tokens 1 --verbose false \
-  --system-prompt 'Je verdeelt de binnenkomende e-mail van een reparatiedienst. Kies de afdeling die het verzoek van de klant moet afhandelen.' \
-  --prefill-response 'Trefwoord:' \
-  --prompt 'informatie = algemene vraag over diensten, prijzen of voorwaarden
-storing = eerste reparatie of monteursbezoek aanvragen
-planning = bestaande afspraak afstemmen, wijzigen of annuleren
-controle = probleem na een eerdere reparatie
-bestellen = los onderdeel zoeken, kopen, volgen of ruilen
-geld = bestaande factuur, betaling of terugbetaling
-service = meerdere verzoeken waarvoor verschillende afdelingen nodig zijn
-
-Klantmail:
-Afspraak verzetten
-Kan mijn afspraak van dinsdag naar maandag?
-
-Kies het juiste trefwoord uit de lijst.'</code></pre></div></section><section class="chapter"><h2>Een andere methode proberen</h2><ul class="keuzes"><li><a href="../methoden/zelf-basis.html">Zonder finetuning</a> · één mail proberen</li><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a> · kort 35 s · volledig ± 13 min</li><li><a href="../methoden/zelf-laatste-lagen.html">Laatste vier blokken</a> · kort ± 1–3 min · volledig ± 46 min</li><li><a href="../methoden/zelf-adapterlagen.html">Extra adapterlagen</a> · kort ± 1–3 min · volledig ± 43 min</li><li><a href="../methoden/zelf-lora.html">LoRA</a> · kort ± 1–3 min · volledig ± 59 min</li><li><a href="../methoden/zelf-bitfit.html">BitFit</a> · kort ± 1–3 min · volledig ± 82 min</li><li><a href="../methoden/zelf-qlora.html">QLoRA</a> · kort ± 2–4 min · volledig ± 74 min</li></ul></section>
+    <p>Na je keuze start het script een apart Python-proces. Met <code>load("qwen", return_config=True)</code> leest MLX LM het model en de tokenizer uit de lokale map <code>qwen</code>. Het script combineert je mail met de instructie van de reparatiedienst. Qwen hoeft dus niet op de achtergrond te draaien.</p><p>De training bewaart de versie met de hoogste validatiescore in <code>beste.safetensors</code>. Bij keuze 4 laadt het script die gewichten uit <code>volledig-kort/</code>, bij keuze 5 uit <code>volledig/</code>. Bij keuze 1 gebruikt het alleen de oorspronkelijke Qwen.</p></section><section class="chapter"><h2>Een andere methode proberen</h2><ul class="keuzes"><li><a href="../methoden/zelf-basis.html">Qwen zonder finetuning proberen</a></li><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a> · kort 35 s · volledig ± 13 min</li><li><a href="../methoden/zelf-laatste-lagen.html">Laatste vier blokken</a> · kort ± 1–3 min · volledig ± 46 min</li><li><a href="../methoden/zelf-adapterlagen.html">Extra adapterlagen</a> · kort ± 1–3 min · volledig ± 43 min</li><li><a href="../methoden/zelf-lora.html">LoRA</a> · kort ± 1–3 min · volledig ± 59 min</li><li><a href="../methoden/zelf-bitfit.html">BitFit</a> · kort ± 1–3 min · volledig ± 82 min</li><li><a href="../methoden/zelf-qlora.html">QLoRA</a> · kort ± 2–4 min · volledig ± 74 min</li></ul></section>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
 <script src="../kopieer.js" defer></script>

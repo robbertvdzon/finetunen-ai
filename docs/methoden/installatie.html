@@ -66,15 +66,10 @@ echo "Klaar. De bestanden staan in $PWD"
 ls -lh qwen/model.safetensors train.jsonl validatie.jsonl eindtest.jsonl
 )</code></pre></div>
     <p>Als de drie databestanden kloppen, zie je drie keer <code>OK</code>. Daarna toont Terminal het volledige pad en de bestandsgroottes. Met <code>open ~/qwen-post</code> open je de map in Finder.</p></section>
-    <section class="chapter"><h2>2. Stel Qwen een vraag</h2>
-    <p>Met dit commando controleer je of MLX LM het model kan laden. Zodra er een antwoord in Terminal staat, kun je verder.</p>
-    <div class="command terminal"><pre tabindex="0"><code>cd "$HOME/qwen-post" &amp;&amp;
-.venv/bin/mlx_lm.generate --model ./qwen --max-tokens 24 \
-  --prompt "Wat is de hoofdstad van Nederland? Antwoord met één woord."</code></pre></div></section>
-    <section class="chapter"><h2>3. Kies een proef</h2>
+    <section class="chapter"><h2>2. Kies een proef</h2>
     <p>Begin bijvoorbeeld met <a href="../zelf-aan-de-slag.html">de classificatielaag in 50 stappen</a>. Je ziet meteen hoe je dezelfde mail vóór en na het trainen laat beoordelen. Het volledige script staat op de pagina van elke proef.</p>
-    <p>Kopieer bij de gekozen methode het script en start het menu. Kies 1 om een mail in te voeren. Met 2 start je de korte training, met 4 probeer je daarna dezelfde mail opnieuw. De tijden zijn schattingen voor de laptop uit het artikel. De 35 seconden voor de classificatielaag zijn gemeten inclusief de toenmalige eindtest.</p>
-    <ul class="keuzes"><li><a href="../methoden/zelf-basis.html">Zonder finetuning</a> · één mail proberen</li><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a> · kort 35 s · volledig ± 13 min</li><li><a href="../methoden/zelf-laatste-lagen.html">Laatste vier blokken</a> · kort ± 1–3 min · volledig ± 46 min</li><li><a href="../methoden/zelf-adapterlagen.html">Extra adapterlagen</a> · kort ± 1–3 min · volledig ± 43 min</li><li><a href="../methoden/zelf-lora.html">LoRA</a> · kort ± 1–3 min · volledig ± 59 min</li><li><a href="../methoden/zelf-bitfit.html">BitFit</a> · kort ± 1–3 min · volledig ± 82 min</li><li><a href="../methoden/zelf-qlora.html">QLoRA</a> · kort ± 2–4 min · volledig ± 74 min</li><li><a href="../methoden/zelf-volledig.html">Hele model</a> · kort ± 2–4 min · volledig ± 111 min</li></ul></section>
+    <p>Kopieer bij de gekozen methode het script en start het menu. Kies 1 om een mail in te voeren. Bij de trainingsmethoden start je met 2 de korte training en probeer je met 4 dezelfde mail opnieuw. De tijden zijn schattingen voor de laptop uit het artikel. De 35 seconden voor de classificatielaag zijn gemeten inclusief de toenmalige eindtest.</p>
+    <ul class="keuzes"><li><a href="../methoden/zelf-basis.html">Qwen zonder finetuning proberen</a></li><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a> · kort 35 s · volledig ± 13 min</li><li><a href="../methoden/zelf-laatste-lagen.html">Laatste vier blokken</a> · kort ± 1–3 min · volledig ± 46 min</li><li><a href="../methoden/zelf-adapterlagen.html">Extra adapterlagen</a> · kort ± 1–3 min · volledig ± 43 min</li><li><a href="../methoden/zelf-lora.html">LoRA</a> · kort ± 1–3 min · volledig ± 59 min</li><li><a href="../methoden/zelf-bitfit.html">BitFit</a> · kort ± 1–3 min · volledig ± 82 min</li><li><a href="../methoden/zelf-qlora.html">QLoRA</a> · kort ± 2–4 min · volledig ± 74 min</li><li><a href="../methoden/zelf-volledig.html">Hele model</a> · kort ± 2–4 min · volledig ± 111 min</li></ul></section>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
 <script src="../kopieer.js" defer></script>
