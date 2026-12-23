@@ -52,3 +52,24 @@ caffeinate -i .venv/bin/python -u prompt_zeven_run.py ./basis
 Hervatten kan met dezelfde laatste opdracht. Het hoofdproces gebruikt hetzelfde slot als de vorige reeks en start één proef per keer. Bij onderbreking van een training bewaren we het afgebroken werk apart en begint die training opnieuw. Vóór F1 worden de instellingen en de bestandscontroles van de adapters en de twee datasets vastgelegd in `proef/prompt-zeven/vast.json`. Voor de metingen op 1.000 mails is `proef/prompt-zeven/duizend/voortgang.json` leidend.
 
 Werk de lokale pagina’s na elke meting bij met `.venv/bin/python publiceer_prompt_zeven.py` en vanaf de eerste trainingscontrole met `.venv/bin/python blog_lora.py`. Controleer na het pushen van de HTML met `.venv/bin/python controleer_prompt_zeven.py` of de gepubliceerde inhoud overeenkomt met de lokale commit.
+
+## Alle methoden op 1.000 validatie- en 1.000 eindtestmails
+
+De [wachtrij met twaalf proeven](https://robbertvdzon.github.io/reparatiedienst-ai/methoden/) begint met een nulmeting. Daarna volgen tien trainingen en een classificatielaag op de beste versie van het volledig gefinetunede model. Qwen2.5 0,5B Instruct krijgt de instructie uit het artikel. De trainingssoftware verwerkt dezelfde 20.000 mails in batches van acht. Stap 0 en elke volgende controle na 100 stappen gebruiken de volledige validatieset uit `docs/qwen/data/duizend`.
+
+Start vanuit de projectmap met de lokale MLX-omgeving en een pad naar de oorspronkelijke Qwen-gewichten. Op de Mac voorkomt `caffeinate` sluimeren door inactiviteit.
+
+```sh
+.venv/bin/python -m unittest test_reeks_duizend
+caffeinate -i .venv/bin/python -u reeks_duizend.py ./basis
+```
+
+Dezelfde opdracht hervat de wachtrij. Een exclusief slot voorkomt twee gelijktijdige trainingen. Het script slaat voltooide proeven over. Een onderbroken training bewaart het apart en begint dan vanaf stap nul. Na een voltooide training laadt het script de bewaarde versie in een apart proces en controleert het of de validatie dezelfde score oplevert. Daarna volgt de eindtest. De eindtest is dezelfde als in de eerdere LoRA-proef.
+
+In `proef/reeks-duizend` staan de instellingen en bestandscontroles in `vast.json`, de actuele fase in `actief.json` en per methode de trainingscurve, de bewaarde gewichten en de uitslag per mail. Het overzicht gebruikt alleen geverifieerde eindtests voor de ranglijst. De grafiek in het artikel verschijnt vanaf twee afgeronde metingen. De scores van de oorspronkelijke LoRA-proef blijven apart zichtbaar.
+
+```sh
+.venv/bin/python publiceer_reeks.py
+```
+
+Controleer na de push van de gegenereerde pagina’s de inhoud op GitHub Pages met `.venv/bin/python controleer_reeks.py`.

@@ -1,7 +1,5 @@
 """Publiceer alleen gecontroleerde resultaten van de seriële vergelijking."""
 from datetime import datetime
-import json
-from pathlib import Path
 from zoneinfo import ZoneInfo
 from html import escape
 
@@ -62,6 +60,11 @@ def stand():
         v=controleer(pad,'validatie',valid,vast)
         e=controleer(pad,'eindtest',eind,vast)
         if v:
+            selectie=lees(pad/'selectie.json')
+            assert selectie['methode']==key and selectie['instellingen']==vingerafdruk(W/'vast.json')
+            assert selectie['stap']==(0 if key=='basis' else beste['stap'])
+            if key==COMBI:
+                assert selectie['basisgewichten']==lees(W/'volledig/selectie.json')['gewichten']
             assert key=='basis' or (training and v['goed']==beste['goed'])
         if e:
             assert v and lees(pad/'selectie.json')['validatie']==v['goed']
@@ -113,6 +116,8 @@ def detail(key,r):
         tekst+='<p>We laden de beste versie van het volledig gefinetunede model en trainen daarop alleen de classificatielaag. De vermelde tijd en stappen zijn die van de extra training.</p>'
     if key=='basis':
         tekst+='<p>Bij de nulmeting blijven alle gewichten gelijk. Qwen kiest bij elke mail één van de zeven afdelingen.</p>'
+    elif r['status'].startswith('Kenmerken'):
+        tekst+='<p>Qwen leest eerst de trainingsmails. Van elke mail bewaren we twee rijen getallen uit het laatste blok. Daarmee leert de classificatielaag om tussen zeven afdelingen te kiezen. De grafiek begint zodra die getallen klaarstaan.</p>'
     elif not r['curve']:
         tekst+=f"<p>Geschatte trainingstijd {r['minuten']} minuten. Na de eerste controle verschijnt de validatiescore hier.</p>"
     e=r['eind']
@@ -130,7 +135,7 @@ def detail(key,r):
         b=r['beste']
         stap=curve[-1]['stap']
         tekst+=f'''<section class="chapter"><h2>Validatie tijdens de training</h2>
-        <p>Beste versie bij stap {aantal(b['stap'])} met {b['goed']} van de 1.000 mails goed ({pct(b['goed'])}). Uitgevoerd tot stap {aantal(stap)}. Dat is {getal(stap/2500)} van een ronde van 20.000 mails.</p>'''
+        <p>Beste versie bij stap {aantal(b['stap'])} met {b['goed']} van de 1.000 mails goed ({pct(b['goed'])}). Uitgevoerd tot stap {aantal(stap)}. Dat komt overeen met {getal(stap/2500)} trainingsrondes van 20.000 mails.</p>'''
         if r['training']:
             tekst+=f"<p>De training duurde {duur(r['training']['seconden'])}. We hebben de versie van stap {aantal(b['stap'])} bewaard.</p>"
         rijen=[[aantal(p['stap']),str(p['goed']),str(1000-p['goed']),pct(p['goed']),
@@ -158,7 +163,10 @@ def overzicht(actief,metingen):
     <table style="font-size:.84rem"><thead><tr><th scope="col">Methode</th><th scope="col">Voortgang</th><th scope="col">Geschat</th><th scope="col">Training</th><th scope="col">Beste stap</th><th scope="col">Validatie</th><th scope="col">Goed</th><th scope="col">Fout</th><th scope="col">Eindtest</th></tr></thead><tbody>''']
     for k,r in metingen.items():
         e,t,b=r['eind'],r['training'],r['beste']
-        waarden=[r['status'],str(r['minuten'])+' min' if r['minuten'] else '—',duur(t['seconden']) if t else '—',
+        voortgang=r['status']
+        if t and e:
+            voortgang='Klaar · '+aantal(t['uitgevoerde_stappen'])+' stappen'
+        waarden=[voortgang,str(r['minuten'])+' min' if r['minuten'] else '—',duur(t['seconden']) if t else '—',
                  aantal(b['stap']) if b else '—',pct(r['score']) if r['score'] is not None else '—',
                  str(e['goed']) if e else '—',str(e['fout']) if e else '—',pct(e['goed']) if e else '—']
         bg=' style="background:#edf3ed"' if k==nu and not e else ''
@@ -174,6 +182,45 @@ def overzicht(actief,metingen):
     return '\n'.join(delen)
 
 
+def ranglijst(metingen):
+    # Alleen afgeronde eindtests. Elke balk gebruikt dezelfde schaal van 0 tot 1.000.
+    klaar=[(k,d) for k,d in metingen.items() if d['eind']]
+    klaar.sort(key=lambda t:-t[1]['eind']['goed'])
+    if len(klaar)<2:
+        return ''
+    titel='Eindresultaten' if len(klaar)==len(REEKS) else 'Tussenstand van de eindtests'
+    delen=[f'<h3>{titel}</h3><p>Elke balk toont hoeveel van de 1.000 eindtestmails meteen bij de juiste afdeling terechtkwamen. Elke proef telt pas mee als de eindtest is afgerond.</p>']
+    for k,d in klaar:
+        n=d['eind']['goed']
+        kleur='#b64022' if k=='basis' else '#00675e'
+        delen.append(f"""<div style="margin:1rem 0">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:.5em">
+            <a href="methoden/reeks-{k}.html">{d['naam']}</a>
+            <strong style="font-variant-numeric:tabular-nums;white-space:nowrap">{n} · {pct(n)}</strong>
+          </div>
+          <div aria-hidden="true" style="height:10px;background:#dfe8e1;border-radius:4px;margin-top:.35rem"><div style="height:100%;border-radius:4px;background:{kleur};width:{n/10:.1f}%"></div></div></div>""")
+    delen.append('<p>Dit zijn resultaten op synthetische mails. We hebben de eindtest uit de eerdere LoRA-proef hergebruikt. Een klein verschil tussen twee methoden kan op een andere set mails anders uitvallen.</p>')
+    return '\n'.join(delen)
+
+
+def blog(metingen):
+    artikel=DOCS.parent/'index.html'
+    html=artikel.read_text()
+    kop='      <section id="vergelijking" class="chapter">'
+    assert html.count(kop)==1
+    links,deel=html.split(kop)
+    midden,rechts=deel.split('</section>',1)
+    if BEGIN not in midden:
+        marker='        <p><a href="methoden/">Bekijk de voortgang en de resultaten per methode'
+        assert midden.count(marker)==1
+        midden=midden.replace(marker,BEGIN+EINDE+'\n'+marker)
+    assert midden.count(BEGIN)==midden.count(EINDE)==1
+    midden=midden.split(BEGIN)[0]+BEGIN+ranglijst(metingen)+EINDE+midden.split(EINDE)[1]
+    if all(r['eind'] for r in metingen.values()):
+        midden=midden.replace('Bekijk de voortgang en de resultaten per methode','Bekijk alle metingen per methode')
+    schrijf(artikel,links+kop+midden+'</section>'+rechts)
+
+
 def publiceer():
     actief,metingen=stand()
     for key,r in metingen.items():
@@ -186,6 +233,7 @@ def publiceer():
         html=html.replace('<h1>Qwen vóór en na finetuning</h1>','<h2>Eerdere reeks met LoRA</h2>',1)
     assert html.count(BEGIN)==html.count(EINDE)==1
     schrijf(index,html.split(BEGIN)[0]+BEGIN+'\n'+overzicht(actief,metingen)+'\n'+EINDE+html.split(EINDE)[1])
+    blog(metingen)
     print(actief)
     print({k:r['eind']['goed'] for k,r in metingen.items() if r['eind']})
 
