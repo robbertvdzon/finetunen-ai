@@ -73,6 +73,9 @@ def stand():
             status='Klaar'
         elif (W/f'{key}.fout').exists() and actief.get('methode')!=key:
             status='Onderbroken'
+            if (key=='volledig' and actief.get('methode')=='qlora'
+                    and (W/'herstel_reeks_duizend.py').exists()):
+                status='Herstart na QLoRA'
         elif actief.get('methode')==key:
             status=actief['fase']
             if status=='Kenmerken berekenen':
