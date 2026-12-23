@@ -119,14 +119,13 @@ Kies het juiste trefwoord uit de lijst.</code></pre></div>
       <section id="training" class="chapter">
         <h2>Hoe hebben we het e-mailfilter getraind?</h2>
         <p>We hebben alle zeven aanpakken uit het schema afzonderlijk uitgeprobeerd. Elke keer begonnen we met dezelfde versie van Qwen, dezelfde instructie en dezelfde mails. Zo konden we elke aanpak vergelijken met het filter dat de reparatiedienst al gebruikte.</p>
-        <p>Neem een mail als ‘De monteur komt dinsdag. Kan dat ook donderdag?’ De klant wil een bestaande afspraak verzetten. De juiste afdeling is dus Planning. Tijdens de training is dat antwoord al bekend. De trainingssoftware berekent hoe ver de voorspelling ernaast zit en past na elke groep van acht mails de trainbare gewichten aan.</p>
+        <p>Neem een mail als ‘De monteur komt dinsdag. Kan dat ook donderdag?’ De klant wil een bestaande afspraak verzetten. De juiste afdeling is dus Planning. Tijdens de training is dat antwoord al bekend. Daardoor kan de trainingssoftware berekenen hoe ver de voorspelling ernaast zit.</p>
         <h3>Wat verschilt er per aanpak?</h3>
         <p>Bij zes van de zeven aanpakken trainen we Qwen om bij deze mail het woord <code>planning</code> te voorspellen. Soms passen we daarvoor alle gewichten aan, soms alleen die in de laatste vier blokken. Bij LoRA blijven de oorspronkelijke gewichten gelijk en trainen we kleine extra matrices.</p>
         <p>Bij de zevende aanpak verwerkt Qwen de mail zoals altijd. Alleen een aparte <strong>classificatielaag</strong> leert om uit de berekeningen van Qwen direct de juiste afdeling te kiezen.</p>
-        <h3 id="datasets">Waarom drie bestanden met mails?</h3>
-        <p>De mails zijn synthetisch. Er zitten onder meer tikfouten, korte vragen en doorgestuurde berichten tussen. Voor elke mail ligt vooraf vast welke afdeling hem moet krijgen.</p>
+        <p id="datasets">De testdata bestaat uit synthetische mailtjes. Er zitten onder meer tikfouten, korte vragen en doorgestuurde berichten tussen. Voor elke mail ligt vooraf vast welke afdeling hem moet krijgen. Bij alle zeven aanpakken gebruiken we dezelfde drie sets.</p>
         <div class="data-grid">
-          <div><strong>20.000 trainingsmails</strong><p>Met deze voorbeelden passen we de gewichten aan. Na 2.500 stappen van acht mails is de hele set één keer aan bod gekomen.</p></div>
+          <div><strong>20.000 trainingsmails</strong><p>In deze proef verwerkt de software steeds acht mails tegelijk. Op basis van de gezamenlijke foutscore past de software de gewichten één keer aan. Dat is één trainingsstap. Een volledige ronde door alle mails duurt dus 20.000 ÷ 8 = 2.500 stappen.</p></div>
           <div><strong>1.000 validatiemails</strong><p>Vóór de training en daarna elke 100 stappen tellen we hoeveel mails bij de juiste afdeling terechtkomen. We bewaren de versie met de hoogste score.</p></div>
           <div><strong>1.000 eindtestmails</strong><p>Met deze mails vergelijken we de gekozen versie van elke aanpak met het oorspronkelijke filter. Deze mails tellen niet mee bij het trainen of bij de keuze van de beste trainingsstap.</p></div>
         </div>
