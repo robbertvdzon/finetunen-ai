@@ -2,6 +2,7 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from html import escape
+from xml.etree import ElementTree
 
 from collections import Counter
 from handleiding_reeks import document, link, doe_het_zelf, LOKAAL
@@ -107,12 +108,41 @@ def grafiek(curve,beste):
     <figcaption>De stip markeert de eerste stap met de hoogste score op de 1.000 validatiemails.</figcaption></figure>'''
 
 
+def routeschema(k):
+    from visualiseer_finetuning import PLAATS
+
+    pad = f'../assets/qwen-route-{k}.svg'
+    svg = ElementTree.parse(DOCS / pad).getroot()
+    alt = escape(svg.findtext('{*}desc'))
+    _, _, titel, uitleg = PLAATS[k]
+    uitleg = escape(uitleg)
+    if k == 'basis':
+        uitleg = 'De instructie koppelt ieder trefwoord aan een taak. De gewichten van Qwen blijven vast.'
+    elif k == 'classificatielaag':
+        uitleg = ('De gewone taaluitgang blijft intact. Voor deze taak slaan we die over. '
+                  'De nieuwe laag berekent direct een score per afdeling.')
+    elif k in ('lora', 'qlora'):
+        titel = 'Kun je ook alle 24 blokken gebruiken?'
+        uitleg = ('Ja. De <code>4</code> in <code>linear_to_lora_layers(q, 4, …)</code> geeft aan hoeveel '
+                  'blokken een adapter krijgen, vanaf het einde geteld. In deze proef zijn dat de blokken '
+                  '21 tot en met 24. Met zeven grote matrices per blok trainen we 28 paren kleine matrices. '
+                  'Bij alle 24 blokken zouden dat 168 paren zijn.')
+    return f'''<figure class="formula-figure">
+      <div class="matrix-afbeelding" role="region" aria-label="De route van de voorbeeldmail door Qwen" tabindex="0">
+        <img src="{pad}" width="{svg.attrib['width']}" height="{svg.attrib['height']}" alt="{alt}">
+      </div>
+      <figcaption><span class="matrix-schuifhint">Schuif het schema opzij om de hele route te zien. </span>
+        <a href="../#modelkeuze">Prompt en afdelingstabel</a> · <a href="../#qwen">Hoe werkt een blok?</a>
+      </figcaption>
+    </figure>
+    <p><strong>{escape(titel)}</strong><br>{uitleg}</p>'''
+
+
 def techniek(k):
-    from visualiseer_finetuning import LES, diagram, gewichtsuitsnede, route
+    from visualiseer_finetuning import LES, diagram, gewichtsuitsnede
     from exporteer_finetuning import BRONNEN
     from handleiding_reeks import KOP
-    plek=route(k,zeven=True).replace('testplan-inlichtingen.html','../#modelkeuze')
-    plek=plek.replace('op het voorspellen van de goede letter','op het voorspellen van het juiste antwoordwoord')
+    plek=routeschema(k)
     if k==KOP:
         kop='Hoe kiest de classificatielaag een afdeling?'
         alinea=[]

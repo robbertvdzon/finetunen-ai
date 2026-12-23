@@ -7,11 +7,20 @@ import unittest
 from urllib.parse import urlsplit
 
 from handleiding_reeks import KOP, LOKAAL, REEKS, link
+from publiceer_reeks import routeschema
 
 DOCS = Path(__file__).parent / 'docs'
 
 
 class Blog(unittest.TestCase):
+    def test_routeschemas(self):
+        for k in REEKS:
+            with self.subTest(methode=k):
+                html = (DOCS/f'methoden/reeks-{k}.html').read_text()
+                self.assertIn(routeschema(k), html)
+                self.assertEqual(html.count(f'src="../assets/qwen-route-{k}.svg"'), 1)
+                self.assertNotIn('class="route-stappen', html)
+
     def test_paginas(self):
         for p in [DOCS/'index.html', DOCS/'methoden/index.html',
                   *(DOCS/link(k) for k in REEKS),

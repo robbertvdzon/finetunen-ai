@@ -17,6 +17,7 @@ def controleer():
     bestanden=['methoden/index.html', 'methoden/archief.html', 'index.html', *(f'methoden/reeks-{key}.html' for key in REEKS)]
     bestanden.extend(link(k) for k in REEKS)
     bestanden.extend(['kopieer.js','qwen/artikel.css','assets/qwen-route-zeven.svg'])
+    bestanden.extend(f'assets/qwen-route-{key}.svg' for key in REEKS)
     for pad in bestanden:
         inhoud=git('show',rev+':docs/'+pad)
         assert inhoud==(ROOT/'docs'/pad).read_bytes()

@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="550" viewBox="0 0 1180 550" role="img" aria-labelledby="t d" lang="nl">
+  <title id="t">LoRA</title>
+  <desc id="d">“Kan mijn afspraak naar maandag?” hoort bij Planning. In de laatste vier blokken krijgt elke grote matrix een eigen paar trainbare matrices A en B.</desc>
+  <style>
+    text{font-family:system-ui,sans-serif;fill:#132e33;font-size:19px}
+    .h{font-weight:730;font-size:23px;letter-spacing:-.6px}
+    .label{font-weight:670;font-size:18px}
+    .sm{font-size:16px;font-weight:650}
+    .num{font-size:13px;font-weight:610;fill:white;font-variant-numeric:tabular-nums}
+    .quote{font-size:23px;letter-spacing:-.45px;font-family:Georgia,serif}
+    .bl{fill:#215477}
+    .gr{fill:#00675e}
+    .detail{font-size:18px}
+    .sub{font-size:17px;font-weight:550}
+    .med{font-size:20px;letter-spacing:-.3px;font-weight:700}
+  </style>
+  <defs>
+    <linearGradient id="tint" x2="0" y2="1">
+      <stop stop-color="#b9e1d4" />
+      <stop offset="1" stop-color="#eef7f1" />
+    </linearGradient>
+    <filter id="shade" x="-35%" y="-35%" width="180%" height="190%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#153937" flood-opacity=".07" />
+    </filter>
+  </defs>
+  <rect x="1" y="1" width="1178" height="548" rx="18" fill="#fffdf8" stroke="#cbd7d1" />
+  <g transform="translate(0 0)">
+    <rect x="26" y="31" width="225" height="147" rx="13" fill="#fff" stroke="#c8d7d0" filter="url(#shade)" />
+    <rect x="45" y="55" width="23" height="16" rx="3" fill="none" stroke="#132e33" stroke-width="1.8" />
+    <path d="M46 56L56.5 64 67 56" stroke="#132e33" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="77" y="69" class="label" text-anchor="start">Instructie + mail</text>
+    <text x="44" y="115" class="quote" text-anchor="start">“Kan mijn afspraak</text>
+    <text x="44" y="144" class="quote" text-anchor="start">naar maandag?”</text>
+    <path d="M262 103h23m-9 -9l9 9 -9 9" stroke="#132e33" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="551" y="51" class="h" text-anchor="middle">Qwen · 24 transformerblokken</text>
+    <rect x="297" y="72" width="510" height="62" rx="9" fill="#e5eff6" stroke="none" />
+    <rect x="303" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="311.9" y="107" class="num" text-anchor="middle">1</text>
+    <rect x="323.1" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="332" y="107" class="num" text-anchor="middle">2</text>
+    <rect x="343.2" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="352.09999999999997" y="107" class="num" text-anchor="middle">3</text>
+    <rect x="363.3" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="372.2" y="107" class="num" text-anchor="middle">4</text>
+    <rect x="383.4" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="392.29999999999995" y="107" class="num" text-anchor="middle">5</text>
+    <rect x="403.5" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="412.4" y="107" class="num" text-anchor="middle">6</text>
+    <rect x="423.6" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="432.5" y="107" class="num" text-anchor="middle">7</text>
+    <rect x="443.70000000000005" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="452.6" y="107" class="num" text-anchor="middle">8</text>
+    <rect x="463.8" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="472.7" y="107" class="num" text-anchor="middle">9</text>
+    <rect x="483.9" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="492.79999999999995" y="107" class="num" text-anchor="middle">10</text>
+    <rect x="504" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="512.9" y="107" class="num" text-anchor="middle">11</text>
+    <rect x="524.1" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="533" y="107" class="num" text-anchor="middle">12</text>
+    <rect x="544.2" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="553.1" y="107" class="num" text-anchor="middle">13</text>
+    <rect x="564.3" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="573.1999999999999" y="107" class="num" text-anchor="middle">14</text>
+    <rect x="584.4000000000001" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="593.3000000000001" y="107" class="num" text-anchor="middle">15</text>
+    <rect x="604.5" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="613.4" y="107" class="num" text-anchor="middle">16</text>
+    <rect x="624.6" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="633.5" y="107" class="num" text-anchor="middle">17</text>
+    <rect x="644.7" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="653.6" y="107" class="num" text-anchor="middle">18</text>
+    <rect x="664.8" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="673.6999999999999" y="107" class="num" text-anchor="middle">19</text>
+    <rect x="684.9000000000001" y="78" width="17.8" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="693.8000000000001" y="107" class="num" text-anchor="middle">20</text>
+    <rect x="707" y="78" width="21.8" height="39" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="717.9" y="102" class="num" text-anchor="middle">21</text>
+    <rect x="707" y="119.5" width="21.8" height="8.5" rx="2.7" fill="#00675e" stroke="none" />
+    <rect x="731.1" y="78" width="21.8" height="39" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="742" y="102" class="num" text-anchor="middle">22</text>
+    <rect x="731.1" y="119.5" width="21.8" height="8.5" rx="2.7" fill="#00675e" stroke="none" />
+    <rect x="755.2" y="78" width="21.8" height="39" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="766.1" y="102" class="num" text-anchor="middle">23</text>
+    <rect x="755.2" y="119.5" width="21.8" height="8.5" rx="2.7" fill="#00675e" stroke="none" />
+    <rect x="779.3" y="78" width="21.8" height="39" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="790.1999999999999" y="102" class="num" text-anchor="middle">24</text>
+    <rect x="779.3" y="119.5" width="21.8" height="8.5" rx="2.7" fill="#00675e" stroke="none" />
+    <g transform="translate(342 147) scale(0.86)">
+      <path d="M5 10V7a5 5 0 0 1 10 0V10M4 10H16Q19 10 19 13V19Q19 22 16 22H4Q1 22 1 19V13Q1 10 4 10M10 15V17" stroke="#215477" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="368" y="163" class="label bl" text-anchor="start">Basis blijft vast</text>
+    <g transform="translate(551 147) scale(0.86)">
+      <path d="M2 21l5-1 14-14-4-4L3 16Z M14 5l4 4" stroke="#00675e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="577" y="163" class="label gr" text-anchor="start">LoRA in blok 21 t/m 24</text>
+  </g>
+  <path d="M818 103h23m-9 -9l9 9 -9 9" stroke="#132e33" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="853" y="31" width="157" height="147" rx="13" fill="#edf5fa" stroke="#b4cfe4" />
+  <g transform="translate(921 47) scale(1)">
+    <path d="M5 10V7a5 5 0 0 1 10 0V10M4 10H16Q19 10 19 13V19Q19 22 16 22H4Q1 22 1 19V13Q1 10 4 10M10 15V17" stroke="#215477" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="931" y="95" class="label bl" text-anchor="middle">Taaluitgang</text>
+  <path d="M872 108H991" stroke="#b4cfe4" stroke-width="1.15" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="931" y="133" class="sub bl" text-anchor="middle">Keuze uit 7</text>
+  <text x="931" y="155" class="sub bl" text-anchor="middle">antwoordtokens</text>
+  <path d="M1022 103h23m-9 -9l9 9 -9 9" stroke="#132e33" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <g transform="translate(1090 50) scale(1.38)">
+    <path d="M4 4H20Q23 4 23 7V20Q23 23 20 23H4Q1 23 1 20V7Q1 4 4 4 M7 1V7 M17 1V7 M1 10H23M8 16l3 3 6-6" stroke="#132e33" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="1107" y="109" class="sm" text-anchor="middle">Gewenst</text>
+  <text x="1107" y="139" class="h" text-anchor="middle">Planning</text>
+  <path d="M705 188H807L1134 234H46Z" stroke="none" stroke-width="0" fill="url(#tint)" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46 234L705 188H807L1134 234" stroke="#6aaa98" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5" />
+  <path d="M705 181V188H807V181" stroke="#00675e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="26" y="234" width="1128" height="289" rx="15" fill="#edf6f1" stroke="#a7ccbc" />
+  <g transform="translate(49 252) scale(1)">
+    <path d="M18 10a8 8 0 1 1-16 0a8 8 0 1 1 16 0 M16 16l7 7 M6.5 10h7 M10 6.5v7" stroke="#00675e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="85" y="272" class="h gr" text-anchor="start">LoRA naast elke grote matrix in blok 21 t/m 24</text>
+  <text x="1127" y="270" class="sm gr" text-anchor="end">7 matrices per blok × 4 blokken</text>
+  <rect x="48" y="348" width="155" height="72" rx="11" fill="#ffffff" stroke="#c9dbd8" />
+  <text x="125" y="379" class="label" text-anchor="middle">Dezelfde</text>
+  <text x="125" y="401" class="label" text-anchor="middle">invoer</text>
+  <path d="M203 384H233" stroke="#132e33" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M233 384V343Q233 332 244 332H263m-7 -7 7 7-7 7" stroke="#215477" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M233 384V421Q233 432 244 432H263m-7 -7 7 7-7 7" stroke="#00675e" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="228.3" y="379.3" width="9.4" height="9.4" rx="4.7" fill="#132e33" stroke="none" />
+  <rect x="274" y="292" width="592" height="80" rx="11" fill="#f1f7fc" stroke="#b8d5ea" />
+  <rect x="294" y="302" width="10" height="10" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="306.5" y="302" width="10" height="10" rx="1.8" fill="#7aaaca" stroke="none" />
+  <rect x="319" y="302" width="10" height="10" rx="1.8" fill="#c1d9e8" stroke="none" />
+  <rect x="331.5" y="302" width="10" height="10" rx="1.8" fill="#a6c6df" stroke="none" />
+  <rect x="344" y="302" width="10" height="10" rx="1.8" fill="#92b7d2" stroke="none" />
+  <rect x="294" y="314.5" width="10" height="10" rx="1.8" fill="#dce9f4" stroke="none" />
+  <rect x="306.5" y="314.5" width="10" height="10" rx="1.8" fill="#407ba7" stroke="none" />
+  <rect x="319" y="314.5" width="10" height="10" rx="1.8" fill="#5e91b6" stroke="none" />
+  <rect x="331.5" y="314.5" width="10" height="10" rx="1.8" fill="#24587e" stroke="none" />
+  <rect x="344" y="314.5" width="10" height="10" rx="1.8" fill="#7aaaca" stroke="none" />
+  <rect x="294" y="327" width="10" height="10" rx="1.8" fill="#70a0c3" stroke="none" />
+  <rect x="306.5" y="327" width="10" height="10" rx="1.8" fill="#a6c6df" stroke="none" />
+  <rect x="319" y="327" width="10" height="10" rx="1.8" fill="#c1d9e8" stroke="none" />
+  <rect x="331.5" y="327" width="10" height="10" rx="1.8" fill="#92b7d2" stroke="none" />
+  <rect x="344" y="327" width="10" height="10" rx="1.8" fill="#dce9f4" stroke="none" />
+  <rect x="294" y="339.5" width="10" height="10" rx="1.8" fill="#407ba7" stroke="none" />
+  <rect x="306.5" y="339.5" width="10" height="10" rx="1.8" fill="#92b7d2" stroke="none" />
+  <rect x="319" y="339.5" width="10" height="10" rx="1.8" fill="#7aaaca" stroke="none" />
+  <rect x="331.5" y="339.5" width="10" height="10" rx="1.8" fill="#a6c6df" stroke="none" />
+  <rect x="344" y="339.5" width="10" height="10" rx="1.8" fill="#5f96ba" stroke="none" />
+  <rect x="294" y="352" width="10" height="10" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="306.5" y="352" width="10" height="10" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="319" y="352" width="10" height="10" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="331.5" y="352" width="10" height="10" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="344" y="352" width="10" height="10" rx="1.8" fill="#24587e" stroke="none" />
+  <text x="373" y="325" class="med bl" text-anchor="start">Vaste matrix W</text>
+  <text x="373" y="352" class="detail bl" text-anchor="start">De bestaande gewichten blijven gelijk.</text>
+  <g transform="translate(823 321) scale(0.86)">
+    <path d="M5 10V7a5 5 0 0 1 10 0V10M4 10H16Q19 10 19 13V19Q19 22 16 22H4Q1 22 1 19V13Q1 10 4 10M10 15V17" stroke="#215477" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <rect x="274" y="393" width="592" height="80" rx="11" fill="#fff" stroke="#add5c4" />
+  <rect x="293" y="421" width="10" height="10" rx="1.8" fill="#359d8e" stroke="none" />
+  <rect x="305" y="421" width="10" height="10" rx="1.8" fill="#66ad9e" stroke="none" />
+  <rect x="317" y="421" width="10" height="10" rx="1.8" fill="#b2e1d7" stroke="none" />
+  <rect x="329" y="421" width="10" height="10" rx="1.8" fill="#a1d6c9" stroke="none" />
+  <rect x="341" y="421" width="10" height="10" rx="1.8" fill="#78bdb0" stroke="none" />
+  <rect x="293" y="433" width="10" height="10" rx="1.8" fill="#c3e6dc" stroke="none" />
+  <rect x="305" y="433" width="10" height="10" rx="1.8" fill="#218779" stroke="none" />
+  <rect x="317" y="433" width="10" height="10" rx="1.8" fill="#6fbcae" stroke="none" />
+  <rect x="329" y="433" width="10" height="10" rx="1.8" fill="#0b695f" stroke="none" />
+  <rect x="341" y="433" width="10" height="10" rx="1.8" fill="#66ad9e" stroke="none" />
+  <text x="365" y="440" class="label gr" text-anchor="start">Matrix A</text>
+  <path d="M445 433H474m-8 -8l8 8-8 8" stroke="#00675e" stroke-width="2.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="553" y="439" class="sm gr" text-anchor="middle">8 tussenwaarden</text>
+  <path d="M629 433H657m-8 -8l8 8-8 8" stroke="#00675e" stroke-width="2.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="670" y="404" width="10" height="10" rx="1.8" fill="#359d8e" stroke="none" />
+  <rect x="682" y="404" width="10" height="10" rx="1.8" fill="#66ad9e" stroke="none" />
+  <rect x="670" y="416" width="10" height="10" rx="1.8" fill="#c3e6dc" stroke="none" />
+  <rect x="682" y="416" width="10" height="10" rx="1.8" fill="#218779" stroke="none" />
+  <rect x="670" y="428" width="10" height="10" rx="1.8" fill="#269684" stroke="none" />
+  <rect x="682" y="428" width="10" height="10" rx="1.8" fill="#a1d6c9" stroke="none" />
+  <rect x="670" y="440" width="10" height="10" rx="1.8" fill="#218779" stroke="none" />
+  <rect x="682" y="440" width="10" height="10" rx="1.8" fill="#78bdb0" stroke="none" />
+  <rect x="670" y="452" width="10" height="10" rx="1.8" fill="#359d8e" stroke="none" />
+  <rect x="682" y="452" width="10" height="10" rx="1.8" fill="#359d8e" stroke="none" />
+  <text x="703" y="440" class="label gr" text-anchor="start">Matrix B</text>
+  <rect x="791" y="414" width="60" height="37" rx="8" fill="#daefe5" stroke="none" />
+  <text x="821" y="439" class="label gr" text-anchor="middle">× 20</text>
+  <path d="M866 332H894Q906 332 906 344V358m-7 -7 7 7 7-7" stroke="#215477" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M866 433H894Q906 433 906 421V410m-7 7 7-7 7 7" stroke="#00675e" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="885.5" y="363.5" width="41" height="41" rx="20.5" fill="#00675e" stroke="none" />
+  <rect x="887" y="365" width="38" height="38" rx="19" fill="#fff" stroke="none" />
+  <path d="M898 384h16m-8 -8v16" stroke="#00675e" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M927 384H962m-8 -8l8 8-8 8" stroke="#132e33" stroke-width="2.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="973" y="348" width="159" height="72" rx="11" fill="#fff" stroke="#c8d8d2" />
+  <text x="1052" y="379" class="label" text-anchor="middle">Aangepaste</text>
+  <text x="1052" y="401" class="label" text-anchor="middle">uitkomst</text>
+  <g transform="translate(52 486) scale(0.86)">
+    <path d="M2 21l5-1 14-14-4-4L3 16Z M14 5l4 4" stroke="#00675e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="82" y="502" class="label gr" text-anchor="start">Alleen A en B leren de correctie. Elke grote matrix in de laatste vier blokken krijgt een eigen paar.</text>
+</svg>

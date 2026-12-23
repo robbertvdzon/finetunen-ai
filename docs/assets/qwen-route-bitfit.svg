@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="505" viewBox="0 0 1180 505" role="img" aria-labelledby="t d" lang="nl">
+  <title id="t">BitFit</title>
+  <desc id="d">“Kan mijn afspraak naar maandag?” hoort bij Planning. In alle 24 blokken veranderen alleen de biaswaarden van drie matrices in attention.</desc>
+  <style>
+    text{font-family:system-ui,sans-serif;fill:#132e33;font-size:19px}
+    .h{font-weight:730;font-size:23px;letter-spacing:-.6px}
+    .label{font-weight:670;font-size:18px}
+    .sm{font-size:16px;font-weight:650}
+    .num{font-size:13px;font-weight:610;fill:white;font-variant-numeric:tabular-nums}
+    .quote{font-size:23px;letter-spacing:-.45px;font-family:Georgia,serif}
+    .bl{fill:#215477}
+    .gr{fill:#00675e}
+    .detail{font-size:18px}
+    .sub{font-size:17px;font-weight:550}
+    .math{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums}
+    .med{font-size:20px;letter-spacing:-.3px;font-weight:700}
+  </style>
+  <defs>
+    <linearGradient id="tint" x2="0" y2="1">
+      <stop stop-color="#b9e1d4" />
+      <stop offset="1" stop-color="#eef7f1" />
+    </linearGradient>
+    <filter id="shade" x="-35%" y="-35%" width="180%" height="190%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#153937" flood-opacity=".07" />
+    </filter>
+  </defs>
+  <rect x="1" y="1" width="1178" height="503" rx="18" fill="#fffdf8" stroke="#cbd7d1" />
+  <g transform="translate(0 0)">
+    <rect x="26" y="31" width="225" height="147" rx="13" fill="#fff" stroke="#c8d7d0" filter="url(#shade)" />
+    <rect x="45" y="55" width="23" height="16" rx="3" fill="none" stroke="#132e33" stroke-width="1.8" />
+    <path d="M46 56L56.5 64 67 56" stroke="#132e33" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="77" y="69" class="label" text-anchor="start">Instructie + mail</text>
+    <text x="44" y="115" class="quote" text-anchor="start">“Kan mijn afspraak</text>
+    <text x="44" y="144" class="quote" text-anchor="start">naar maandag?”</text>
+    <path d="M262 103h23m-9 -9l9 9 -9 9" stroke="#132e33" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="551" y="51" class="h" text-anchor="middle">Qwen · 24 transformerblokken</text>
+    <rect x="297" y="72" width="510" height="62" rx="9" fill="#e5eff6" stroke="none" />
+    <rect x="303" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="312.275" y="102" class="num" text-anchor="middle">1</text>
+    <rect x="306.97499999999997" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="308.275" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="323.85" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="333.125" y="102" class="num" text-anchor="middle">2</text>
+    <rect x="327.825" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="329.125" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="344.7" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="353.97499999999997" y="102" class="num" text-anchor="middle">3</text>
+    <rect x="348.67499999999995" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="349.97499999999997" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="365.55" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="374.825" y="102" class="num" text-anchor="middle">4</text>
+    <rect x="369.525" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="370.825" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="386.4" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="395.67499999999995" y="102" class="num" text-anchor="middle">5</text>
+    <rect x="390.37499999999994" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="391.67499999999995" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="407.25" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="416.525" y="102" class="num" text-anchor="middle">6</text>
+    <rect x="411.22499999999997" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="412.525" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="428.1" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="437.375" y="102" class="num" text-anchor="middle">7</text>
+    <rect x="432.075" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="433.375" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="448.95000000000005" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="458.225" y="102" class="num" text-anchor="middle">8</text>
+    <rect x="452.925" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="454.225" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="469.8" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="479.075" y="102" class="num" text-anchor="middle">9</text>
+    <rect x="473.775" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="475.075" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="490.65" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="499.92499999999995" y="102" class="num" text-anchor="middle">10</text>
+    <rect x="494.62499999999994" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="495.92499999999995" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="511.5" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="520.775" y="102" class="num" text-anchor="middle">11</text>
+    <rect x="515.475" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="516.775" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="532.35" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="541.625" y="102" class="num" text-anchor="middle">12</text>
+    <rect x="536.325" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="537.625" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="553.2" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="562.475" y="102" class="num" text-anchor="middle">13</text>
+    <rect x="557.1750000000001" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="558.475" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="574.05" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="583.3249999999999" y="102" class="num" text-anchor="middle">14</text>
+    <rect x="578.025" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="579.3249999999999" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="594.9000000000001" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="604.1750000000001" y="102" class="num" text-anchor="middle">15</text>
+    <rect x="598.8750000000001" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="600.1750000000001" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="615.75" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="625.025" y="102" class="num" text-anchor="middle">16</text>
+    <rect x="619.725" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="621.025" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="636.6" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="645.875" y="102" class="num" text-anchor="middle">17</text>
+    <rect x="640.575" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="641.875" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="657.45" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="666.725" y="102" class="num" text-anchor="middle">18</text>
+    <rect x="661.4250000000001" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="662.725" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="678.3" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="687.5749999999999" y="102" class="num" text-anchor="middle">19</text>
+    <rect x="682.275" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="683.5749999999999" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="699.1500000000001" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="708.4250000000001" y="102" class="num" text-anchor="middle">20</text>
+    <rect x="703.1250000000001" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="704.4250000000001" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="720" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="729.275" y="102" class="num" text-anchor="middle">21</text>
+    <rect x="723.975" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="725.275" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="740.85" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="750.125" y="102" class="num" text-anchor="middle">22</text>
+    <rect x="744.825" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="746.125" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="761.7" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="770.975" y="102" class="num" text-anchor="middle">23</text>
+    <rect x="765.6750000000001" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="766.975" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <rect x="782.55" y="78" width="18.55" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="791.8249999999999" y="102" class="num" text-anchor="middle">24</text>
+    <rect x="786.525" y="111.7" width="10.6" height="10.6" rx="5.3" fill="#e1fbef" stroke="none" />
+    <rect x="787.8249999999999" y="113" width="8" height="8" rx="4" fill="#00675e" stroke="none" />
+    <g transform="translate(313 147) scale(0.86)">
+      <path d="M5 10V7a5 5 0 0 1 10 0V10M4 10H16Q19 10 19 13V19Q19 22 16 22H4Q1 22 1 19V13Q1 10 4 10M10 15V17" stroke="#215477" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="339" y="163" class="label bl" text-anchor="start">Matrices vast</text>
+    <g transform="translate(492 147) scale(0.86)">
+      <path d="M2 21l5-1 14-14-4-4L3 16Z M14 5l4 4" stroke="#00675e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="518" y="163" class="label gr" text-anchor="start">Alleen de biaswaarden trainen mee</text>
+  </g>
+  <path d="M818 103h23m-9 -9l9 9 -9 9" stroke="#132e33" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="853" y="31" width="157" height="147" rx="13" fill="#edf5fa" stroke="#b4cfe4" />
+  <g transform="translate(921 47) scale(1)">
+    <path d="M5 10V7a5 5 0 0 1 10 0V10M4 10H16Q19 10 19 13V19Q19 22 16 22H4Q1 22 1 19V13Q1 10 4 10M10 15V17" stroke="#215477" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="931" y="95" class="label bl" text-anchor="middle">Taaluitgang</text>
+  <path d="M872 108H991" stroke="#b4cfe4" stroke-width="1.15" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="931" y="133" class="sub bl" text-anchor="middle">Keuze uit 7</text>
+  <text x="931" y="155" class="sub bl" text-anchor="middle">antwoordtokens</text>
+  <path d="M1022 103h23m-9 -9l9 9 -9 9" stroke="#132e33" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <g transform="translate(1090 50) scale(1.38)">
+    <path d="M4 4H20Q23 4 23 7V20Q23 23 20 23H4Q1 23 1 20V7Q1 4 4 4 M7 1V7 M17 1V7 M1 10H23M8 16l3 3 6-6" stroke="#132e33" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="1107" y="109" class="sm" text-anchor="middle">Gewenst</text>
+  <text x="1107" y="139" class="h" text-anchor="middle">Planning</text>
+  <path d="M297 188H807L1134 234H46Z" stroke="none" stroke-width="0" fill="url(#tint)" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46 234L297 188H807L1134 234" stroke="#6aaa98" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5" />
+  <path d="M297 181V188H807V181" stroke="#00675e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="26" y="234" width="1128" height="244" rx="15" fill="#edf6f1" stroke="#a7ccbc" />
+  <g transform="translate(49 252) scale(1)">
+    <path d="M18 10a8 8 0 1 1-16 0a8 8 0 1 1 16 0 M16 16l7 7 M6.5 10h7 M10 6.5v7" stroke="#00675e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="85" y="272" class="h gr" text-anchor="start">BitFit in alle 24 blokken</text>
+  <text x="1126" y="270" class="sm gr" text-anchor="end">Rekenvoorbeeld met één bias</text>
+  <rect x="48" y="293" width="360" height="127" rx="11" fill="#edf5fb" stroke="#c2d9e8" />
+  <rect x="67" y="315" width="12" height="12" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="81.4" y="315" width="12" height="12" rx="1.8" fill="#7aaaca" stroke="none" />
+  <rect x="95.8" y="315" width="12" height="12" rx="1.8" fill="#c1d9e8" stroke="none" />
+  <rect x="110.2" y="315" width="12" height="12" rx="1.8" fill="#a6c6df" stroke="none" />
+  <rect x="124.6" y="315" width="12" height="12" rx="1.8" fill="#92b7d2" stroke="none" />
+  <rect x="139" y="315" width="12" height="12" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="67" y="329.4" width="12" height="12" rx="1.8" fill="#dce9f4" stroke="none" />
+  <rect x="81.4" y="329.4" width="12" height="12" rx="1.8" fill="#407ba7" stroke="none" />
+  <rect x="95.8" y="329.4" width="12" height="12" rx="1.8" fill="#5e91b6" stroke="none" />
+  <rect x="110.2" y="329.4" width="12" height="12" rx="1.8" fill="#24587e" stroke="none" />
+  <rect x="124.6" y="329.4" width="12" height="12" rx="1.8" fill="#7aaaca" stroke="none" />
+  <rect x="139" y="329.4" width="12" height="12" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="67" y="343.8" width="12" height="12" rx="1.8" fill="#70a0c3" stroke="none" />
+  <rect x="81.4" y="343.8" width="12" height="12" rx="1.8" fill="#a6c6df" stroke="none" />
+  <rect x="95.8" y="343.8" width="12" height="12" rx="1.8" fill="#c1d9e8" stroke="none" />
+  <rect x="110.2" y="343.8" width="12" height="12" rx="1.8" fill="#92b7d2" stroke="none" />
+  <rect x="124.6" y="343.8" width="12" height="12" rx="1.8" fill="#dce9f4" stroke="none" />
+  <rect x="139" y="343.8" width="12" height="12" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="67" y="358.2" width="12" height="12" rx="1.8" fill="#407ba7" stroke="none" />
+  <rect x="81.4" y="358.2" width="12" height="12" rx="1.8" fill="#92b7d2" stroke="none" />
+  <rect x="95.8" y="358.2" width="12" height="12" rx="1.8" fill="#7aaaca" stroke="none" />
+  <rect x="110.2" y="358.2" width="12" height="12" rx="1.8" fill="#a6c6df" stroke="none" />
+  <rect x="124.6" y="358.2" width="12" height="12" rx="1.8" fill="#5f96ba" stroke="none" />
+  <rect x="139" y="358.2" width="12" height="12" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="67" y="372.6" width="12" height="12" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="81.4" y="372.6" width="12" height="12" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="95.8" y="372.6" width="12" height="12" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="110.2" y="372.6" width="12" height="12" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="124.6" y="372.6" width="12" height="12" rx="1.8" fill="#24587e" stroke="none" />
+  <rect x="139" y="372.6" width="12" height="12" rx="1.8" fill="#6a9dc5" stroke="none" />
+  <rect x="67" y="387" width="12" height="12" rx="1.8" fill="#a6c6df" stroke="none" />
+  <rect x="81.4" y="387" width="12" height="12" rx="1.8" fill="#5e91b6" stroke="none" />
+  <rect x="95.8" y="387" width="12" height="12" rx="1.8" fill="#70a0c3" stroke="none" />
+  <rect x="110.2" y="387" width="12" height="12" rx="1.8" fill="#3a709a" stroke="none" />
+  <rect x="124.6" y="387" width="12" height="12" rx="1.8" fill="#c1d9e8" stroke="none" />
+  <rect x="139" y="387" width="12" height="12" rx="1.8" fill="#24587e" stroke="none" />
+  <text x="175" y="331" class="med bl" text-anchor="start">Vaste matrix</text>
+  <text x="175" y="362" class="detail" text-anchor="start">Bij dezelfde invoer blijft</text>
+  <text x="175" y="388" class="detail" text-anchor="start">de uitkomst hier 0,60.</text>
+  <path d="M421 356H452m-8 -8l8 8-8 8" stroke="#132e33" stroke-width="2.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="465" y="293" width="667" height="127" rx="11" fill="#fff" stroke="#cce3d8" />
+  <rect x="787" y="300" width="146" height="113" rx="8" fill="#e1f3ea" stroke="none" />
+  <text x="684" y="325" class="sm bl" text-anchor="middle">Uitkomst</text>
+  <text x="860" y="325" class="label gr" text-anchor="middle">Bias</text>
+  <text x="1048" y="325" class="sm" text-anchor="middle">Totaal</text>
+  <text x="485" y="360" class="label" text-anchor="start">Vóór training</text>
+  <text x="684" y="360" class="math bl" text-anchor="middle">0,60</text>
+  <text x="756" y="360" class="math" text-anchor="middle">+</text>
+  <text x="860" y="360" class="math gr" text-anchor="middle">(−0,10)</text>
+  <text x="966" y="360" class="math" text-anchor="middle">=</text>
+  <text x="1048" y="360" class="math" text-anchor="middle">0,50</text>
+  <text x="485" y="396" class="label" text-anchor="start">Na training</text>
+  <text x="684" y="396" class="math bl" text-anchor="middle">0,60</text>
+  <text x="756" y="396" class="math" text-anchor="middle">+</text>
+  <text x="860" y="396" class="math gr" text-anchor="middle">0,05</text>
+  <text x="966" y="396" class="math" text-anchor="middle">=</text>
+  <text x="1048" y="396" class="math" text-anchor="middle">0,65</text>
+  <g transform="translate(52 438) scale(0.86)">
+    <path d="M2 21l5-1 14-14-4-4L3 16Z M14 5l4 4" stroke="#00675e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="82" y="455" class="label gr" text-anchor="start">Alleen de biaswaarden van drie matrices in attention veranderen. Qwen telt ze bij de uitkomst op.</text>
+</svg>

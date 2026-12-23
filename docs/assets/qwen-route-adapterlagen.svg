@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="531" viewBox="0 0 1180 531" role="img" aria-labelledby="t d" lang="nl">
+  <title id="t">Extra adapterlagen</title>
+  <desc id="d">“Kan mijn afspraak naar maandag?” hoort bij Planning. Na elk van de laatste vier blokken komt een kleine trainbare adapter die een correctie berekent.</desc>
+  <style>
+    text{font-family:system-ui,sans-serif;fill:#132e33;font-size:19px}
+    .h{font-weight:730;font-size:23px;letter-spacing:-.6px}
+    .label{font-weight:670;font-size:18px}
+    .sm{font-size:16px;font-weight:650}
+    .num{font-size:13px;font-weight:610;fill:white;font-variant-numeric:tabular-nums}
+    .quote{font-size:23px;letter-spacing:-.45px;font-family:Georgia,serif}
+    .bl{fill:#215477}
+    .gr{fill:#00675e}
+    .detail{font-size:18px}
+    .sub{font-size:17px;font-weight:550}
+    .med{font-size:20px;letter-spacing:-.3px;font-weight:700}
+  </style>
+  <defs>
+    <linearGradient id="tint" x2="0" y2="1">
+      <stop stop-color="#b9e1d4" />
+      <stop offset="1" stop-color="#eef7f1" />
+    </linearGradient>
+    <filter id="shade" x="-35%" y="-35%" width="180%" height="190%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#153937" flood-opacity=".07" />
+    </filter>
+  </defs>
+  <rect x="1" y="1" width="1178" height="529" rx="18" fill="#fffdf8" stroke="#cbd7d1" />
+  <g transform="translate(0 0)">
+    <rect x="26" y="31" width="225" height="147" rx="13" fill="#fff" stroke="#c8d7d0" filter="url(#shade)" />
+    <rect x="45" y="55" width="23" height="16" rx="3" fill="none" stroke="#132e33" stroke-width="1.8" />
+    <path d="M46 56L56.5 64 67 56" stroke="#132e33" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="77" y="69" class="label" text-anchor="start">Instructie + mail</text>
+    <text x="44" y="115" class="quote" text-anchor="start">“Kan mijn afspraak</text>
+    <text x="44" y="144" class="quote" text-anchor="start">naar maandag?”</text>
+    <path d="M262 103h23m-9 -9l9 9 -9 9" stroke="#132e33" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="551" y="51" class="h" text-anchor="middle">Qwen · 24 transformerblokken</text>
+    <rect x="297" y="72" width="510" height="62" rx="9" fill="#e5eff6" stroke="none" />
+    <rect x="303" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="311.38" y="107" class="num" text-anchor="middle">1</text>
+    <rect x="322.06" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="330.44" y="107" class="num" text-anchor="middle">2</text>
+    <rect x="341.12" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="349.5" y="107" class="num" text-anchor="middle">3</text>
+    <rect x="360.18" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="368.56" y="107" class="num" text-anchor="middle">4</text>
+    <rect x="379.24" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="387.62" y="107" class="num" text-anchor="middle">5</text>
+    <rect x="398.3" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="406.68" y="107" class="num" text-anchor="middle">6</text>
+    <rect x="417.36" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="425.74" y="107" class="num" text-anchor="middle">7</text>
+    <rect x="436.41999999999996" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="444.79999999999995" y="107" class="num" text-anchor="middle">8</text>
+    <rect x="455.48" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="463.86" y="107" class="num" text-anchor="middle">9</text>
+    <rect x="474.53999999999996" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="482.91999999999996" y="107" class="num" text-anchor="middle">10</text>
+    <rect x="493.6" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="501.98" y="107" class="num" text-anchor="middle">11</text>
+    <rect x="512.66" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="521.04" y="107" class="num" text-anchor="middle">12</text>
+    <rect x="531.72" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="540.1" y="107" class="num" text-anchor="middle">13</text>
+    <rect x="550.78" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="559.16" y="107" class="num" text-anchor="middle">14</text>
+    <rect x="569.8399999999999" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="578.2199999999999" y="107" class="num" text-anchor="middle">15</text>
+    <rect x="588.9" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="597.28" y="107" class="num" text-anchor="middle">16</text>
+    <rect x="607.96" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="616.34" y="107" class="num" text-anchor="middle">17</text>
+    <rect x="627.02" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="635.4" y="107" class="num" text-anchor="middle">18</text>
+    <rect x="646.0799999999999" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="654.4599999999999" y="107" class="num" text-anchor="middle">19</text>
+    <rect x="665.14" y="78" width="16.759999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="673.52" y="107" class="num" text-anchor="middle">20</text>
+    <rect x="686.2" y="78" width="19.099999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="695.75" y="107" class="num" text-anchor="middle">21</text>
+    <rect x="707.1" y="78" width="6.1" height="50" rx="2.5" fill="#00675e" stroke="none" />
+    <rect x="715.5999999999999" y="78" width="19.099999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="725.1499999999999" y="107" class="num" text-anchor="middle">22</text>
+    <rect x="736.4999999999999" y="78" width="6.1" height="50" rx="2.5" fill="#00675e" stroke="none" />
+    <rect x="745" y="78" width="19.099999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="754.55" y="107" class="num" text-anchor="middle">23</text>
+    <rect x="765.9" y="78" width="6.1" height="50" rx="2.5" fill="#00675e" stroke="none" />
+    <rect x="774.4" y="78" width="19.099999999999998" height="50" rx="3.8" fill="#527d9d" stroke="none" />
+    <text x="783.9499999999999" y="107" class="num" text-anchor="middle">24</text>
+    <rect x="795.3" y="78" width="6.1" height="50" rx="2.5" fill="#00675e" stroke="none" />
+    <g transform="translate(342 147) scale(0.86)">
+      <path d="M5 10V7a5 5 0 0 1 10 0V10M4 10H16Q19 10 19 13V19Q19 22 16 22H4Q1 22 1 19V13Q1 10 4 10M10 15V17" stroke="#215477" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="368" y="163" class="label bl" text-anchor="start">Basis blijft vast</text>
+    <g transform="translate(567 147) scale(0.86)">
+      <path d="M2 21l5-1 14-14-4-4L3 16Z M14 5l4 4" stroke="#00675e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="593" y="163" class="label gr" text-anchor="start">Vier nieuwe adapters</text>
+  </g>
+  <path d="M818 103h23m-9 -9l9 9 -9 9" stroke="#132e33" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="853" y="31" width="157" height="147" rx="13" fill="#edf5fa" stroke="#b4cfe4" />
+  <g transform="translate(921 47) scale(1)">
+    <path d="M5 10V7a5 5 0 0 1 10 0V10M4 10H16Q19 10 19 13V19Q19 22 16 22H4Q1 22 1 19V13Q1 10 4 10M10 15V17" stroke="#215477" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="931" y="95" class="label bl" text-anchor="middle">Taaluitgang</text>
+  <path d="M872 108H991" stroke="#b4cfe4" stroke-width="1.15" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="931" y="133" class="sub bl" text-anchor="middle">Keuze uit 7</text>
+  <text x="931" y="155" class="sub bl" text-anchor="middle">antwoordtokens</text>
+  <path d="M1022 103h23m-9 -9l9 9 -9 9" stroke="#132e33" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <g transform="translate(1090 50) scale(1.38)">
+    <path d="M4 4H20Q23 4 23 7V20Q23 23 20 23H4Q1 23 1 20V7Q1 4 4 4 M7 1V7 M17 1V7 M1 10H23M8 16l3 3 6-6" stroke="#132e33" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="1107" y="109" class="sm" text-anchor="middle">Gewenst</text>
+  <text x="1107" y="139" class="h" text-anchor="middle">Planning</text>
+  <path d="M684 188H807L1134 234H46Z" stroke="none" stroke-width="0" fill="url(#tint)" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46 234L684 188H807L1134 234" stroke="#6aaa98" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5" />
+  <path d="M684 181V188H807V181" stroke="#00675e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="26" y="234" width="1128" height="270" rx="15" fill="#edf6f1" stroke="#a7ccbc" />
+  <g transform="translate(49 252) scale(1)">
+    <path d="M18 10a8 8 0 1 1-16 0a8 8 0 1 1 16 0 M16 16l7 7 M6.5 10h7 M10 6.5v7" stroke="#00675e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="85" y="272" class="h gr" text-anchor="start">Een eigen adapter na elk van de blokken 21 t/m 24</text>
+  <rect x="48" y="313" width="152" height="119" rx="11" fill="#edf5fb" stroke="#c4dbe9" />
+  <text x="124" y="347" class="med bl" text-anchor="middle">Blok 21</text>
+  <rect x="68" y="362" width="9" height="23" rx="2.3" fill="#3d759f" stroke="none" />
+  <rect x="79.5" y="362" width="9" height="23" rx="2.3" fill="#75a4c6" stroke="none" />
+  <rect x="91" y="362" width="9" height="23" rx="2.3" fill="#a1c0d5" stroke="none" />
+  <rect x="102.5" y="362" width="9" height="23" rx="2.3" fill="#5080a1" stroke="none" />
+  <rect x="114" y="362" width="9" height="23" rx="2.3" fill="#b0cfe4" stroke="none" />
+  <rect x="125.5" y="362" width="9" height="23" rx="2.3" fill="#3d759f" stroke="none" />
+  <rect x="137" y="362" width="9" height="23" rx="2.3" fill="#75a4c6" stroke="none" />
+  <rect x="148.5" y="362" width="9" height="23" rx="2.3" fill="#a1c0d5" stroke="none" />
+  <rect x="160" y="362" width="9" height="23" rx="2.3" fill="#5080a1" stroke="none" />
+  <rect x="171.5" y="362" width="9" height="23" rx="2.3" fill="#b0cfe4" stroke="none" />
+  <text x="124" y="412" class="sub bl" text-anchor="middle">896 waarden</text>
+  <path d="M200 372H236V324Q236 313 247 313H887Q898 313 898 324V346m-7 -7 7 7 7-7" stroke="#215477" stroke-width="2.15" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="439" y="294" width="260" height="32" rx="8" fill="#edf6f1" stroke="none" />
+  <text x="569" y="319" class="label bl" text-anchor="middle">Oorspronkelijke uitkomst</text>
+  <path d="M236 372V392Q236 404 248 404H267m-7 -7 7 7-7 7" stroke="#00675e" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="231" y="367" width="10" height="10" rx="5" fill="#132e33" stroke="none" />
+  <rect x="278" y="347" width="578" height="111" rx="12" fill="#fff" stroke="#aed8ca" />
+  <path d="M304 366L375 383" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 366L375 402" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 366L375 421" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 378L375 383" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 378L375 402" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 378L375 421" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 390L375 383" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 390L375 402" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 390L375 421" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 402L375 383" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 402L375 402" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 402L375 421" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 414L375 383" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 414L375 402" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 414L375 421" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 426L375 383" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 426L375 402" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 426L375 421" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 438L375 383" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 438L375 402" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M304 438L375 421" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 383L446 366" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 383L446 378" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 383L446 390" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 383L446 402" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 383L446 414" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 383L446 426" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 383L446 438" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 402L446 366" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 402L446 378" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 402L446 390" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 402L446 402" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 402L446 414" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 402L446 426" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 402L446 438" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 421L446 366" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 421L446 378" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 421L446 390" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 421L446 402" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 421L446 414" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 421L446 426" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M375 421L446 438" stroke="#a9cec2" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="299.3" y="361.3" width="9.4" height="9.4" rx="4.7" fill="#236d64" stroke="none" />
+  <rect x="299.3" y="373.3" width="9.4" height="9.4" rx="4.7" fill="#236d64" stroke="none" />
+  <rect x="299.3" y="385.3" width="9.4" height="9.4" rx="4.7" fill="#236d64" stroke="none" />
+  <rect x="299.3" y="397.3" width="9.4" height="9.4" rx="4.7" fill="#236d64" stroke="none" />
+  <rect x="299.3" y="409.3" width="9.4" height="9.4" rx="4.7" fill="#236d64" stroke="none" />
+  <rect x="299.3" y="421.3" width="9.4" height="9.4" rx="4.7" fill="#236d64" stroke="none" />
+  <rect x="299.3" y="433.3" width="9.4" height="9.4" rx="4.7" fill="#236d64" stroke="none" />
+  <rect x="369" y="377" width="12" height="12" rx="6" fill="#008574" stroke="none" />
+  <rect x="369" y="396" width="12" height="12" rx="6" fill="#008574" stroke="none" />
+  <rect x="369" y="415" width="12" height="12" rx="6" fill="#008574" stroke="none" />
+  <rect x="441.3" y="361.3" width="9.4" height="9.4" rx="4.7" fill="#236d64" stroke="none" />
+  <rect x="441.3" y="373.3" width="9.4" height="9.4" rx="4.7" fill="#236d64" stroke="none" />
+  <rect x="441.3" y="385.3" width="9.4" height="9.4" rx="4.7" fill="#236d64" stroke="none" />
+  <rect x="441.3" y="397.3" width="9.4" height="9.4" rx="4.7" fill="#236d64" stroke="none" />
+  <rect x="441.3" y="409.3" width="9.4" height="9.4" rx="4.7" fill="#236d64" stroke="none" />
+  <rect x="441.3" y="421.3" width="9.4" height="9.4" rx="4.7" fill="#236d64" stroke="none" />
+  <rect x="441.3" y="433.3" width="9.4" height="9.4" rx="4.7" fill="#236d64" stroke="none" />
+  <text x="471" y="380" class="med gr" text-anchor="start">Extra adapterlaag</text>
+  <text x="471" y="408" class="detail" text-anchor="start">Via 32 tussenwaarden berekent de</text>
+  <text x="471" y="432" class="detail" text-anchor="start">adapter een correctie van 896 waarden.</text>
+  <path d="M856 404H887Q898 404 898 397" stroke="#00675e" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="876.5" y="350.5" width="43" height="43" rx="21.5" fill="#00675e" stroke="none" />
+  <rect x="878" y="352" width="40" height="40" rx="20" fill="#fff" stroke="none" />
+  <path d="M890 372h16m-8 -8v16" stroke="#00675e" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M920 372H959m-8 -8l8 8-8 8" stroke="#132e33" stroke-width="2.25" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="970" y="313" width="162" height="119" rx="11" fill="#edf5fb" stroke="#c4dbe9" />
+  <text x="1051" y="347" class="med bl" text-anchor="middle">Blok 22</text>
+  <rect x="995" y="362" width="9" height="23" rx="2.3" fill="#78a6c5" stroke="none" />
+  <rect x="1006.5" y="362" width="9" height="23" rx="2.3" fill="#a1c0d5" stroke="none" />
+  <rect x="1018" y="362" width="9" height="23" rx="2.3" fill="#5489ad" stroke="none" />
+  <rect x="1029.5" y="362" width="9" height="23" rx="2.3" fill="#467496" stroke="none" />
+  <rect x="1041" y="362" width="9" height="23" rx="2.3" fill="#b0cfe4" stroke="none" />
+  <rect x="1052.5" y="362" width="9" height="23" rx="2.3" fill="#78a6c5" stroke="none" />
+  <rect x="1064" y="362" width="9" height="23" rx="2.3" fill="#a1c0d5" stroke="none" />
+  <rect x="1075.5" y="362" width="9" height="23" rx="2.3" fill="#5489ad" stroke="none" />
+  <rect x="1087" y="362" width="9" height="23" rx="2.3" fill="#467496" stroke="none" />
+  <rect x="1098.5" y="362" width="9" height="23" rx="2.3" fill="#b0cfe4" stroke="none" />
+  <text x="1051" y="412" class="sub bl" text-anchor="middle">896 waarden</text>
+  <g transform="translate(52 470) scale(0.86)">
+    <path d="M2 21l5-1 14-14-4-4L3 16Z M14 5l4 4" stroke="#00675e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="82" y="487" class="label gr" text-anchor="start">Alleen de vier adapters trainen mee. De laatste geeft het resultaat door aan de taaluitgang.</text>
+</svg>
