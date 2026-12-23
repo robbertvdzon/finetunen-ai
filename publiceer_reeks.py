@@ -292,7 +292,7 @@ def ranglijst(metingen):
     if len(klaar)<2:
         return ''
     titel='Eindresultaten' if len(klaar)==len(REEKS) else 'Tussenstand van de eindtests'
-    delen=[f'<h3 id="vergelijking">{titel}</h3><p>Elke balk toont hoeveel van de 1.000 eindtestmails meteen bij de juiste afdeling terechtkwamen. De trainingsduur is de gemeten tijd inclusief de validaties tijdens de training. De aparte eindtest telt niet mee.</p>']
+    delen=[f'<h3 id="vergelijking">{titel}</h3><p>Elke balk toont hoeveel van de 1.000 eindtestmails meteen bij de juiste afdeling terechtkwamen. De trainingsduur is de gemeten tijd inclusief de validaties tijdens de training.</p>']
     for k,d in klaar:
         n=d['eind']['goed']
         kleur='#b64022' if k=='basis' else '#00675e'
@@ -305,7 +305,6 @@ def ranglijst(metingen):
             </span>
           </div>
           <div aria-hidden="true" style="height:10px;background:#dfe8e1;border-radius:4px;margin-top:.35rem"><div style="height:100%;border-radius:4px;background:{kleur};width:{n/10:.1f}%"></div></div></div>""")
-    delen.append('<p>Dit zijn resultaten op synthetische mails. Een klein verschil tussen twee methoden kan op een andere set mails anders uitvallen.</p>')
     return '\n'.join(delen)
 
 
