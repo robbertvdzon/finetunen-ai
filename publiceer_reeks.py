@@ -173,6 +173,17 @@ def techniek(k):
     return plek+f'<section class="chapter"{anker}><h2>{kop}</h2>{uitleg}{tekst}</section>'
 
 
+PAGINATITELS = {
+    'volledig': 'Het finetunen van het hele model',
+    'laatste-lagen': 'Het finetunen van de laatste vier blokken',
+    'lora': 'Het finetunen van Qwen met LoRA',
+    'qlora': 'Het finetunen van Qwen met QLoRA',
+    'bitfit': 'Het finetunen van Qwen met BitFit',
+    'adapterlagen': 'Het finetunen met extra adapterlagen',
+    'classificatielaag': 'Het trainen van een classificatielaag',
+}
+
+
 INTRO = {
     'basis': 'Bij deze nulmeting krijgt Qwen alleen de instructie en de mail. Het resultaat laat zien hoeveel ruimte er is voor verbetering door extra training.',
     'classificatielaag': 'Qwen leest de mail één keer. In plaats van een volgend woord te voorspellen, leert een kleine extra laag rechtstreeks kiezen tussen de zeven afdelingen. Alle gewichten van Qwen zelf blijven vast.',
@@ -186,11 +197,11 @@ INTRO = {
 
 
 def detail(key,r):
-    naam=r['naam']
+    paginatitel=PAGINATITELS.get(key,r['naam'])
     e=r['eind']
     assert e
     doe='../'+link(key)
-    tekst=f'''<header class="tutorial-title"><p class="eyebrow">Qwen2.5 0,5B Instruct · {pct(e['goed'])} goed op de eindtest</p><h1>{naam}</h1>
+    tekst=f'''<header class="tutorial-title"><p class="eyebrow">Qwen2.5 0,5B Instruct · {pct(e['goed'])} goed op de eindtest</p><h1>{escape(paginatitel)}</h1>
     <p>De <a href="../#praktijk">fictieve reparatiedienst uit het artikel</a> heeft één mailbox voor zeven afdelingen. Een lokaal e-mailfilter bepaalt waar elke mail naartoe gaat. De score geeft aan welk percentage van de 1.000 testmails meteen bij de juiste afdeling terechtkomt.</p>
     <p>{INTRO[key]}</p><p><a href="{doe}">Zelf uitvoeren vanaf de commandline ↗</a></p></header>'''
     tekst+=techniek(key)
@@ -227,7 +238,7 @@ def detail(key,r):
     runtime='Een lokale MLX-server geeft je een route met en een route zonder de aanpassing.' if key in LOKAAL else 'Voor Ollama maak je een GGUF-bestand per model en verstuur je een mail via curl.'
     tekst+=f'''<section class="chapter"><h2>Probeer het zelf</h2><p>{runtime} De handleiding bevat de volledige code en de commando’s voor een Mac met Apple Silicon.</p>
     <p><a class="text-link" href="{doe}">Naar de commando’s voor deze proef ↗</a></p></section>'''
-    return document(naam+' · 1.000 mails',tekst,'methoden/reeks-'+key+'.html')
+    return document(paginatitel+' · 1.000 mails',tekst,'methoden/reeks-'+key+'.html')
 
 
 # Leertempo en opslag van de trainbare gewichten in de gepubliceerde runs.
