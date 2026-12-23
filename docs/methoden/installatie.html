@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://robbertvdzon.github.io/finetunen-ai/methoden/installatie.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../qwen/artikel.css?v=praktijk3">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>MLX en Qwen installeren op je Mac · Een lokaal model finetunen</title>
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="masthead">
+    <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
+    <nav aria-label="Paginanavigatie">
+      <a href="../">Artikel</a>
+      <a href="installatie.html" aria-current="page">Zelf aan de slag</a>
+      <a href="../methoden/">Meetresultaten</a>
+    </nav>
+  </header>
+  <main id="inhoud" class="wrap story">
+<header class="tutorial-title"><p class="eyebrow">Zelf aan de slag · eenmalige installatie</p>
+    <h1>MLX en Qwen installeren op je Mac</h1>
+    <p>Met één blok commando’s zet je het taalmodel, de software en de voorbeeldmails klaar. Daarna kun je alle acht proeven vanuit Terminal uitvoeren. Je hebt een Mac met een M-chip, een recente versie van macOS en enkele GB vrije schijfruimte nodig.</p>
+    <p>Heb je de bestanden al in <code>~/qwen-post</code>? Dan kun je meteen <a href="../zelf-aan-de-slag.html">de korte proef met de classificatielaag doen</a>.</p></header>
+    <section class="chapter"><h2>Hoe draait Qwen op je laptop?</h2>
+    <p><strong>Qwen</strong> is het taalmodel. <a href="https://github.com/ml-explore/mlx">MLX</a> is de software van Apple die de berekeningen op je Mac uitvoert. Met <a href="https://github.com/ml-explore/mlx-lm">MLX LM</a> kun je een taalmodel laden, tekst laten genereren en het model bijtrainen.</p>
+    <p>In deze handleidingen start je het programma vanaf de commandline. Het laadt Qwen uit een lokale map, voert je opdracht uit en toont het resultaat in Terminal. Daarna stopt het programma. MLX LM kan ook een <a href="https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/SERVER.md">REST-API</a> aanbieden. Voor deze proeven heb je die niet nodig.</p></section>
+    <section class="chapter"><h2>1. Installeer de software en download de bestanden</h2>
+    <p>Open Terminal. Je kunt in elke map beginnen. Het blok maakt zelf <strong><code>~/qwen-post</code></strong> aan in je thuismap. Door de haakjes rond het blok kom je na afloop terug in de map waar je begon. Die mag dus nog leeg zijn.</p>
+    <ul>
+      <li><strong>uv en Python 3.12.</strong> Als <a href="https://docs.astral.sh/uv/">uv</a> ontbreekt, komt het in <code>tools/</code>. Het maakt een aparte Python-omgeving in <code>.venv/</code>.</li>
+      <li><strong>Python-pakketten.</strong> MLX, MLX LM en NumPy doen het rekenwerk. Transformers en Hugging Face Hub helpen bij het inlezen van tekst en het ophalen van het model.</li>
+      <li><strong>Qwen2.5 0,5B Instruct.</strong> De gewichten, instellingen en tokenizer komen van Hugging Face en staan in <code>qwen/</code>. Het model is ongeveer 1 GB groot.</li>
+      <li><strong>Voorbeeldmails.</strong> Van deze site komen <code>train.jsonl</code> (20.000 mails), <code>validatie.jsonl</code> (1.000) en <code>eindtest.jsonl</code> (1.000). Iedere regel bevat een mail en de gewenste afdeling.</li>
+    </ul>
+    <p>Kopieer het hele blok, plak het in Terminal en druk op Enter. Dit werkt in zsh en Bash. Het blok start nog geen training.</p>
+    <div class="command terminal"><pre tabindex="0"><code>(
+set -eu
+mkdir -p "$HOME/qwen-post"
+cd "$HOME/qwen-post"
+echo "Werkmap: $PWD"
+export PATH="$PWD/tools:$PATH"
+if ! command -v uv &gt;/dev/null; then
+  curl -fsSL https://astral.sh/uv/0.11.26/install.sh -o uv-install.sh
+  UV_UNMANAGED_INSTALL="$PWD/tools" sh uv-install.sh
+fi
+test -x .venv/bin/python || uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python 'mlx-lm==0.32.2' 'mlx==0.33.0' \
+  'transformers==5.27.1' 'huggingface-hub==2.8.0' 'numpy==2.5.5'
+.venv/bin/hf download Qwen/Qwen2.5-0.5B-Instruct \
+  --revision 7ae557604adf67be50417f59c2c2f167def9a775 \
+  config.json generation_config.json merges.txt model.safetensors \
+  tokenizer.json tokenizer_config.json vocab.json --local-dir qwen
+site=https://robbertvdzon.github.io/finetunen-ai/qwen/data
+for pad in zeven/train.jsonl duizend/validatie.jsonl duizend/eindtest.jsonl; do
+  curl -fsSL --retry 3 "$site/$pad" -o "${pad##*/}"
+done
+shasum -a 256 -c &lt;&lt;'HASH'
+fa9894effeb2e4ebd6e699c22b2d20c0edaa49b1ba16a3908f53cd6f2e38e472  train.jsonl
+47a2b48a07cffe8c26459b420f6afb4ae7d2c7f94c9168777d5038df25219f16  validatie.jsonl
+f8a6cf2655ef463a8a953d47bfc50b1788d97b0489d7f2af76f7b3e9e7a976cf  eindtest.jsonl
+HASH
+echo "Klaar. De bestanden staan in $PWD"
+ls -lh qwen/model.safetensors train.jsonl validatie.jsonl eindtest.jsonl
+)</code></pre></div>
+    <p>Als de drie databestanden kloppen, zie je drie keer <code>OK</code>. Daarna toont Terminal het volledige pad en de bestandsgroottes. Met <code>open ~/qwen-post</code> open je de map in Finder.</p></section>
+    <section class="chapter"><h2>2. Stel Qwen een vraag</h2>
+    <p>Met dit commando controleer je of MLX LM het model kan laden. Zodra er een antwoord in Terminal staat, kun je verder.</p>
+    <div class="command terminal"><pre tabindex="0"><code>cd "$HOME/qwen-post" &amp;&amp;
+.venv/bin/mlx_lm.generate --model ./qwen --max-tokens 24 \
+  --prompt "Wat is de hoofdstad van Nederland? Antwoord met één woord."</code></pre></div></section>
+    <section class="chapter"><h2>3. Kies een proef</h2>
+    <p>Begin bijvoorbeeld met <a href="../zelf-aan-de-slag.html">de classificatielaag in 50 stappen</a>. Je ziet meteen hoe je dezelfde mail vóór en na het trainen laat beoordelen. Het volledige script staat op de pagina van elke proef.</p>
+    <ul class="keuzes"><li><a href="../methoden/zelf-basis.html">Zonder finetuning</a></li><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a></li><li><a href="../methoden/zelf-laatste-lagen.html">Laatste vier blokken</a></li><li><a href="../methoden/zelf-adapterlagen.html">Extra adapterlagen</a></li><li><a href="../methoden/zelf-lora.html">LoRA</a></li><li><a href="../methoden/zelf-bitfit.html">BitFit</a></li><li><a href="../methoden/zelf-qlora.html">QLoRA</a></li><li><a href="../methoden/zelf-volledig.html">Hele model</a></li></ul></section>
+  </main>
+  <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
+<script src="../kopieer.js" defer></script>
+</body>
+</html>

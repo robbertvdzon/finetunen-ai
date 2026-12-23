@@ -132,7 +132,7 @@ LES = {
         "Hoe past dezelfde training in minder geheugen?",
         (
             "Bij gewone LoRA bewaar je veel getallen voor het vaste deel van Qwen. QLoRA bewaart in onze proef per gewicht een code van vier bits. Dat geeft zestien mogelijke codes. Een groep van 64 gewichten deelt twee getallen die bepalen waar die zestien waarden beginnen en hoe groot de afstand ertussen is.",
-            "De training gebruikt die afgeronde basis om de correcties te leren. Voor Ollama rekenen we de codes terug naar getallen en voegen we de geleerde correcties toe. Het uiteindelijke bestand gebruikt hier 16 bits per gewicht. Het geheugenvoordeel van deze proef zit dus in de training.",
+            "De training gebruikt die afgeronde basis om de correcties te leren. Bij een nieuwe mail laadt het script de oorspronkelijke Qwen, zet de vaste matrices opnieuw om naar vier bits en laadt de geleerde correcties.",
         ),
         (
             ("vast", "4-bits basismatrix", "Uitkomst met de afgeronde gewichten", (("0,60",),)),
@@ -197,7 +197,7 @@ LES = {
         "Wat doet de extra laag na een blok?",
         (
             "De adapter neemt voor ieder token de 896 getallen uit het blok en vat ze samen in 32 getallen. Een vaste functie, GELU, dempt onder meer negatieve waarden. Daarna maakt een tweede matrix van die 32 getallen weer 896 getallen. Zo kunnen we de correctie positie voor positie bij de oorspronkelijke rij optellen.",
-            "LoRA kan zijn correctie vooraf verwerken in een bestaande matrix. De extra rekenfunctie in deze adapter moet bij iedere mail opnieuw draaien. Daarom gebruiken we voor deze proef een lokale MLX-server.",
+            "LoRA kan zijn correctie vooraf verwerken in een bestaande matrix. De extra rekenfunctie in deze adapter moet bij iedere mail opnieuw draaien. Het script laat MLX die berekening na elk van de laatste vier blokken uitvoeren.",
         ),
         (
             ("vast", "Uit het blok", "Voorbeeld met twee waarden", (("2,00", "−1,00"),)),

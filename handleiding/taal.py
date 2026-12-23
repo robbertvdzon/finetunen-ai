@@ -14,7 +14,7 @@ def train(mails, valid):
         antwoord = opties[namen.index(r["afdeling"])]
         assert len(x) <= 509
         data.append((x + antwoord + [tok.eos_token_id], len(x)))
-    selectie = Selectie(q, lambda: tel(valid, voorspel(valid)))
+    selectie = Selectie(q, lambda: tel(valid, voorspel(valid)), len(valid))
     selectie.controle(0)
     args = TrainingArgs(batch_size=8, iters=50000, steps_per_report=100,
                         steps_per_save=50001, max_seq_length=512,

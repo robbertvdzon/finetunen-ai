@@ -5,7 +5,7 @@ from html import escape
 from xml.etree import ElementTree
 
 from collections import Counter
-from handleiding_reeks import document, link, doe_het_zelf, LOKAAL
+from handleiding_reeks import INSTALLATIE, KOP, document, link, doe_het_zelf, installatiepagina
 from reeks_duizend import W, ROOT, REEKS, TRAIN, VALIDATIE, EIND, vingerafdruk
 from zeven_pagina import LABELS, lees, regels, duur, getal, tabel
 
@@ -141,7 +141,6 @@ def routeschema(k):
 def techniek(k):
     from visualiseer_finetuning import LES, diagram, gewichtsuitsnede
     from exporteer_finetuning import BRONNEN
-    from handleiding_reeks import KOP
     plek=routeschema(k)
     if k==KOP:
         kop='Hoe kiest de classificatielaag een afdeling?'
@@ -175,7 +174,7 @@ def techniek(k):
         alinea=[
             'Neem één matrix W in een transformerblok. Qwen rekent zoals altijd met W. Tegelijk krijgt een kleine matrix A precies dezelfde invoer. A vat die samen in acht tussenwaarden. Matrix B maakt daaruit een correctie met evenveel waarden als de uitvoer van W. We vermenigvuldigen die correctie hier met 20 en tellen haar op bij de uitvoer van W.',
             'Die acht heet de rang. Het is een instelling voor de capaciteit van de correctie en staat los van de zeven bestemmingen. Bij een matrix van 896 bij 896 vervangt dit 802.816 te trainen gewichten door twee keer 896 × 8, dus 14.336. Een hogere rang geeft meer ruimte om te leren en kost meer geheugen.',
-            'In de laatste vier blokken staan 28 van zulke paren. Alle A’s en B’s samen vormen de adapter. MLX bewaart die apart. Voor gewone tekstgeneratie in Ollama kun je de correcties vooraf bij de oorspronkelijke matrices optellen.',
+            'In de laatste vier blokken staan 28 van zulke paren. Alle A’s en B’s samen vormen de adapter. MLX bewaart die apart. Bij een nieuwe mail laadt het script de oorspronkelijke Qwen en de opgeslagen adapter.',
         ]
         tekst='''<figure class="formula-figure"><div class="matrix-afbeelding" tabindex="0"><img src="../assets/qwen-lora-gewichten.svg" width="1100" height="1000" alt="Dezelfde invoer gaat naar W en A. B zet acht tussenwaarden om in een correctie die bij de uitvoer van W wordt opgeteld."></div><figcaption>Rekenvoorbeeld uit een afzonderlijke LoRA-training. De uitsnede hieronder komt uit de versie van deze meting.</figcaption></figure>'''
     else:
@@ -193,7 +192,7 @@ def techniek(k):
         tekst+='''
         <h3>Wat heb je daarvoor nodig?</h3>
         <p>In deze proef laadt <strong>MLX LM</strong> het model op een Mac met Apple Silicon. <strong>MLX</strong> berekent de kenmerken van elke trainingsmail één keer en traint daarna de kleine laag. Het bestand <code>beste.safetensors</code> bevat de tabel en de zeven startwaarden. In <code>normalisatie.safetensors</code> staat hoe de invoerwaarden op een vergelijkbare schaal zijn gebracht. Bij een nieuwe mail gebruik je dezelfde schaal.</p>
-        <p><strong>Ollama</strong> kan Qwen lokaal draaien. De classificatielaag heeft de tussenresultaten van alle tokens nodig. Daarom draait het filter met de classificatielaag via een kleine lokale Python-service. In de <a href="../zelf-aan-de-slag.html">handleiding</a> zie je hoe je beide varianten met <code>curl</code> aanroept.</p>'''
+        <p>In de <a href="../zelf-aan-de-slag.html">handleiding voor de classificatielaag</a> kun je beginnen met 400 mails en 50 trainingsstappen. Daarna laat je één mail met en zonder de getrainde laag beoordelen, rechtstreeks in Terminal.</p>'''
     if k in BRONNEN:
         label,url=BRONNEN[k]
         tekst+=f'<p><a href="{url}">{label}</a></p>'
@@ -265,8 +264,10 @@ def detail(key,r):
         tekst+=grafiek(curve,b)+tabel('Validatie per 100 stappen',['Stap','Goed','Fout','Correct','Verschil in aantal goed'],rijen)+'</section>'
     else:
         tekst+='<p>Op de 1.000 validatiemails koos Qwen 285 keer de juiste afdeling. Er is geen trainingscurve, want de nulmeting heeft geen trainingsstappen.</p>'
-    runtime='Een lokale MLX-server geeft je een route met en een route zonder de aanpassing.' if key in LOKAAL else 'Voor Ollama maak je een GGUF-bestand per model en verstuur je een mail via curl.'
-    tekst+=f'''<section class="chapter"><h2>Probeer het zelf</h2><p>{runtime} De handleiding bevat de volledige code en de commando’s voor een Mac met Apple Silicon.</p>
+    runtime = ('Je kunt één mail laten beoordelen of de nulmeting herhalen.' if key == 'basis' else
+               'Je kunt eerst een korte proef doen met 400 mails en 50 stappen.' if key == KOP else
+               'Train het model en vergelijk beide versies op je eigen mail.')
+    tekst+=f'''<section class="chapter"><h2>Probeer het zelf</h2><p>{runtime} Na de <a href="installatie.html">eenmalige installatie</a> voer je alle stappen lokaal uit in Terminal.</p>
     <p><a class="text-link" href="{doe}">Naar de commando’s voor deze proef ↗</a></p></section>'''
     return document(paginatitel+' · 1.000 mails',tekst,'methoden/reeks-'+key+'.html')
 
@@ -299,7 +300,7 @@ def overzicht(actief,metingen):
         rijen.append(f'<tr id="proef-{k}"><th scope="row"><a href="reeks-{k}.html">{r["naam"]}</a></th>{cellen}</tr>')
     return f'''<header class="tutorial-title"><p class="eyebrow">Qwen2.5 0,5B Instruct · {len(metingen)} metingen</p>
     <h1>Hoe goed verdeelde Qwen de mails?</h1>
-    <p>Met een aparte classificatielaag kwamen 823 van de 1.000 mails bij de juiste afdeling terecht. Dat zijn er 544 meer dan bij de nulmeting. Alleen de extra laag is getraind. De gewichten van Qwen bleven gelijk. Van de varianten die rechtstreeks in Ollama draaien, scoorden de laatste vier blokken het best.</p></header>
+    <p>Met een aparte classificatielaag kwamen 823 van de 1.000 mails bij de juiste afdeling terecht. Dat zijn er 544 meer dan bij de nulmeting. Alleen de extra laag is getraind. De gewichten van Qwen bleven gelijk.</p></header>
     <section class="chapter" id="vergelijking"><h2>De eindstand</h2>
     <p>Elke methode heeft een eigen pagina met uitleg, resultaten per afdeling en de commando’s om de proef zelf uit te voeren.</p>
     <div class="table-frame results metingen" role="region" aria-label="{len(metingen)} eindmetingen" tabindex="0">
@@ -361,6 +362,7 @@ def blog(metingen):
 def publiceer():
     actief,metingen=stand()
     assert all(r["eind"] for r in metingen.values()), "Wacht tot alle metingen compleet zijn."
+    schrijf(ROOT/'docs'/INSTALLATIE, installatiepagina())
     for key,r in metingen.items():
         schrijf(DOCS/f'reeks-{key}.html',detail(key,r))
         schrijf(DOCS.parent/link(key),doe_het_zelf(key,r))

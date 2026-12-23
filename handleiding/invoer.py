@@ -1,19 +1,32 @@
 import json
-import sys
 from itertools import batched
 from pathlib import Path
 import numpy as np
 import mlx.core as mx
 import mlx.nn as nn
 import mlx.optimizers as optim
-from mlx.utils import tree_flatten, tree_unflatten
+from mlx.utils import tree_flatten
 from mlx_lm import load
 
-mapje = Path(methode)
+parser.add_argument("onderwerp", nargs="?")
+parser.add_argument("tekst", nargs="?")
+args = parser.parse_args()
+kort = getattr(args, "kort", False)
+if args.actie == "mail" and args.tekst is None:
+    parser.error("Geef het onderwerp en de mailtekst elk tussen aanhalingstekens.")
+if args.actie != "mail" and args.onderwerp is not None:
+    parser.error("Alleen de opdracht mail verwacht een onderwerp en een tekst.")
+
+mapje = Path(methode + ("-kort" if kort else ""))
 bestand = mapje / "beste.safetensors"
+if args.actie == "train" and mapje.exists():
+    raise SystemExit(f"{mapje} bestaat al. Gebruik meet of geef de map eerst een andere naam.")
+if methode != "basis" and args.actie in ("meet", "mail") and not bestand.is_file():
+    raise SystemExit(f"{bestand} ontbreekt. Train eerst deze variant.")
 mx.random.seed(42)
 np.random.seed(42)
 q, tok, config = load("qwen", return_config=True)
+q.eval()
 chat = [{"role": "system", "content": systeem}, {"role": "user", "content": vraag}]
 sjabloon = tok.apply_chat_template(chat, tokenize=False, add_generation_prompt=True)
 sjabloon += "Trefwoord:"
@@ -26,7 +39,13 @@ def tekst(r):
     return sjabloon.replace("{bericht}", r["onderwerp"] + "\n" + r["mail"])
 
 def lees(naam):
-    return [json.loads(s) for s in Path(naam + ".jsonl").read_text().splitlines()]
+    mails = [json.loads(s) for s in Path(naam + ".jsonl").read_text().splitlines()]
+    assert len(mails) == (20000 if naam == "train" else 1000)
+    if kort:
+        aantal = 400 if naam == "train" else 100
+        indices = np.random.default_rng(42).permutation(len(mails))[:aantal]
+        return [mails[i] for i in indices]
+    return mails
 
 def batches(mails, grootte):
     reeks = [encode(tekst(r)) for r in mails]
@@ -45,3 +64,22 @@ def basis(model, mails):
 
 def tel(mails, keuzes):
     return sum(r["afdeling"] == namen[i] for r, i in zip(mails, keuzes, strict=True))
+
+def toon(label, mails, keuzes):
+    if args.actie == "mail":
+        print(label, namen[keuzes[0]])
+    else:
+        print(f"{label} {tel(mails, keuzes)} van {len(mails)} goed")
+
+# Eerst de ongewijzigde Qwen gebruiken, vóór we de getrainde gewichten laden.
+if args.actie == "mail":
+    mails = [{"onderwerp": args.onderwerp, "mail": args.tekst}]
+elif args.actie in ("meet", "zonder"):
+    if methode == "basis":
+        valid = lees("validatie")
+        toon("Validatie:", valid, basis(q, valid))
+    mails = lees("eindtest")
+if args.actie != "train":
+    toon("Zonder training:", mails, basis(q, mails))
+    if methode == "basis" or args.actie == "zonder":
+        raise SystemExit(0)

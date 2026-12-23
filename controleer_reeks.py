@@ -4,7 +4,7 @@ import subprocess
 import time
 from urllib.request import urlopen
 from reeks_duizend import REEKS,ROOT
-from handleiding_reeks import link
+from handleiding_reeks import INSTALLATIE, link
 
 
 def git(*args):
@@ -14,7 +14,7 @@ def git(*args):
 def controleer():
     rev=git('rev-parse','HEAD').decode().strip()
     assert git('ls-remote','origin','refs/heads/main').decode().split()[0]==rev
-    bestanden=['methoden/index.html', 'methoden/archief.html', 'index.html', *(f'methoden/reeks-{key}.html' for key in REEKS)]
+    bestanden=[INSTALLATIE, 'methoden/index.html', 'methoden/archief.html', 'index.html', *(f'methoden/reeks-{key}.html' for key in REEKS)]
     bestanden.extend(link(k) for k in REEKS)
     bestanden.extend(['kopieer.js','qwen/artikel.css','assets/qwen-route-zeven.svg'])
     bestanden.extend(f'assets/qwen-route-{key}.svg' for key in REEKS)

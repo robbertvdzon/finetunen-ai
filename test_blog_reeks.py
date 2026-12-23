@@ -6,7 +6,7 @@ import subprocess
 import unittest
 from urllib.parse import urlsplit
 
-from handleiding_reeks import KOP, LOKAAL, REEKS, link
+from handleiding_reeks import INSTALLATIE, KOP, REEKS, link
 from publiceer_reeks import routeschema
 
 DOCS = Path(__file__).parent / 'docs'
@@ -22,11 +22,13 @@ class Blog(unittest.TestCase):
                 self.assertNotIn('class="route-stappen', html)
 
     def test_paginas(self):
-        for p in [DOCS/'index.html', DOCS/'methoden/index.html',
+        for p in [DOCS/'index.html', DOCS/'methoden/index.html', DOCS/INSTALLATIE,
                   *(DOCS/link(k) for k in REEKS),
                   *(DOCS/f'methoden/reeks-{k}.html' for k in REEKS)]:
             html = p.read_text()
             self.assertEqual(html.count('<h1'), 1)
+            self.assertNotRegex(html.lower(), r'ollama|gguf|mlx_lm\.server|httpserver|127\.0\.0\.1')
+            self.assertIn('installatie.html', html)
             if p.name.startswith('reeks-'):
                 self.assertIn('href="../#praktijk"', html.split('<figure', 1)[0])
             for ref in re.findall(r'(?:href|src)="(.*?)"', html):
@@ -52,25 +54,40 @@ class Blog(unittest.TestCase):
         self.assertEqual(set(re.findall(r'href="methoden/reeks-(.*?)\.html"', score)), set(REEKS))
         self.assertEqual(score.count('href='), len(REEKS))
 
+    def blokken(self, pad):
+        html = (DOCS/pad).read_text()
+        blokken = [unescape(s) for s in re.findall(
+            r'<pre tabindex="0"><code>(.*?)</code></pre>', html, re.S)]
+        for s in blokken:
+            for command in ['/bin/bash', '/bin/zsh']:
+                if Path(command).exists():
+                    subprocess.run([command, '-n'], input=s, text=True, check=True)
+            self.assertNotRegex(s, r'https?://\S+\.(py|sh)\b(?!.*uv-install)')
+        return blokken
+
+    def test_installatie(self):
+        installeer, vraag = self.blokken(INSTALLATIE)
+        self.assertIn('mkdir -p "$HOME/qwen-post"', installeer)
+        self.assertIn('--local-dir qwen', installeer)
+        self.assertIn('mlx_lm.generate --model ./qwen', vraag)
+        self.assertIn('REST-API', (DOCS/INSTALLATIE).read_text())
+
     def test_kopieerblokken(self):
         for k in REEKS:
             with self.subTest(methode=k):
-                html = (DOCS/link(k)).read_text()
-                blokken = [unescape(s) for s in re.findall(
-                    r'<pre tabindex="0"><code>(.*?)</code></pre>', html, re.S)]
-                self.assertGreaterEqual(len(blokken), 5)
-                for s in blokken:
-                    for command in ['/bin/bash', '/bin/zsh']:
-                        if Path(command).exists():
-                            subprocess.run([command, '-n'], input=s, text=True, check=True)
-                    self.assertNotRegex(s, r'https?://\S+\.(py|sh)\b(?!.*uv-install)')
-                code, export = [s.split("<<'PY'\n")[1].split('\nPY\n')[0]
-                                for s in blokken if "<<'PY'" in s]
+                script, *acties = self.blokken(link(k))
+                self.assertIn(f"cat > {k}.py <<'PY'", script)
+                code = script.split("<<'PY'\n")[1].split('\nPY\n')[0]
                 compile(code, k, 'exec')
-                compile(code+'\n'+export, k, 'exec')
-                self.assertIn('api/generate', blokken[-1])
-                if k in LOKAAL:
-                    self.assertIn('HTTPServer', code)
-                    self.assertIn('zonder met', ''.join(blokken))
-                elif k != 'basis':
-                    self.assertIn('@'+k+'.json', blokken[-1])
+                self.assertNotIn('caffeinate', script)
+                self.assertEqual('--kort' in script, k == KOP)
+                opdrachten = '\n'.join(acties)
+                self.assertNotRegex(opdrachten, r'curl|uv pip|hf download')
+                self.assertIn(f'{k}.py mail', opdrachten)
+                self.assertIn(f'{k}.py meet', opdrachten)
+                self.assertEqual(f'{k}.py train' in opdrachten, k != 'basis')
+                self.assertEqual('--kort' in opdrachten, k == KOP)
+                if k == KOP:
+                    self.assertIn('--kort train', acties[0])
+                    self.assertIn('--kort meet', acties[0])
+                    self.assertIn('--kort mail', acties[1])

@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Wat leert een klein taalmodel van voorbeeldmails? Een experiment met Qwen en een classificatielaag bij een fictieve reparatiedienst. Probeer het zelf met Ollama.">
+  <meta name="description" content="Wat leert een klein taalmodel van voorbeeldmails? Een experiment met Qwen en een classificatielaag bij een fictieve reparatiedienst. Probeer het zelf in Terminal met MLX.">
   <meta property="og:title" content="Een lokaal model finetunen">
   <meta property="og:image" content="https://robbertvdzon.github.io/finetunen-ai/assets/finetunen.webp">
   <link rel="canonical" href="https://robbertvdzon.github.io/finetunen-ai/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="qwen/artikel.css?v=mailroute4">
-  <title>Een lokaal model finetunen · Qwen en Ollama</title>
+  <title>Een lokaal model finetunen · Qwen en MLX</title>
 </head>
 <body>
   <a class="skip" href="#inhoud">Naar de inhoud</a>
@@ -18,7 +18,7 @@
     <a class="signature" href="./"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
     <nav aria-label="Paginanavigatie">
       <a href="./" aria-current="page">Artikel</a>
-      <a href="zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="methoden/installatie.html">Zelf aan de slag</a>
       <a href="methoden/">Meetresultaten</a>
     </nav>
   </header>
@@ -260,9 +260,9 @@ Trefwoord:</code></pre></div>
       </section>
       <section id="zelf-doen" class="chapter">
         <h2>Probeer het zelf</h2>
-        <p>Op een Mac met Apple Silicon kun je de proef vanaf de commandline herhalen. Voor de training gebruik je MLX en MLX LM. De handleiding bevat alle installatiecommando’s en de volledige Python-code. Je kunt de blokken direct in Terminal plakken. Van deze site download je alleen de voorbeelddata.</p>
-        <p><a class="text-link" href="zelf-aan-de-slag.html">Train zelf de classificatielaag en test met curl ↗</a></p>
-        <p>Wil je beide modellen rechtstreeks in Ollama draaien? Kies dan <a href="methoden/zelf-laatste-lagen.html">de laatste vier blokken</a>. Deze variant past in een standaard Qwen-model. De handleiding laat zien hoe je beide versies onder een eigen naam start en dezelfde mail naar beide stuurt.</p>
+        <p>Op een Mac met Apple Silicon kun je alle proeven vanuit Terminal herhalen. Met MLX laat je Qwen lokaal draaien en train je de extra laag. Je kunt de commando’s en de volledige Python-code direct uit de handleiding kopiëren.</p>
+        <p><a class="text-link" href="methoden/installatie.html">Installeer MLX en download Qwen en de voorbeeldmails ↗</a></p>
+        <p>Staat alles al klaar? <a href="zelf-aan-de-slag.html">Train zelf een classificatielaag in 50 stappen</a>. Je gebruikt eerst 400 mails en ziet daarna hoe het filter met en zonder de extra laag op je eigen mail reageert. In dezelfde handleiding staat de volledige proef met 20.000 trainingsmails.</p>
       </section>
     </article>
   </main>

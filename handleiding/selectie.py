@@ -4,14 +4,15 @@ class Klaar(Exception):
     pass
 
 class Selectie(TrainingCallback):
-    def __init__(self, model, meet):
+    def __init__(self, model, meet, aantal):
         self.model, self.meet = model, meet
+        self.aantal = aantal
         self.record, self.stap = -1, 0
 
     def controle(self, stap):
         self.model.eval()
         goed = self.meet()
-        print(f"Stap {stap} · validatie {goed}/1000")
+        print(f"Stap {stap} · validatie {goed}/{self.aantal}")
         if goed > self.record:
             self.record, self.stap = goed, stap
             waarden = dict(tree_flatten(self.model.trainable_parameters()))

@@ -15,49 +15,23 @@
     <a class="signature" href="../"><span class="brand-mark" aria-hidden="true">R<b>⁄</b>Z</span> Robbert van der Zon</a>
     <nav aria-label="Paginanavigatie">
       <a href="../">Artikel</a>
-      <a href="../zelf-aan-de-slag.html">Zelf aan de slag</a>
+      <a href="../methoden/installatie.html">Zelf aan de slag</a>
       <a href="../methoden/">Meetresultaten</a>
     </nav>
   </header>
   <main id="inhoud" class="wrap story">
 <header class="tutorial-title"><p class="eyebrow">Terminal · Mac met Apple Silicon</p>
-    <h1>Extra adapterlagen zelf proberen</h1><p>Train met 20.000 mails, kies een versie met 1.000 validatiemails en vergelijk die met het basismodel op 1.000 eindtestmails.</p><p>De vier extra lagen veranderen de berekening in Qwen. De standaardversie in Ollama kent die tussenstappen niet. De vergelijking met en zonder training draait daarom via één lokale MLX-server. Wil je beide versies rechtstreeks in Ollama gebruiken? Volg dan de <a href="../methoden/zelf-laatste-lagen.html">handleiding voor de laatste vier blokken</a>.</p>
+    <h1>Extra adapterlagen zelf proberen</h1><p>Train met 20.000 mails en laat het script de beste versie kiezen op 1.000 validatiemails. Vergelijk die met Qwen op 1.000 eindtestmails.</p>
+    <p>De eerste keer? <a href="../methoden/installatie.html">Installeer MLX en download Qwen en de mails</a>. Als je <code>~/qwen-post</code> al hebt ingericht, kun je direct beginnen.</p>
     <p><a href="../methoden/reeks-adapterlagen.html">Uitleg en meetresultaten voor deze proef</a></p></header>
-    <section class="chapter"><h2>1. Zet je werkmap klaar</h2>
-    <p>Gebruik een Mac met een M-chip, een recente versie van macOS en enkele GB vrije schijfruimte. Je hebt <a href="https://ollama.com/download/mac">Ollama</a> pas nodig bij de Ollama-stap. Sluit zware modellen tijdens de training.</p>
-    <p>Plak elk blok in Terminal en wacht tot het klaar is. Bash en zsh werken allebei. Gebruik de eerste keer een lege map <code>~/qwen-post</code>. Dit blok installeert zo nodig <a href="https://docs.astral.sh/uv/">uv</a>, maakt een Python 3.12-omgeving en haalt MLX, de originele Qwen-gewichten en de drie databestanden op. Van deze site komen alleen de mails met hun labels. Alle code staat hieronder.</p>
+    <section class="chapter"><h2>1. Sla het script op</h2>
+    <p>Plak dit hele blok in Terminal. Je schrijft hiermee <code>~/qwen-post/adapterlagen.py</code>. Bestaat dat script al, dan vervang je het. Je opgeslagen resultaten blijven staan. Je hoeft de code maar één keer te kopiëren.</p>
     <div class="command terminal"><pre tabindex="0"><code>(
-set -eu
-mkdir -p "$HOME/qwen-post"
-cd "$HOME/qwen-post"
-if ! command -v uv &gt;/dev/null; then
-  curl -fsSL https://astral.sh/uv/0.11.26/install.sh -o uv-install.sh
-  UV_UNMANAGED_INSTALL="$PWD/tools" sh uv-install.sh
-  export PATH="$PWD/tools:$PATH"
-fi
-test -x .venv/bin/python || uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python 'mlx-lm==0.32.2' 'mlx==0.33.0' \
-  'transformers==5.27.1' 'huggingface-hub==2.8.0' 'numpy==2.5.5' 'gguf==0.19.0'
-.venv/bin/hf download Qwen/Qwen2.5-0.5B-Instruct \
-  --revision 7ae557604adf67be50417f59c2c2f167def9a775 \
-  config.json generation_config.json merges.txt model.safetensors \
-  tokenizer.json tokenizer_config.json vocab.json --local-dir qwen
-site=https://robbertvdzon.github.io/finetunen-ai/qwen/data
-for pad in zeven/train.jsonl duizend/validatie.jsonl duizend/eindtest.jsonl; do
-  curl -fsSL --retry 3 "$site/$pad" -o "${pad##*/}"
-done
-shasum -a 256 -c &lt;&lt;'HASH'
-fa9894effeb2e4ebd6e699c22b2d20c0edaa49b1ba16a3908f53cd6f2e38e472  train.jsonl
-47a2b48a07cffe8c26459b420f6afb4ae7d2c7f94c9168777d5038df25219f16  validatie.jsonl
-f8a6cf2655ef463a8a953d47bfc50b1788d97b0489d7f2af76f7b3e9e7a976cf  eindtest.jsonl
-HASH
-)</code></pre></div>
-    <p>Drie keer <code>OK</code> betekent dat de bestanden kloppen. Bij de volgende methode kun je deze stap overslaan. Alle blokken gebruiken dezelfde werkmap.</p></section>
-    <section class="chapter"><h2>2. Start de training en de vergelijking</h2>
-    <p>Het blok schrijft <code>adapterlagen.py</code> en voert het meteen uit. Python koppelt MLX aan de zeven mogelijke antwoorden. Je hoeft geen code aan te vullen.</p><p>Na het inlezen en omzetten van de mails kan het een paar minuten duren voor je de eerste score ziet. Het programma meet vanaf stap 0 elke 100 stappen en bewaart de eerste versie met de hoogste score. De training stopt na minimaal 2.500 stappen zodra vijf metingen op rij geen verbetering geven. De bovengrens is 50.000 stappen.</p><div class="command terminal"><pre tabindex="0"><code>(
 set -eu
 cd "$HOME/qwen-post"
 cat &gt; adapterlagen.py &lt;&lt;'PY'
+import argparse
+
 methode = "adapterlagen"
 namen = ['inlichtingen', 'nieuwe_reparaties', 'planning', 'nazorg', 'onderdelen', 'facturatie', 'klantenservice']
 woorden = ['informatie', 'storing', 'planning', 'controle', 'bestellen', 'geld', 'service']
@@ -75,22 +49,38 @@ Klantmail:
 
 Kies het juiste trefwoord uit de lijst."""
 
+parser = argparse.ArgumentParser()
+parser.add_argument("actie", choices=['mail', 'meet', 'train', 'zonder'])
+
 import json
-import sys
 from itertools import batched
 from pathlib import Path
 import numpy as np
 import mlx.core as mx
 import mlx.nn as nn
 import mlx.optimizers as optim
-from mlx.utils import tree_flatten, tree_unflatten
+from mlx.utils import tree_flatten
 from mlx_lm import load
 
-mapje = Path(methode)
+parser.add_argument("onderwerp", nargs="?")
+parser.add_argument("tekst", nargs="?")
+args = parser.parse_args()
+kort = getattr(args, "kort", False)
+if args.actie == "mail" and args.tekst is None:
+    parser.error("Geef het onderwerp en de mailtekst elk tussen aanhalingstekens.")
+if args.actie != "mail" and args.onderwerp is not None:
+    parser.error("Alleen de opdracht mail verwacht een onderwerp en een tekst.")
+
+mapje = Path(methode + ("-kort" if kort else ""))
 bestand = mapje / "beste.safetensors"
+if args.actie == "train" and mapje.exists():
+    raise SystemExit(f"{mapje} bestaat al. Gebruik meet of geef de map eerst een andere naam.")
+if methode != "basis" and args.actie in ("meet", "mail") and not bestand.is_file():
+    raise SystemExit(f"{bestand} ontbreekt. Train eerst deze variant.")
 mx.random.seed(42)
 np.random.seed(42)
 q, tok, config = load("qwen", return_config=True)
+q.eval()
 chat = [{"role": "system", "content": systeem}, {"role": "user", "content": vraag}]
 sjabloon = tok.apply_chat_template(chat, tokenize=False, add_generation_prompt=True)
 sjabloon += "Trefwoord:"
@@ -103,7 +93,13 @@ def tekst(r):
     return sjabloon.replace("{bericht}", r["onderwerp"] + "\n" + r["mail"])
 
 def lees(naam):
-    return [json.loads(s) for s in Path(naam + ".jsonl").read_text().splitlines()]
+    mails = [json.loads(s) for s in Path(naam + ".jsonl").read_text().splitlines()]
+    assert len(mails) == (20000 if naam == "train" else 1000)
+    if kort:
+        aantal = 400 if naam == "train" else 100
+        indices = np.random.default_rng(42).permutation(len(mails))[:aantal]
+        return [mails[i] for i in indices]
+    return mails
 
 def batches(mails, grootte):
     reeks = [encode(tekst(r)) for r in mails]
@@ -122,6 +118,25 @@ def basis(model, mails):
 
 def tel(mails, keuzes):
     return sum(r["afdeling"] == namen[i] for r, i in zip(mails, keuzes, strict=True))
+
+def toon(label, mails, keuzes):
+    if args.actie == "mail":
+        print(label, namen[keuzes[0]])
+    else:
+        print(f"{label} {tel(mails, keuzes)} van {len(mails)} goed")
+
+# Eerst de ongewijzigde Qwen gebruiken, vóór we de getrainde gewichten laden.
+if args.actie == "mail":
+    mails = [{"onderwerp": args.onderwerp, "mail": args.tekst}]
+elif args.actie in ("meet", "zonder"):
+    if methode == "basis":
+        valid = lees("validatie")
+        toon("Validatie:", valid, basis(q, valid))
+    mails = lees("eindtest")
+if args.actie != "train":
+    toon("Zonder training:", mails, basis(q, mails))
+    if methode == "basis" or args.actie == "zonder":
+        raise SystemExit(0)
 
 class Adapter(nn.Module):
     """Een kleine niet-lineaire restverbinding na een bestaand blok."""
@@ -149,14 +164,15 @@ class Klaar(Exception):
     pass
 
 class Selectie(TrainingCallback):
-    def __init__(self, model, meet):
+    def __init__(self, model, meet, aantal):
         self.model, self.meet = model, meet
+        self.aantal = aantal
         self.record, self.stap = -1, 0
 
     def controle(self, stap):
         self.model.eval()
         goed = self.meet()
-        print(f"Stap {stap} · validatie {goed}/1000")
+        print(f"Stap {stap} · validatie {goed}/{self.aantal}")
         if goed &gt; self.record:
             self.record, self.stap = goed, stap
             waarden = dict(tree_flatten(self.model.trainable_parameters()))
@@ -185,7 +201,7 @@ def train(mails, valid):
         antwoord = opties[namen.index(r["afdeling"])]
         assert len(x) &lt;= 509
         data.append((x + antwoord + [tok.eos_token_id], len(x)))
-    selectie = Selectie(q, lambda: tel(valid, voorspel(valid)))
+    selectie = Selectie(q, lambda: tel(valid, voorspel(valid)), len(valid))
     selectie.controle(0)
     args = TrainingArgs(batch_size=8, iters=50000, steps_per_report=100,
                         steps_per_save=50001, max_seq_length=512,
@@ -194,169 +210,49 @@ def train(mails, valid):
     leer(model=q, optimizer=optim.Adam(leertempo), train_dataset=data,
          args=args, training_callback=selectie)
 
-if sys.argv[1] == "train":
+if args.actie == "train":
     mails, valid = lees("train"), lees("validatie")
-    assert len(mails) == 20000 and len(valid) == 1000
-    mapje.mkdir()  # Stop als er al een training in deze map staat.
+    mapje.mkdir()
     try:
         train(mails, valid)
     except Klaar:
         print("Geen verbetering in de laatste vijf controles.")
     print("Gekozen versie:", bestand)
-elif sys.argv[1] == "meet":
+else:
     herstel()
-    goed = tel(lees("validatie"), voorspel(lees("validatie")))
-    assert goed == int((mapje / "validatie.txt").read_text()), goed
-    test = lees("eindtest")
-    print("Eindtest:", tel(test, voorspel(test)), "goed van", len(test))
-elif sys.argv[1] == "zonder":
-    origineel, _ = load("qwen")
-    origineel.eval()
-    test = lees("eindtest")
-    print("Zonder training:", tel(test, basis(origineel, test)), "goed van", len(test))
-
-elif sys.argv[1] == "serve":
-    from http.server import BaseHTTPRequestHandler, HTTPServer
-
-    herstel()
-    standaard, _ = load("qwen")
-    standaard.eval()
-
-    class Mail(BaseHTTPRequestHandler):
-        def do_POST(self):
-            if self.path not in ("/zonder", "/met"):
-                return self.send_error(404)
-            try:
-                n = int(self.headers["Content-Length"])
-                if not 0 &lt; n &lt;= 8192:
-                    return self.send_error(413)
-                r = json.loads(self.rfile.read(n))
-                if len(encode(tekst(r))) &gt; 509:
-                    return self.send_error(413)
-            except (ValueError, KeyError, TypeError):
-                return self.send_error(400)
-            if self.path == "/zonder":
-                keuze = basis(standaard, [r])[0]
-            else:
-                keuze = voorspel([r])[0]
-            data = json.dumps({"afdeling": namen[keuze]}).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
-
-    print("Klaar op http://127.0.0.1:8765")
-    HTTPServer(("127.0.0.1", 8765), Mail).serve_forever()
+    if args.actie == "meet":
+        valid = lees("validatie")
+        goed = tel(valid, voorspel(valid))
+        assert goed == int((mapje / "validatie.txt").read_text()), goed
+        print(f"Validatie gekozen versie: {goed}/{len(valid)}")
+    toon("Met training:", mails, voorspel(mails))
 PY
+echo "Opgeslagen in $PWD/adapterlagen.py"
+)</code></pre></div></section><section class="chapter"><h2>2. Train met alle 20.000 mails</h2>
+        <p>Het kan een paar minuten duren voor je de eerste score ziet. De voortgang verschijnt in Terminal. Het commando <code>caffeinate</code> houdt de Mac wakker zolang de training loopt.</p>
+        <p>Na elke 100 stappen controleren we de score op 1.000 validatiemails. Na minimaal 2.500 stappen stopt de training zodra vijf controles achter elkaar geen verbetering opleveren. De bovengrens is 50.000 stappen.</p>
+        <div class="command terminal"><pre tabindex="0"><code>(
+set -eu
+cd "$HOME/qwen-post"
 caffeinate -i .venv/bin/python -u adapterlagen.py train
-.venv/bin/python -u adapterlagen.py zonder
 .venv/bin/python -u adapterlagen.py meet
-)</code></pre></div><h3>Wat staat er nu op schijf?</h3>
-        <p>In <code>~/qwen-post/adapterlagen/</code> staan de gekozen gewichten in <code>beste.safetensors</code> en de validatiescore in <code>validatie.txt</code>. De oorspronkelijke modelmap <code>qwen</code> blijft intact. Een bestaande resultaatmap blokkeert een nieuwe training. Geef die map eerst een andere naam als je bewust opnieuw wilt beginnen.</p>
-        <p>Het programma laadt de gekozen versie opnieuw, controleert de validatiescore en telt de goede antwoorden op de eindtest. In de blog waren dat <strong>279 zonder en 676 met training</strong>. Hardware en afronding kunnen de uitkomst beïnvloeden. Alleen de telling nog eens uitvoeren kan zo.</p><div class="command terminal"><pre tabindex="0"><code>(
+)</code></pre></div>
+        <p>Het script laadt de beste versie en vergelijkt die met het basismodel op 1.000 eindtestmails. In het artikel gingen er <strong>279 zonder en 676 met training</strong> naar de juiste afdeling. Door afronding en verschillen tussen computers kan je resultaat afwijken.</p>
+        <h3>Probeer een eigen mail met de volledige versie</h3>
+        <p>Vervang het onderwerp en de tekst tussen de aanhalingstekens. Het programma toont beide keuzes in Terminal.</p>
+        <div class="command terminal"><pre tabindex="0"><code>(
 set -eu
 cd "$HOME/qwen-post"
-.venv/bin/python adapterlagen.py zonder
-.venv/bin/python adapterlagen.py meet
-)</code></pre></div></section><section class="chapter"><h2>3. Verstuur dezelfde mail met en zonder training</h2>
-        <p>Start de server in de eerste terminal. Hij luistert alleen op je eigen computer. De twee routes gebruiken de oorspronkelijke Qwen en je eigen getrainde versie. De keuze zit in de URL. Je hoeft bij een aanvraag geen bestanden mee te sturen.</p>
-        <div class="command terminal"><pre tabindex="0"><code>cd "$HOME/qwen-post" &amp;&amp; .venv/bin/python -u adapterlagen.py serve</code></pre></div>
-        <p>Wacht op <code>Klaar op http://127.0.0.1:8765</code>. Open een tweede terminal en plak dit blok.</p>
-        <div class="command terminal"><pre tabindex="0"><code>for route in zonder met; do
-  echo "$route"
-  curl -fsS "http://127.0.0.1:8765/$route" \
-    -H 'Content-Type: application/json' \
-    -d '{"onderwerp":"Even checken","mail":"Waarom is de afgesproken korting niet op de rekening voor de magnetron verwerkt?\nHet modelnummer is van de sticker afgesleten."}'
-  echo
-done</code></pre></div>
-        <p>In deze proef gaf <code>/zonder</code> voor deze mail <code>{"afdeling": "nazorg"}</code> terug en <code>/met</code> gaf <code>{"afdeling": "facturatie"}</code>. Vervang het onderwerp en de tekst om een eigen mail te testen. Stop de server daarna in de eerste terminal met <kbd>Ctrl</kbd> + <kbd>C</kbd>.</p></section><section class="chapter"><h2>4. Optioneel · Het basismodel in Ollama</h2>
-    <p>Deze stap laat alleen de oorspronkelijke Qwen in Ollama draaien. De getrainde variant gebruik je in stap 3.  De omzetter hieronder hoort specifiek bij Qwen2.5 0,5B Instruct. Hij gebruikt het pakket <code>gguf</code> uit stap 1.</p>
-    <p>Open de Ollama-app. Gebruik je alleen de commandline, start dan <code>ollama serve</code> in een aparte terminal. Eén draaiende server is genoeg.</p>
-    <h3>Maak het exportprogramma</h3>
-    <p>Dit blok combineert de code uit stap 2 met de omzetter. Het schrijft <code>export-adapterlagen.py</code>. Bij het exporteren wordt er geen training gestart.</p>
-    <div class="command terminal"><pre tabindex="0"><code>(
+.venv/bin/python -u adapterlagen.py mail \
+  "Afspraak verzetten" \
+  "Kan mijn afspraak van dinsdag naar maandag?"
+)</code></pre></div></section><section class="chapter"><h2>Je resultaten opnieuw gebruiken</h2>
+        <p>In <code>~/qwen-post/adapterlagen/</code> staan de gekozen gewichten in <code>beste.safetensors</code> en de validatiescore in <code>validatie.txt</code>. De originele modelmap <code>qwen/</code> blijft intact.</p>
+        <p>De opdracht <code>train</code> stopt als de resultaatmap al bestaat. Geef die map alleen een andere naam als je bewust opnieuw wilt trainen. Met <code>meet</code> kun je de vergelijking herhalen zonder training.</p><div class="command terminal"><pre tabindex="0"><code>(
 set -eu
 cd "$HOME/qwen-post"
-cat adapterlagen.py - &gt; export-adapterlagen.py &lt;&lt;'PY'
-
-if sys.argv[1] == "export":
-    # Deze omzetting is specifiek voor Qwen2.5 0,5B Instruct.
-    import gguf
-
-    def schrijf_gguf(model, naam):
-        w = gguf.GGUFWriter(naam + ".gguf", "qwen2")
-        w.add_name(naam)
-        w.add_file_type(1)
-        w.add_block_count(24)
-        w.add_context_length(32768)
-        w.add_embedding_length(896)
-        w.add_feed_forward_length(4864)
-        w.add_head_count(14)
-        w.add_head_count_kv(2)
-        w.add_rope_freq_base(1000000.0)
-        w.add_layer_norm_rms_eps(1e-6)
-        w.add_tokenizer_model("gpt2")
-        w.add_tokenizer_pre("qwen2")
-        t = json.loads(Path("qwen/tokenizer.json").read_text())
-        woorden = [f"[PAD{i}]" for i in range(151936)]
-        types = [5] * len(woorden)
-        for woord, i in t["model"]["vocab"].items():
-            woorden[i], types[i] = woord, 1
-        for extra in t["added_tokens"]:
-            i = extra["id"]
-            woorden[i], types[i] = extra["content"], 3 if extra["content"].startswith("&lt;|") else 4
-        w.add_token_list(woorden)
-        w.add_token_types(types)
-        w.add_token_merges(t["model"]["merges"])
-        w.add_eos_token_id(151645)
-        w.add_bos_token_id(151643)
-        w.add_pad_token_id(151643)
-        w.add_add_bos_token(False)
-        w.add_add_eos_token(False)
-        w.add_chat_template(tok.chat_template)
-        namen = gguf.get_tensor_name_map(gguf.MODEL_ARCH.QWEN2, 24)
-        for k, x in tree_flatten(model.parameters()):
-            doel = namen.get_name(k, try_suffixes=(".weight", ".bias"))
-            assert doel, k
-            dtype = mx.float16 if x.ndim == 2 else mx.float32
-            w.add_tensor(doel, np.array(x.astype(dtype)))
-        w.write_header_to_file()
-        w.write_kv_data_to_file()
-        w.write_tensors_to_file()
-        w.close()
-
-    schrijf_gguf(load("qwen")[0], "basis")
-
-    mail = {'onderwerp': 'Even checken', 'mail': 'Waarom is de afgesproken korting niet op de rekening voor de magnetron verwerkt?\nHet modelnummer is van de sticker afgesleten.'}
-    for naam in ['basis']:
-        verzoek = dict(model="post-" + naam, prompt=tekst(mail), raw=True,
-                       stream=False, keep_alive=0, options=dict(temperature=0, num_predict=1))
-        Path(naam + ".json").write_text(json.dumps(verzoek))
-PY
-)</code></pre></div>
-    <h3>Importeer en stuur de mail met curl</h3>
-    <p><code>ollama create</code> registreert <code>post-basis</code>. Gebruik deze namen alleen als ze vrij zijn of je ze wilt vervangen. De eerste API-aanvraag laadt het model. Met <code>keep_alive</code> op nul komt het geheugen na de aanroep weer vrij.</p>
-    <div class="command terminal"><pre tabindex="0"><code>(
-set -euo pipefail
-cd "$HOME/qwen-post"
-export OLLAMA_HOST=127.0.0.1:11434
-curl -fsS http://127.0.0.1:11434/api/version
-.venv/bin/python export-adapterlagen.py export
-for variant in basis; do
-  echo "FROM ./$variant.gguf" &gt; "Modelfile.$variant"
-  ollama create "post-$variant" -f "Modelfile.$variant"
-  echo "$variant"
-  curl -fsS http://127.0.0.1:11434/api/generate \
-    -H 'Content-Type: application/json' --data-binary "@$variant.json" |
-    plutil -extract response raw -
-done
-)</code></pre></div>
-    <p><code>plutil</code> toont het veld <code>response</code> uit het JSON-antwoord. Voor de mail over de korting gaf het basismodel in Ollama <code>controle</code> terug.  De volgende keer volstaat deze aanroep. Vervang voor een eigen voorbeeld de klantmail in het veld <code>prompt</code> van het JSON-bestand. Laat de instructie en de speciale tokens staan.</p>
-    <div class="command terminal"><pre tabindex="0"><code>cd "$HOME/qwen-post" &amp;&amp; curl -fsS http://127.0.0.1:11434/api/generate \
-  -H 'Content-Type: application/json' --data-binary @basis.json |
-  plutil -extract response raw -</code></pre></div>
-    <p><strong>Wat meet deze aanroep?</strong> Ollama genereert één token uit de hele woordenschat. De cijfers in het artikel komen uit MLX, dat de keuze beperkt tot zeven tokens of zeven afdelingsscores. Een vrije generatie kan dus iets anders opleveren. Zie ook <a href="https://docs.ollama.com/import">GGUF importeren</a> en <a href="https://docs.ollama.com/api/generate">de Ollama-API</a>.</p></section><section class="chapter"><h2>Een andere methode proberen</h2><ul class="keuzes"><li><a href="../methoden/zelf-basis.html">Zonder finetuning</a></li><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a></li><li><a href="../methoden/zelf-laatste-lagen.html">Laatste vier blokken</a></li><li><a href="../methoden/zelf-lora.html">LoRA</a></li><li><a href="../methoden/zelf-bitfit.html">BitFit</a></li><li><a href="../methoden/zelf-qlora.html">QLoRA</a></li><li><a href="../methoden/zelf-volledig.html">Hele model</a></li></ul></section>
+.venv/bin/python -u adapterlagen.py meet
+)</code></pre></div></section><section class="chapter"><h2>Een andere methode proberen</h2><ul class="keuzes"><li><a href="../methoden/zelf-basis.html">Zonder finetuning</a></li><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a></li><li><a href="../methoden/zelf-laatste-lagen.html">Laatste vier blokken</a></li><li><a href="../methoden/zelf-lora.html">LoRA</a></li><li><a href="../methoden/zelf-bitfit.html">BitFit</a></li><li><a href="../methoden/zelf-qlora.html">QLoRA</a></li><li><a href="../methoden/zelf-volledig.html">Hele model</a></li></ul></section>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
 <script src="../kopieer.js" defer></script>
