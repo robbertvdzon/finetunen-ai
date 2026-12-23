@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://robbertvdzon.github.io/finetunen-ai/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="qwen/artikel.css?v=praktijk3">
+  <link rel="stylesheet" href="qwen/artikel.css?v=mailroute4">
   <title>Een lokaal model finetunen · Qwen en Ollama</title>
 </head>
 <body>
@@ -74,34 +74,63 @@
         <p>Om te testen wat finetuning in de praktijk oplevert, heb ik een fictieve reparatiedienst bedacht. Alle e-mail komt daar binnen in één mailbox. Een lokaal filter gebruikt <strong>Qwen2.5 0,5B Instruct</strong> om elke mail automatisch door te sturen naar een van de zeven afdelingen.</p>
         <p>Regelmatig komt een mail bij de verkeerde afdeling terecht. Een medewerker moet dan uitzoeken voor wie de mail bestemd is en hem alsnog doorsturen. Dat kost tijd en dus geld.</p>
         <p><strong>Hoeveel vaker komt een mail na finetuning meteen bij de juiste afdeling terecht?</strong></p>
-        <p>Het bedrijf en de mails zijn verzonnen. De metingen zijn echt. Het voorbeeld hieronder komt uit de eindtest.</p>
-        <figure class="inbox">
+        <p>Het bedrijf en de mails zijn verzonnen. De metingen zijn echt. Het schema toont de juiste bestemming voor een ingekorte mail uit de eindtest.</p>
+        <figure class="inbox" aria-label="De mail over de ontbrekende korting hoort bij Facturatie.">
           <div class="postroute">
-            <div class="mailpad">
-              <div class="voorbeeldbrief">
-                <strong><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="2" width="20" height="14" rx="3"/><path d="m2 4 9 6 9-6"/></svg> Nieuwe mail</strong>
-                <small>Aan info@reparatiedienst.example</small>
-                <b>Even checken</b>
-                <blockquote>Waarom is de afgesproken korting niet op de rekening voor de magnetron verwerkt?<br>Het modelnummer is van de sticker afgesleten.</blockquote>
-              </div>
-              <div class="filter"><strong>Qwen</strong>Beoordeelt het onderwerp en de hele mail</div>
+            <div class="voorbeeldbrief">
+              <strong><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" class="pictogram"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Nieuwe mail</strong>
+              <div class="ontvanger"><b>Aan</b> info@reparatiedienst.example</div>
+              <b>Even checken</b>
+              <blockquote>Waarom is de afgesproken korting niet op de rekening voor de magnetron verwerkt?</blockquote>
             </div>
-            <ul aria-label="Zeven mogelijke bestemmingen">
-              <li><strong>informatie</strong>algemene vraag over diensten, prijzen of voorwaarden</li>
-              <li><strong>storing</strong>eerste reparatie of monteursbezoek aanvragen</li>
-              <li><strong>planning</strong>bestaande afspraak afstemmen, wijzigen of annuleren</li>
-              <li><strong>controle</strong>probleem na een eerdere reparatie</li>
-              <li><strong>bestellen</strong>los onderdeel zoeken, kopen, volgen of ruilen</li>
-              <li class="gekozen"><strong>geld <span>Gewenst</span></strong>bestaande factuur, betaling of terugbetaling</li>
-              <li><strong>service</strong>meerdere verzoeken waarvoor verschillende afdelingen nodig zijn</li>
+            <svg class="pijl" viewBox="0 0 64 34" fill="none" aria-hidden="true"><path d="M3 17h56M46 4l13 13-13 13" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="filter">
+              <img src="assets/qwen-mailnetwerk.svg" width="140" height="89" alt="">
+              <strong>Qwen</strong>
+              <span>Beoordeelt het onderwerp en de hele mail</span>
+            </div>
+            <svg class="pijl" viewBox="0 0 64 34" fill="none" aria-hidden="true"><path d="M3 17h56M46 4l13 13-13 13" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <strong class="afdelingstitel" id="afdelingen">Afdelingen</strong>
+            <ul aria-labelledby="afdelingen">
+              <li>
+                <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" class="pictogram"><circle cx="12" cy="12" r="9.5"/><path d="M12 16.3v-5l-1.6.1m.2 4.9h3M12 7.65v.15" /></svg>
+                <div><b>Inlichtingen</b><span>Diensten, prijzen en voorwaarden</span></div>
+              </li>
+              <li>
+                <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" class="pictogram"><path d="M21.3 6.6a6 6 0 0 1-7.5 7.7l-6.7 6.5a2.8 2.8 0 0 1-3.9-4l6.6-6.6a6 6 0 0 1 7.7-7.5L13.6 6.5l.5 3.3 3.3.6z"/><path d="m5.3 18.6.2-.2"/></svg>
+                <div><b>Nieuwe reparaties</b><span>Een eerste reparatie of bezoek aanvragen</span></div>
+              </li>
+              <li>
+                <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" class="pictogram"><rect x="3" y="4.6" width="18" height="16.4" rx="2.6"/><path d="M7.5 2.3v4.3m9-4.3v4.3M3.3 10H21m-13.5 4h1m3.3 0h1m3.3 0h1m-9.6 3.4h1m3.3 0h1"/></svg>
+                <div><b>Planning</b><span>Een bestaande afspraak wijzigen</span></div>
+              </li>
+              <li class="gekozen" aria-current="true">
+                <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" class="pictogram"><path d="M4.6 21.4V2.6l2.5 1.6L9.5 2.6 12 4.2l2.5-1.6 2.4 1.6 2.5-1.6v18.8l-2.5-1.6-2.4 1.6-2.5-1.6-2.5 1.6-2.4-1.6z"/><path d="M8.2 8.5h7.6m-7.6 3.3h7.6m-7.6 3.3h4.4"/></svg>
+                <div><b>Facturatie</b><span>Facturen, betalingen en terugbetalingen</span></div>
+                <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" class="pictogram"><circle cx="12" cy="12" r="9.6"/><path d="m7.7 12.4 2.9 2.9 5.9-6.3"/></svg>
+              </li>
+              <li>
+                <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" class="pictogram"><path d="M3 9a9.3 9.3 0 1 1 .6 8.1M3 3.6V9h5.5"/><path d="m8.6 12.5 2.6 2.5 4.4-5"/></svg>
+                <div><b>Nazorg</b><span>Problemen na een eerdere reparatie</span></div>
+              </li>
+              <li>
+                <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" class="pictogram"><path d="M2.9 7 12 2l9.1 5v10L12 22l-9.1-5zM3 7l9 5 9-5M12 12v10m-4.5-17.5 9 5v4"/></svg>
+                <div><b>Onderdelen</b><span>Een los onderdeel bestellen of ruilen</span></div>
+              </li>
+              <li>
+                <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" class="pictogram"><path d="M3 13v-1a9 9 0 0 1 18 0v5a4.5 4.5 0 0 1-4.5 4.5h-3.2"/><rect x="2.9" y="11" width="4.3" height="7.5" rx="1.7"/><rect x="16.8" y="11" width="4.3" height="7.5" rx="1.7"/><path d="M13.5 21.5h-2.9"/></svg>
+                <div><b>Klantenservice</b><span>Vragen voor meerdere afdelingen</span></div>
+              </li>
             </ul>
           </div>
         </figure>
-        <h3 id="modelkeuze">De instructie van de reparatiedienst</h3>
-        <p>In het systeembericht staat welke rol Qwen heeft.</p>
-        <div class="command"><pre><code>Je verdeelt de binnenkomende e-mail van een reparatiedienst. Kies de afdeling die het verzoek van de klant moet afhandelen.</code></pre></div>
-        <p>Daarna volgt het gebruikersbericht. Voor iedere binnenkomende mail vult de applicatie het onderwerp en de volledige mailtekst in.</p>
-        <div class="command"><pre><code>informatie = algemene vraag over diensten, prijzen of voorwaarden
+        <h3 id="modelkeuze">De volledige prompt</h3>
+        <p>Qwen krijgt per mail één prompt. Het systeembericht (<code>system</code>) bevat de vaste opdracht. Het gebruikersbericht (<code>user</code>) bevat de afdelingslijst, het onderwerp en de mailtekst. Het chatsjabloon van Qwen zet beide berichten achter elkaar en markeert met <code>assistant</code> waar het antwoord begint.</p>
+        <p>Dit is de volledige prompt voor de ingekorte mail uit het schema.</p>
+        <div class="command mailprompt"><pre><code><span>&lt;|im_start|&gt;system</span>
+Je verdeelt de binnenkomende e-mail van een reparatiedienst. Kies de afdeling die het verzoek van de klant moet afhandelen.<span>&lt;|im_end|&gt;</span>
+<span>&lt;|im_start|&gt;user</span>
+informatie = algemene vraag over diensten, prijzen of voorwaarden
 storing = eerste reparatie of monteursbezoek aanvragen
 planning = bestaande afspraak afstemmen, wijzigen of annuleren
 controle = probleem na een eerdere reparatie
@@ -110,10 +139,12 @@ geld = bestaande factuur, betaling of terugbetaling
 service = meerdere verzoeken waarvoor verschillende afdelingen nodig zijn
 
 Klantmail:
-[onderwerp]
-[mailtekst]
+Even checken
+Waarom is de afgesproken korting niet op de rekening voor de magnetron verwerkt?
 
-Kies het juiste trefwoord uit de lijst.</code></pre></div>
+Kies het juiste trefwoord uit de lijst.<span>&lt;|im_end|&gt;</span>
+<span>&lt;|im_start|&gt;assistant</span>
+Trefwoord:</code></pre></div>
         <p>Bij het standaardmodel vergelijkt het filter de scores voor de zeven antwoordwoorden. Elk woord past hier in één token. De hoogste score bepaalt de afdeling. Zo staat <code>controle</code> voor Nazorg en <code>geld</code> voor Facturatie. Die woorden zijn antwoordopties. Een mail over een betaling kan dus naar Facturatie gaan zonder dat het woord ‘geld’ erin voorkomt.</p>
       </section>
       <section id="training" class="chapter">
