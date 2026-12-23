@@ -221,16 +221,11 @@ Kies het juiste trefwoord uit de lijst.</code></pre></div>
         <p>Het leertempo en de precisie waarmee de gewichten zijn opgeslagen, verschilden per methode. We hebben die instellingen niet per methode geoptimaliseerd. De cijfers laten zien wat deze aanpakken in dit experiment opleverden. Met andere instellingen kan de volgorde veranderen.</p>
         <p><a href="methoden/">Bekijk de meetresultaten en instellingen per methode ↗</a></p>
       </section>
-      <section id="wanneer" class="chapter">
-        <h2>Wanneer is finetuning zinvol?</h2>
-        <p>Finetuning is het proberen waard als dezelfde taak vaak terugkomt, je het gewenste antwoord duidelijk kunt opschrijven en je genoeg nagekeken voorbeelden hebt. Begin met een prompt en een nulmeting. Zo kun je later zien hoeveel extra training daadwerkelijk oplevert.</p>
-        <ul class="use-cases">
-          <li><strong>Supporttickets labelen.</strong> Leer je eigen categorieën, zoals toegang, storing en factuurvraag. Laat medewerkers de onduidelijke tickets beoordelen.</li>
-          <li><strong>Productomschrijvingen indelen.</strong> Leer welke korte, rommelige leveranciersomschrijvingen in welke categorie van je catalogus thuishoren.</li>
-          <li><strong>Velden uit werkbonnen halen.</strong> Leer welke tekst de datum, het apparaat of het referentienummer bevat. Meet de fout per veld.</li>
-          <li><strong>Notities structureren.</strong> Laat een lokaal model gespreksnotities omzetten naar een vast schema voor actie, eigenaar en deadline.</li>
-        </ul>
-        <p>Geef actuele feiten, zoals de status van een afspraak, bij de vraag mee. Gebruik finetuning om het model te leren <strong>hoe het een vaste taak uitvoert</strong>.</p>
+      <section id="conclusie" class="chapter">
+        <h2>Conclusie</h2>
+        <p>De theorie achter finetuning kan behoorlijk ingewikkeld zijn. In de praktijk bleek het verrassend eenvoudig om een klein lokaal taalmodel op je eigen laptop bij te trainen. En voor de reparatiedienst maakte dat veel verschil.</p>
+        <p>Door alleen de laatste vier blokken van Qwen te finetunen, steeg het percentage mails dat meteen bij de juiste afdeling terechtkwam van <strong>27,9% naar 78,8%</strong>. De hoogste score haalden we met een aparte classificatielaag. Daarmee kwam <strong>82,3%</strong> van de mails goed terecht, terwijl de gewichten van Qwen zelf gelijk bleven.</p>
+        <p>Gebruik je al een lokaal model voor een terugkerende taak? Dan is finetuning vooral interessant als je goede testgevallen kunt maken. Bij de reparatiedienst lag voor elke mail vooraf vast wat de juiste afdeling was. Met een deel van de voorbeelden train je het model. Met een aparte testset meet je hoe vaak het model vóór en na de training het juiste antwoord geeft.</p>
       </section>
       <section id="zelf-doen" class="chapter">
         <h2>Probeer het zelf</h2>
