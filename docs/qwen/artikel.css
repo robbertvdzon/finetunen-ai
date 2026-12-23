@@ -94,17 +94,6 @@ figcaption {
   letter-spacing: .03em;
 }
 
-.customer-brief {
-  margin: 28px 0;
-  padding-block: 16px;
-  border-block: 1px solid var(--line);
-}
-.customer-brief blockquote {
-  max-width: 72ch;
-  font: 1.2em/1.4 Georgia, serif;
-}
-.customer-brief p { margin: .55rem 0 0; color: var(--muted); font-size: .82rem; }
-
 .workflow-figure, .formula-figure { margin: 28px 0; }
 
 .data-grid { display: block; margin: 28px 0; }

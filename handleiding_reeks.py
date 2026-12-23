@@ -30,12 +30,6 @@ leertempo = 5e-4''',
 for i in range(20, 24):
     q.model.layers[i] = Adapter(q.layers[i], 896, q.model.embed_tokens.weight.dtype)
 leertempo = 3e-4''',
-    'ia3': '''q.freeze()
-for laag in q.layers:
-    laag.self_attn.k_proj = Schaal(laag.self_attn.k_proj, False)
-    laag.self_attn.v_proj = Schaal(laag.self_attn.v_proj, False)
-    laag.mlp.down_proj = Schaal(laag.mlp.down_proj, True)
-leertempo = 3e-4''',
 }
 INSTELLING['lora'] = '''from mlx_lm.tuner.utils import linear_to_lora_layers
 q.freeze()
@@ -58,10 +52,9 @@ namen = {vast["afdelingen"]!r}
 woorden = {vast["antwoorden"]!r}
 systeem = """{systeem}"""
 vraag = """{prompt}"""''', stuk('invoer')]
-    if k in ('adapterlagen','ia3'):
+    if k=='adapterlagen':
         bron = (ROOT/'docs/qwen/vergelijk.py').read_text()
-        start,einde = ('Adapter','Schaal') if k=='adapterlagen' else ('Schaal','VoorloopCache')
-        delen.append(bron[bron.index('class '+start):bron.index('class '+einde)].strip())
+        delen.append(bron[bron.index('class Adapter'):bron.index('class Schaal')].strip())
     if k=='basis':
         delen.append('''q.eval()
 if sys.argv[1] == "meet":
@@ -84,9 +77,8 @@ def export(k):
         body += '''herstel()
 schrijf_gguf(load("qwen")[0], "basis")
 '''
-        if k in ('lora','qlora','ia3'):
-            fuse = 'laag.fuse()' if k=='ia3' else 'laag.fuse(dequantize=True)'
-            body += f'''fusies = [(k, {fuse}) for k, laag in q.named_modules() if hasattr(laag, "fuse")]
+        if k in ('lora','qlora'):
+            body += '''fusies = [(k, laag.fuse(dequantize=True)) for k, laag in q.named_modules() if hasattr(laag, "fuse")]
 q.update_modules(tree_unflatten(fusies))
 '''
         if k=='qlora':
@@ -258,7 +250,7 @@ cd "$HOME/qwen-post"
     alleen=basis or k in LOKAAL
     ollama='4. Optioneel · Het basismodel in Ollama' if k in LOKAAL else '3. '+('Start Qwen in Ollama' if basis else 'Zet beide modellen in Ollama')
     html+=f'''<section class="chapter"><h2>{ollama}</h2>
-    <p>{'Deze stap laat alleen de oorspronkelijke Qwen in Ollama draaien. De getrainde variant gebruik je in stap 3.' if k in LOKAAL else 'Voor Ollama maken we per model één GGUF-bestand met de gewichten en de woordenlijst.'} {'De LoRA-correcties worden vooraf in de gewichten verwerkt.' if k in ('lora','qlora') else 'De schaalfactoren worden vooraf in de bijbehorende gewichten verwerkt.' if k=='ia3' else ''} De omzetter hieronder hoort specifiek bij Qwen2.5 0,5B Instruct. Hij gebruikt het pakket <code>gguf</code> uit stap 1.</p>
+    <p>{'Deze stap laat alleen de oorspronkelijke Qwen in Ollama draaien. De getrainde variant gebruik je in stap 3.' if k in LOKAAL else 'Voor Ollama maken we per model één GGUF-bestand met de gewichten en de woordenlijst.'} {'De LoRA-correcties worden vooraf in de gewichten verwerkt.' if k in ('lora','qlora') else ''} De omzetter hieronder hoort specifiek bij Qwen2.5 0,5B Instruct. Hij gebruikt het pakket <code>gguf</code> uit stap 1.</p>
     <p>Open de Ollama-app. Gebruik je alleen de commandline, start dan <code>ollama serve</code> in een aparte terminal. Eén draaiende server is genoeg.</p>
     <h3>Maak het exportprogramma</h3>
     <p>Dit blok combineert de code uit stap 2 met de omzetter. Het schrijft <code>export-{k}.py</code>. Bij het exporteren wordt er geen training gestart.</p>
@@ -266,7 +258,7 @@ cd "$HOME/qwen-post"
     <h3>Importeer en stuur de mail met curl</h3>
     <p><code>ollama create</code> registreert <code>post-basis</code>{'' if alleen else ' en de getrainde versie <code>post-'+k+'</code>'}. Gebruik deze namen alleen als ze vrij zijn of je ze wilt vervangen. De eerste API-aanvraag laadt het model. Met <code>keep_alive</code> op nul komt het geheugen na de aanroep weer vrij.</p>
     {commando(aanroep(k))}
-    <p><code>plutil</code> toont het veld <code>response</code> uit het JSON-antwoord. Voor de mail over de korting gaf het basismodel in Ollama <code>controle</code> terug. {'' if alleen else 'De geëxporteerde versie gaf <code>'+('controle' if k=='ia3' else 'geld')+'</code> terug.'} De volgende keer volstaat deze aanroep. Vervang voor een eigen voorbeeld de klantmail in het veld <code>prompt</code> van het JSON-bestand. Laat de instructie en de speciale tokens staan.</p>
+    <p><code>plutil</code> toont het veld <code>response</code> uit het JSON-antwoord. Voor de mail over de korting gaf het basismodel in Ollama <code>controle</code> terug. {'' if alleen else 'De geëxporteerde versie gaf <code>geld</code> terug.'} De volgende keer volstaat deze aanroep. Vervang voor een eigen voorbeeld de klantmail in het veld <code>prompt</code> van het JSON-bestand. Laat de instructie en de speciale tokens staan.</p>
     {commando(herhaal(k))}
     <p><strong>Wat meet deze aanroep?</strong> Ollama genereert één token uit de hele woordenschat. De cijfers in het artikel komen uit MLX, dat de keuze beperkt tot zeven tokens of zeven afdelingsscores. Een vrije generatie kan dus iets anders opleveren. Zie ook <a href="https://docs.ollama.com/import">GGUF importeren</a> en <a href="https://docs.ollama.com/api/generate">de Ollama-API</a>.</p></section>'''
     html+=f'<section class="chapter"><h2>Een andere methode proberen</h2><ul class="keuzes">{keuze}</ul></section>'

@@ -55,7 +55,7 @@ Werk de lokale pagina’s na elke meting bij met `.venv/bin/python publiceer_pro
 
 ## Alle methoden op 1.000 validatie- en 1.000 eindtestmails
 
-De [negen metingen](https://robbertvdzon.github.io/finetunen-ai/methoden/) omvatten de nulmeting en acht afzonderlijke trainingsmethoden. De code bewaart de oorspronkelijke volgorde in het manifest voor de controlesommen. Alleen de negen sleutels in `REEKS` worden uitgevoerd en gepubliceerd. Qwen2.5 0,5B Instruct krijgt de instructie uit het artikel. De trainingssoftware verwerkt dezelfde 20.000 mails in batches van acht. Stap 0 en elke volgende controle na 100 stappen gebruiken de volledige validatieset uit `docs/qwen/data/duizend`.
+De [acht metingen](https://robbertvdzon.github.io/finetunen-ai/methoden/) omvatten de nulmeting en zeven afzonderlijke aanpakken. De code bewaart de oorspronkelijke volgorde in het manifest voor de controlesommen. Alleen de acht sleutels in `REEKS` worden uitgevoerd en gepubliceerd. Qwen2.5 0,5B Instruct krijgt de instructie uit het artikel. De trainingssoftware verwerkt dezelfde 20.000 mails in batches van acht. Stap 0 en elke volgende controle na 100 stappen gebruiken de volledige validatieset uit `docs/qwen/data/duizend`.
 
 Start vanuit de projectmap met de lokale MLX-omgeving en een pad naar de oorspronkelijke Qwen-gewichten. Op de Mac voorkomt `caffeinate` sluimeren door inactiviteit.
 
@@ -66,7 +66,7 @@ caffeinate -i .venv/bin/python -u reeks_duizend.py ./basis
 
 Dezelfde opdracht hervat de wachtrij. Een exclusief slot voorkomt twee gelijktijdige trainingen. Het script slaat voltooide proeven over. Een onderbroken training bewaart het apart en begint dan vanaf stap nul. Na een voltooide training laadt het script de bewaarde versie in een apart proces en controleert het of de validatie dezelfde score oplevert. Daarna volgt de eindtest. De eindtest is dezelfde als in de eerdere LoRA-proef.
 
-In `proef/reeks-duizend` staan de instellingen en bestandscontroles in `vast.json`, de actuele fase in `actief.json` en per methode de trainingscurve, de bewaarde gewichten en de uitslag per mail. Het overzicht gebruikt alleen geverifieerde eindtests voor de ranglijst. Publiceer pas na de negen afgeronde metingen. De handleidingen worden samengesteld uit de fragmenten in `handleiding/`, de klassen voor IA³ en adapterlagen uit `docs/qwen/vergelijk.py` en `handleiding_reeks.py`. De webpagina’s bevatten alle code.
+In `proef/reeks-duizend` staan de instellingen en bestandscontroles in `vast.json`, de actuele fase in `actief.json` en per methode de trainingscurve, de bewaarde gewichten en de uitslag per mail. Het overzicht gebruikt alleen geverifieerde eindtests voor de ranglijst. Publiceer pas na de acht afgeronde metingen. De handleidingen worden samengesteld uit de fragmenten in `handleiding/`, de klasse voor adapterlagen uit `docs/qwen/vergelijk.py` en `handleiding_reeks.py`. De webpagina’s bevatten alle code.
 
 ```sh
 .venv/bin/python publiceer_reeks.py

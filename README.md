@@ -1,8 +1,8 @@
 # Een lokaal model finetunen
 
-[Artikel](https://robbertvdzon.github.io/finetunen-ai/) · [Zelf trainen](https://robbertvdzon.github.io/finetunen-ai/zelf-aan-de-slag.html) · [Negen metingen](https://robbertvdzon.github.io/finetunen-ai/methoden/)
+[Artikel](https://robbertvdzon.github.io/finetunen-ai/) · [Zelf trainen](https://robbertvdzon.github.io/finetunen-ai/zelf-aan-de-slag.html) · [Acht metingen](https://robbertvdzon.github.io/finetunen-ai/methoden/)
 
-De blog vergelijkt Qwen2.5 0,5B Instruct met acht trainingsmethoden voor zeven afdelingen. Gebruik voor de blog [20.000 trainingsmails](docs/qwen/data/zeven/train.jsonl), [1.000 validatiemails](docs/qwen/data/duizend/validatie.jsonl) en [1.000 eindtestmails](docs/qwen/data/duizend/eindtest.jsonl). De classificatielaag haalde 823 van de 1.000 goed. De handleidingen tonen alle code. De instructies voor de publicatie staan onderaan in [ZEVEN.md](ZEVEN.md).
+De blog vergelijkt zeven aanpakken met de standaardversie van Qwen2.5 0,5B Instruct. Bij de best scorende aanpak bleven alle gewichten van Qwen gelijk en trainden we alleen de classificatielaag. Gebruik voor de blog [20.000 trainingsmails](docs/qwen/data/zeven/train.jsonl), [1.000 validatiemails](docs/qwen/data/duizend/validatie.jsonl) en [1.000 eindtestmails](docs/qwen/data/duizend/eindtest.jsonl). De classificatielaag haalde 823 van de 1.000 goed. De handleidingen tonen alle code. De instructies voor de publicatie staan onderaan in [ZEVEN.md](ZEVEN.md).
 
 ## Archief van de verkennende proeven
 

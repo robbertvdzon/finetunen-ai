@@ -19,7 +19,6 @@ REEKS = {
     'laatste-lagen': ('Laatste vier blokken', 45),
     'adapterlagen': ('Extra adapterlagen', 45),
     'lora': ('LoRA', 50),
-    'ia3': ('IA³', 60),
     'bitfit': ('BitFit', 60),
     'qlora': ('QLoRA', 75),
     'volledig': ('Hele model', 100),

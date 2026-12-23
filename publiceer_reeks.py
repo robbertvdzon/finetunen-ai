@@ -116,7 +116,7 @@ def techniek(k):
     if k==KOP:
         kop='Hoe krijgt elke afdeling een score?'
         alinea=[
-            'Na blok 24 heeft elke positie in de invoer 896 waarden. Neem het gemiddelde per kolom over alle echte posities, inclusief de instructie. Plak de laatste rij daarachter. Die laatste positie heeft alle voorgaande tokens kunnen meenemen. Het resultaat is steeds een rij van 1.792 getallen.',
+            'Je kunt de uitvoer van het laatste blok van Qwen zien als een tabel met één rij per token. Een token is een stukje tekst. Bij deze versie van Qwen heeft de tabel 896 kolommen. Het aantal rijen hangt af van de lengte van de invoer, inclusief de instructie. We berekenen voor elke kolom het gemiddelde en voegen de laatste rij toe. Die rij bevat informatie uit de hele voorafgaande tekst. Zo krijgt de classificatielaag voor elke mail 896 + 896 = 1.792 getallen.',
             'Van elk kenmerk trekken we het gemiddelde uit de trainingsset af. Dan delen we door de standaardafwijking, met 0,01 als ondergrens. Zo krijgt een kenmerk met grote waarden minder snel een onevenredig groot aandeel. Bij een nieuwe mail gebruiken we dezelfde gemiddelden en spreidingen.',
             'De classificatiematrix heeft zeven rijen van 1.792 gewichten. Per rij tellen we de gewogen waarden en één extra startwaarde bij elkaar op. De hoogste score bepaalt de afdeling. Tijdens de training vergelijkt de software die zeven scores met het juiste label. Alleen de 12.551 getallen van de nieuwe laag veranderen.',
         ]
@@ -141,8 +141,7 @@ def techniek(k):
         tekst=diagram(blokken,beschrijving,parallel=k=='qlora')
     uitleg=''.join(f'<p>{escape(p)}</p>' for p in alinea)
     if k!='basis':
-        bijschrift=('IA³ begon met alle factoren op 1. De geselecteerde versie is stap 0.' if k=='ia3' else
-                     'Echte gewichten uit de versie die de hoogste validatiescore haalde, afgerond op vijf decimalen.')
+        bijschrift='Echte gewichten uit de versie die de hoogste validatiescore haalde, afgerond op vijf decimalen.'
         tekst+=gewichtsuitsnede(k,W/k/'beste.safetensors',bijschrift)
     if k in BRONNEN:
         label,url=BRONNEN[k]
@@ -159,7 +158,6 @@ INTRO = {
     'qlora': 'Dezelfde correcties als bij LoRA, met een verschil in de opslag van Qwen. De vaste matrices gebruiken hier vier bits per gewicht, plus gedeelde schaalgegevens. De adapter kan nog steeds kleine veranderingen leren.',
     'laatste-lagen': 'De eerste twintig blokken verwerken de mail zoals altijd. Alleen in blok 21 tot en met 24 mag de training de bestaande berekeningen bijstellen. De vorm van het model blijft gelijk.',
     'volledig': 'Alle 494.032.768 gewichten mogen veranderen. Ook de opzoektabel die aan het begin de tekst omzet in getallen. Om het geheugengebruik te beperken berekent MLX tijdens het terugrekenen sommige tussenresultaten opnieuw. Dat heet gradient checkpointing.',
-    'ia3': 'Bij IA³ krijgt een reeks tussenwaarden een eigen volumeknop per getal. De training kan bijvoorbeeld de bijdrage van het ene kenmerk halveren en een ander versterken. Alle knoppen beginnen op 1.',
     'bitfit': 'BitFit laat de grote matrices ongemoeid. Alleen de vaste waarden die Qwen na een vermenigvuldiging optelt, mogen veranderen. Dat zijn hier 27.648 getallen, verspreid over alle 24 blokken.',
     'adapterlagen': 'Na elk van de laatste vier blokken komt een klein netwerk. Dat krijgt de uitkomst van het hele blok en leert welke correctie het volgende blok nodig heeft. Er zijn 229.376 extra gewichten.',
 }
@@ -185,8 +183,6 @@ def detail(key,r):
     uitleg=f'Dat zijn {verschil} goede keuzes meer dan bij de nulmeting.'
     if key=='basis':
         uitleg='Het standaardmodel koos voor vier afdelingen geen enkele mail correct.'
-    if key=='ia3':
-        uitleg='Geen getrainde versie versloeg stap 0 op de validatieset. Daardoor gaat de ongewijzigde versie naar de eindtest en is de score gelijk aan de nulmeting.'
     if key=='volledig':
         uitleg+=' De validatiescore lag 17,2 procentpunt hoger dan de eindscore. De meting laat zien dat de gekozen versie op de tweede set minder goed presteert. De oorzaak is hiermee nog niet vastgesteld.'
     tekst+=f'''<section class="chapter"><h2>{e['goed']} van de 1.000 goed</h2>
@@ -212,19 +208,35 @@ def detail(key,r):
     return document(naam+' · 1.000 mails',tekst,'methoden/reeks-'+key+'.html')
 
 
+# Leertempo en opslag van de trainbare gewichten in de gepubliceerde runs.
+INSTELLINGEN = {
+    'classificatielaag': ('0,001', 'float32'),
+    'laatste-lagen': ('0,00002', 'bfloat16'),
+    'lora': ('0,0001', 'float32'),
+    'qlora': ('0,0001', 'float32'),
+    'adapterlagen': ('0,0003', 'bfloat16'),
+    'bitfit': ('0,0005', 'bfloat16'),
+    'volledig': ('0,00002', 'bfloat16'),
+}
+
+
 def overzicht(actief,metingen):
     assert metingen.keys()==REEKS.keys() and all(r['eind'] for r in metingen.values())
+    assert INSTELLINGEN.keys()==metingen.keys()-{'basis'}
     rijen=[]
+    instellingen=[]
     for k,r in sorted(metingen.items(),key=lambda item:-item[1]['eind']['goed']):
         e,t,b=r['eind'],r['training'],r['beste']
+        if k!='basis':
+            instellingen.append([r['naam'], *INSTELLINGEN[k]])
         tijd=duur(t['seconden']) if t else '—'
         waarden=[tijd,aantal(b['stap']) if b else '—',aantal(t['uitgevoerde_stappen']) if t else '—',
                  pct(r['score']),str(e['goed']),str(e['fout']),pct(e['goed'])]
         cellen=''.join(f'<td>{escape(v)}</td>' for v in waarden)
         rijen.append(f'<tr id="proef-{k}"><th scope="row"><a href="reeks-{k}.html">{r["naam"]}</a></th>{cellen}</tr>')
     return f'''<header class="tutorial-title"><p class="eyebrow">Qwen2.5 0,5B Instruct · {len(metingen)} metingen</p>
-    <h1>Welke manier van finetunen werkt het best?</h1>
-    <p>De classificatielaag gaf 823 van de 1.000 mails de juiste bestemming. Dat zijn er 544 meer dan bij de nulmeting. Ook de training duurde het kortst. Van de varianten die rechtstreeks in Ollama draaien, scoorden de laatste vier blokken het best.</p></header>
+    <h1>Hoe goed verdeelde Qwen de mails?</h1>
+    <p>Met een aparte classificatielaag kwamen 823 van de 1.000 mails bij de juiste afdeling terecht. Dat zijn er 544 meer dan bij de nulmeting. Alleen de extra laag is getraind. De gewichten van Qwen bleven gelijk. Van de varianten die rechtstreeks in Ollama draaien, scoorden de laatste vier blokken het best.</p></header>
     <section class="chapter" id="vergelijking"><h2>De eindstand</h2>
     <p>Elke methode heeft een eigen pagina met uitleg, resultaten per afdeling en de commando’s om de proef zelf uit te voeren.</p>
     <div class="table-frame results metingen" role="region" aria-label="{len(metingen)} eindmetingen" tabindex="0">
@@ -232,9 +244,14 @@ def overzicht(actief,metingen):
     {''.join(rijen)}</tbody></table></div>
     <p>De trainingsduur omvat het laden, voorbereiden, trainen en valideren van de geslaagde run. De eindtest en afgebroken pogingen tellen niet mee.</p>
     <h3>Hoe lees je de tabel?</h3>
-    <p>Het filter kiest altijd één van zeven afdelingen. De eerste keuze telt. Goed en fout gaan over dezelfde 1.000 eindtestmails. De kolom Validatie toont de beste score op 1.000 andere mails. Zo won bij IA³ stap 0. De training leverde geen versie op die het oorspronkelijke model op de validatieset versloeg.</p>
-    <p>Een trainingsstap verwerkt acht mails. Vanaf stap 0 volgt om de 100 stappen een controle. De eerste versie met de hoogste score blijft bewaard. Na minstens 2.500 stappen stopt de training zodra vijf controles achter elkaar geen verbetering hebben opgeleverd. Pas na het opnieuw laden en controleren van de gekozen versie volgt de eindtest.</p>
+    <p>Het filter kiest altijd één van zeven afdelingen. De eerste keuze telt. Goed en fout gaan over dezelfde 1.000 eindtestmails. De kolom Validatie toont de beste score op 1.000 andere mails.</p>
+    <p>Een trainingsstap verwerkt acht mails. Vanaf stap 0 volgt om de 100 stappen een controle. De eerste versie met de hoogste score blijft bewaard. Na minstens 2.500 stappen stopt de training zodra vijf controles achter elkaar geen verbetering hebben opgeleverd. De validatiescore bepaalt welke versie naar de eindtest gaat. De eindtestmails tellen bij die keuze niet mee. Dezelfde eindtest is ook gebruikt in eerdere verkennende proeven.</p>
+    <h3 id="instellingen">Welke instellingen verschilden per methode?</h3>
+    <p>Het leertempo bepaalt mede hoe groot de aanpassing per trainingsstap is. De precisie bepaalt hoe nauwkeurig een gewicht kan worden opgeslagen. Bij <code>float32</code> gebruikt elk getal 32 bits, bij <code>bfloat16</code> zijn dat er 16. Daardoor kunnen kleine aanpassingen bij het afronden verloren gaan.</p>
+    {tabel('Instellingen per methode', ['Methode', 'Leertempo', 'Precisie van de trainbare gewichten'], instellingen)}
+    <p>Bij QLoRA staan de vaste matrices van Qwen in 4 bits per gewicht. De tabel toont de precisie van de kleine matrices die tijdens de training veranderen.</p>
     <h3>Wat zeggen de verschillen?</h3>
+    <p>We hebben het leertempo en de precisie niet per methode geoptimaliseerd. Daardoor kun je uit de eindstand niet afleiden welke methode in het algemeen het beste werkt.</p>
     <p>Dit is één meting per aanpak op synthetische Nederlandstalige mails. Sommige categorieën bevatten 176 mails, andere 60. De eindscore weegt elke mail even zwaar. De uitkomst geldt voor deze taak, deze verdeling en deze instellingen. Toets een kandidaat voor ingebruikname op nieuwe, echte klantmails.</p>
     <p><a href="../qwen/data/zeven/train.jsonl">20.000 trainingsmails</a> · <a href="../qwen/data/duizend/validatie.jsonl">1.000 validatiemails</a> · <a href="../qwen/data/duizend/eindtest.jsonl">1.000 eindtestmails</a></p></section>'''
 
@@ -253,7 +270,7 @@ def ranglijst(metingen):
     if len(klaar)<2:
         return ''
     titel='Eindresultaten' if len(klaar)==len(REEKS) else 'Tussenstand van de eindtests'
-    delen=[f'<h3>{titel}</h3><p>Elke balk toont hoeveel van de 1.000 eindtestmails meteen bij de juiste afdeling terechtkwamen. De trainingsduur is de gemeten tijd inclusief de validaties tijdens de training. De aparte eindtest telt niet mee.</p>']
+    delen=[f'<h3 id="vergelijking">{titel}</h3><p>Elke balk toont hoeveel van de 1.000 eindtestmails meteen bij de juiste afdeling terechtkwamen. De trainingsduur is de gemeten tijd inclusief de validaties tijdens de training. De aparte eindtest telt niet mee.</p>']
     for k,d in klaar:
         n=d['eind']['goed']
         kleur='#b64022' if k=='basis' else '#00675e'
@@ -266,26 +283,17 @@ def ranglijst(metingen):
             </span>
           </div>
           <div aria-hidden="true" style="height:10px;background:#dfe8e1;border-radius:4px;margin-top:.35rem"><div style="height:100%;border-radius:4px;background:{kleur};width:{n/10:.1f}%"></div></div></div>""")
-    delen.append('<p>Dit zijn resultaten op synthetische mails. Dezelfde eindtest is ook in verkennende proeven gebruikt. Een klein verschil tussen twee methoden kan op een andere set mails anders uitvallen.</p>')
+    delen.append('<p>Dit zijn resultaten op synthetische mails. Een klein verschil tussen twee methoden kan op een andere set mails anders uitvallen.</p>')
     return '\n'.join(delen)
 
 
 def blog(metingen):
     artikel=DOCS.parent/'index.html'
     html=artikel.read_text()
-    kop='      <section id="vergelijking" class="chapter">'
-    assert html.count(kop)==1
-    links,deel=html.split(kop)
-    midden,rechts=deel.split('</section>',1)
-    if BEGIN not in midden:
-        marker='        <p><a href="methoden/">Bekijk de voortgang en de resultaten per methode'
-        assert midden.count(marker)==1
-        midden=midden.replace(marker,BEGIN+EINDE+'\n'+marker)
-    assert midden.count(BEGIN)==midden.count(EINDE)==1
-    midden=midden.split(BEGIN)[0]+BEGIN+ranglijst(metingen)+EINDE+midden.split(EINDE)[1]
-    if all(r['eind'] for r in metingen.values()):
-        midden=midden.replace('Bekijk de voortgang en de resultaten per methode','Bekijk alle metingen per methode')
-    schrijf(artikel,links+kop+midden+'</section>'+rechts)
+    assert html.count(BEGIN)==html.count(EINDE)==1
+    links, rest=html.split(BEGIN)
+    _, rechts=rest.split(EINDE)
+    schrijf(artikel,links+BEGIN+ranglijst(metingen)+EINDE+rechts)
 
 
 def publiceer():

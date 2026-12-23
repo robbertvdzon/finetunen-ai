@@ -37,7 +37,7 @@
         <h2 id="nog-even-dit">Eerst even dit</h2>
         <p>Laten we eerlijk zijn. Ik heb dit artikel niet helemaal zelf geschreven. Samen met het OpenAI Astra-model heb ik aan heel wat versies geschaafd. Soms omdat ik de uitleg zelf nog niet begreep, soms omdat de uitkomst me verbaasde. Het is zo een eerlijk verslag geworden van mijn zoektocht en mijn experimenten met finetuning. Alle cijfers komen uit tests die ik op mijn eigen laptop heb uitgevoerd.</p>
         <p>Op de subpagina’s gaan we dieper in op de techniek. Als ik de berekeningen stap voor stap probeer te volgen, merk ik dat ik zelf de wiskundige basis mis om precies te begrijpen hoe taalmodellen en de verschillende manieren van finetunen werken.</p>
-        <p>Voor dit onderzoek heb ik me daarom vooral gericht op de praktijk. Welke manieren van finetunen zijn er, hoe pas je ze toe en hoeveel verschil maken ze? Door ze zelf uit te proberen, wilde ik ontdekken welke aanpak voor deze specifieke toepassing het meeste effect heeft.</p>
+        <p>Ik wilde vooral weten wat finetuning in de praktijk oplevert. Tot mijn verrassing haalde ik de hoogste score met een aparte <strong>classificatielaag</strong>. Qwen verwerkt de mail en de extra laag kiest de afdeling. Ik trainde alleen die laag. De gewichten van Qwen zelf bleven gelijk.</p>
       </aside>
 
       <section id="theorie" class="chapter">
@@ -49,23 +49,23 @@
 
         <h3 id="qwen">Waar in het model kun je iets veranderen?</h3>
         <p>Het model in dit experiment is <strong>Qwen2.5 0,5B Instruct</strong>. Het heeft bijna een half miljard gewichten en past op een laptop. Qwen zet elk token uit de invoer om in een reeks getallen. Die reeksen gaan door 24 transformerblokken.</p>
-        <p>Je kunt de blokken zien als 24 instanties van dezelfde klasse. Ze voeren dezelfde code uit, elk met hun eigen gewichten. In elk blok kan Qwen informatie uit eerdere tokens combineren. Zo krijgt ‘maandag’ in ‘Kan de afspraak naar maandag?’ een andere betekenis dan in ‘Kan de factuur maandag betaald worden?’</p>
+        <p>Je kunt de blokken zien als 24 instanties van dezelfde klasse. Ze voeren dezelfde code uit, elk met hun eigen gewichten. In elk blok kan Qwen informatie uit eerdere tokens combineren. Vergelijk ‘Kan de afspraak naar maandag?’ met ‘Kan de factuur maandag betaald worden?’ Het woord ‘maandag’ is hetzelfde, maar de context verschilt. In de eerste zin gaat het om een afspraak, in de tweede om een betaling.</p>
         <p>Zo’n blok is een combinatie van code en matrices. De code bepaalt welke berekeningen Qwen uitvoert. De matrices bevatten de gewichten voor die berekeningen. Eerst bepaalt <em>attention</em> welke informatie van eerdere posities meetelt. Daarna bewerkt een klein netwerk, het <em>feedforward</em>-deel, de waarden per positie. De uitkomst van het ene blok gaat door naar het volgende.</p>
         <p>Qwen gebruikt hiervoor zeven grote matrices per blok, samen 168. Na het laatste blok zet het taalmodel de getallen van de laatste positie om in scores voor mogelijke volgende tokens.</p>
         <h3>Wat kun je allemaal trainen?</h3>
         <p>Er zijn veel manieren om een taalmodel aan te passen. Je kunt bijvoorbeeld ook extra invoer leren met prompt tuning of extra informatie beschikbaar maken voor attention met prefix tuning. Voor deze proef is een selectie gemaakt op basis van wat op een laptop haalbaar leek en wat bij de taak past.</p>
         <ul class="use-cases">
           <li><strong>De bestaande gewichten.</strong> Train <a href="methoden/reeks-volledig.html">het hele model</a> of alleen <a href="methoden/reeks-laatste-lagen.html">de laatste vier blokken</a>. Bij <a href="methoden/reeks-bitfit.html">BitFit</a> verander je alleen de vaste getallen die bij bepaalde berekeningen worden opgeteld.</li>
-          <li><strong>Een correctie onderweg.</strong> <a href="methoden/reeks-ia3.html">IA³</a> leert tussenwaarden te versterken of af te zwakken. <a href="methoden/reeks-lora.html">LoRA</a> zet twee kleine matrices naast een bestaande matrix. <a href="methoden/reeks-qlora.html">QLoRA</a> doet dat met een compacter opgeslagen basis. Je kunt ook <a href="methoden/reeks-adapterlagen.html">na een heel blok een correctie leren</a>.</li>
+          <li><strong>Een correctie onderweg.</strong> <a href="methoden/reeks-lora.html">LoRA</a> zet twee kleine matrices naast een bestaande matrix. <a href="methoden/reeks-qlora.html">QLoRA</a> doet dat met een compacter opgeslagen basis. Je kunt ook <a href="methoden/reeks-adapterlagen.html">na een heel blok een correctie leren</a>.</li>
           <li><strong>Een eigen uitgang.</strong> Zijn de mogelijke antwoorden vooraf bekend? Dan kun je een <a href="methoden/reeks-classificatielaag.html">classificatielaag</a> leren kiezen tussen die antwoorden.</li>
         </ul>
-        <p>In deze proef leverde een aanpassing aan het einde van de berekening de meeste winst op. Kijk in de afbeelding eens naar de twee uitgangen onderaan. Wat zou er gebeuren als je de taaluitgang overslaat?</p>
+        <p>Onderaan het schema zie je twee uitgangen. Links voorspelt Qwen welk woord volgt. Rechts gebruikt de classificatielaag dezelfde tussenresultaten om direct een afdeling te kiezen.</p>
         <figure class="formula-figure">
           <div class="matrix-afbeelding" role="region" aria-label="Qwen en de plaatsen waar je kunt trainen" tabindex="0">
-            <img src="assets/qwen-route-zeven.svg?v=2" width="1180" height="1390" loading="lazy"
+            <img src="assets/qwen-route-zeven.svg?v=3" width="1180" height="1390" loading="lazy"
                  alt="Links de invoer, 24 blokken en de uitvoer. Bij volledig finetunen veranderen gewichten in het hele model. LoRA voegt correcties toe in blokken 21 tot en met 24. De classificatielaag zit na blok 24.">
           </div>
-          <figcaption>Links volg je een mail door Qwen. Rechts zie je waar de verschillende methoden iets veranderen. <a href="assets/qwen-route-zeven.svg?v=2">Bekijk de plaat op groot formaat</a></figcaption>
+          <figcaption>Links volg je een mail door Qwen. Rechts zie je waar de verschillende methoden iets veranderen. <a href="assets/qwen-route-zeven.svg?v=3">Bekijk de plaat op groot formaat</a></figcaption>
         </figure>
       </section>
 
@@ -114,36 +114,38 @@ Klantmail:
 [mailtekst]
 
 Kies het juiste trefwoord uit de lijst.</code></pre></div>
+        <p>Na het gebruikersbericht zet het filter alvast <code>Trefwoord:</code> aan het begin van het antwoord. Qwen berekent dan welk woord daar het best op aansluit.</p>
         <p>Bij het standaardmodel vergelijkt het filter de scores voor de zeven antwoordwoorden. Elk woord past hier in één token. De hoogste score bepaalt de afdeling. Zo staat <code>controle</code> voor Nazorg en <code>geld</code> voor Facturatie. Die woorden zijn antwoordopties. Een mail over een betaling kan dus naar Facturatie gaan zonder dat het woord ‘geld’ erin voorkomt.</p>
       </section>
       <section id="training" class="chapter">
-        <h2>Een eigen uitgang voor zeven afdelingen</h2>
-        <p>Qwen kan antwoorden schrijven over de meest uiteenlopende onderwerpen. Voor dit filter is een veel kleinere taak genoeg. De applicatie heeft uiteindelijk alleen de naam van een afdeling nodig. Daarvoor kunnen we de getallen gebruiken die Qwen al heeft berekend, vlak voordat het een volgend token zou voorspellen.</p>
-        <p>Na het laatste blok zijn er per token 896 getallen. Het ene bericht heeft meer tokens dan het andere. Hoe maak je daar één invoer van vaste lengte van? Neem per kolom het gemiddelde over de hele invoer en zet de 896 getallen van de laatste positie erachter. Die laatste positie heeft via attention de voorgaande tekst kunnen meenemen.</p>
+        <h2>Hoe kiest de classificatielaag een afdeling?</h2>
+        <p>Bij de mail over de ontbrekende korting willen we weten welke afdeling de vraag kan beantwoorden. Qwen heeft de tekst al verwerkt voordat het een antwoord schrijft. De classificatielaag gebruikt dat tussenresultaat om elke afdeling een score te geven.</p>
+        <p>Stel je dat tussenresultaat voor als een tabel. Elke rij hoort bij één stukje tekst, een <em>token</em>. Bestaan de instructie en de mail samen bijvoorbeeld uit 250 tokens, dan heeft de tabel 250 rijen. Het aantal kolommen ligt vast. De makers van deze versie van Qwen hebben gekozen voor <strong>896 kolommen</strong>. De getallen in een rij beschrijven samen het stukje tekst in de context van wat eraan voorafging.</p>
+        <p>De classificatielaag verwacht voor elke mail evenveel getallen. Daarom berekent het filter voor elke kolom het gemiddelde. Dat levert 896 getallen op. Daarnaast neemt het filter de laatste rij mee, omdat Qwen daar de hele voorafgaande tekst heeft kunnen meewegen. Samen zijn dat <strong>896 + 896 = 1.792 getallen per mail</strong>, hoe kort of lang de mail ook is.</p>
         <figure class="kop-voorbeeld">
           <div class="route-label">Eindtestmail 247 · de ontbrekende korting</div>
           <div class="kop-schema">
-            <div class="leeslaag"><small>Qwen · vast</small><strong>Na blok 24</strong><span>Gemiddelde van alle posities <b>896</b></span><span>Laatste positie <b>896</b></span><em>1.792 waarden per mail</em></div>
+            <div class="leeslaag"><small>Qwen · vast</small><strong>Na blok 24</strong><span>Gemiddelde per kolom <b>896</b></span><span>Laatste rij <b>896</b></span><em>1.792 waarden per mail</em></div>
             <div class="kop-matrix"><small>Trainbaar</small><strong>Classificatielaag</strong><div class="matrix-strook" aria-hidden="true"></div><em>7 rijen × 1.792 gewichten<br>+ 7 startwaarden</em></div>
             <div class="kop-uit"><small>Score per afdeling</small><span>Inlichtingen <b>3,36</b></span><span>Nieuwe reparaties <b>−8,49</b></span><span>Planning <b>−4,56</b></span><span>Nazorg <b>−1,72</b></span><span>Onderdelen <b>−1,04</b></span><span class="winnaar">Facturatie <b>15,47</b></span><span>Klantenservice <b>4,51</b></span></div>
           </div>
           <figcaption>Werkelijke scores van de getrainde laag voor deze mail, afgerond op twee decimalen. Het zijn geen percentages. Facturatie heeft de hoogste score.</figcaption>
         </figure>
         <h3>Wat leert die laag?</h3>
-        <p>Stel je de classificatielaag voor als een tabel met zeven rijen. In de rij van Facturatie staat voor elk van de 1.792 invoerwaarden hoe zwaar die waarde meetelt. De laag vermenigvuldigt iedere invoerwaarde met het bijbehorende gewicht, telt de producten op en voegt één startwaarde toe. Diezelfde berekening levert voor elke andere afdeling ook een score op.</p>
+        <p>De classificatielaag heeft een eigen tabel met zeven rijen, één per afdeling. In de rij van Facturatie staat voor elk van de 1.792 invoerwaarden hoe zwaar die waarde meetelt. De laag vermenigvuldigt iedere invoerwaarde met het bijbehorende gewicht, telt de producten op en voegt één startwaarde toe. Diezelfde berekening levert voor elke andere afdeling ook een score op.</p>
         <p>Bij de training is de juiste afdeling bekend. Als een mail over een dubbele betaling vooral punten krijgt voor Nazorg, is de fout groot. De optimizer past de gewichten van de zeven rijen aan. Zo leert elke rij welke combinaties van kenmerken vaak bij de bijbehorende afdeling voorkomen.</p>
         <p>In totaal leert de laag <strong>12.551 getallen</strong>. Alle 494 miljoen gewichten van Qwen blijven gelijk. Strikt genomen trainen we hier een classificatielaag op een vast taalmodel. Juist daarom is de vergelijking met het finetunen van Qwen zelf interessant.</p>
         <h3>Wat heb je daarvoor nodig?</h3>
         <p>In deze proef laadt <strong>MLX LM</strong> het model op een Mac met Apple Silicon. <strong>MLX</strong> berekent de kenmerken van elke trainingsmail één keer en traint daarna de kleine laag. Het bestand <code>beste.safetensors</code> bevat de tabel en de zeven startwaarden. In <code>normalisatie.safetensors</code> staat hoe de invoerwaarden op een vergelijkbare schaal zijn gebracht. Bij een nieuwe mail gebruik je dezelfde schaal.</p>
-        <p><strong>Ollama</strong> kan Qwen lokaal draaien. Voor deze eigen uitgang hebben we ook de tussenresultaten van alle tokens nodig. Daarom draait het filter met de classificatielaag via een kleine lokale Python-service. Verderop kun je beide varianten met <code>curl</code> aanroepen.</p>
-        <h3>Waarom drie bestanden met mails?</h3>
+        <p><strong>Ollama</strong> kan Qwen lokaal draaien. De classificatielaag heeft de tussenresultaten van alle tokens nodig. Daarom draait het filter met de classificatielaag via een kleine lokale Python-service. Verderop kun je beide varianten met <code>curl</code> aanroepen.</p>
+        <h3 id="datasets">Waarom drie bestanden met mails?</h3>
         <p>De mails zijn synthetisch. Er zitten onder meer tikfouten, korte vragen en doorgestuurde berichten tussen. Voor elke mail ligt vooraf vast welke afdeling hem moet krijgen.</p>
         <div class="data-grid">
           <div><strong>20.000 trainingsmails</strong><p>Elk voorbeeld bevat een onderwerp, een mail en de juiste afdeling. Per stap verwerkt de training acht mails. Na 2.500 stappen is de hele set één keer aan bod gekomen.</p></div>
           <div><strong>1.000 validatiemails</strong><p>Elke 100 stappen meet je hoe vaak Qwen de juiste afdeling kiest. Daarmee bepaal je welke versie je bewaart. Ook vóór de eerste stap meten we de score.</p></div>
-          <div><strong>1.000 eindtestmails</strong><p>Met deze andere mails vergelijk je de gekozen versie met het standaardmodel. Je gebruikt ze pas nadat de selectie vaststaat.</p></div>
+          <div><strong>1.000 eindtestmails</strong><p>Met deze mails vergelijk je de gekozen versie met het standaardmodel. Ze tellen niet mee bij het kiezen van de trainingsstap.</p></div>
         </div>
-        <p>Waarom een aparte eindtest? Stel dat je twintig versies vergelijkt op dezelfde validatiemails. De winnaar kan toevallig goed scoren op de formuleringen in die specifieke set. De aparte eindtest laat zien hoe goed die versie presteert op mails die geen rol speelden bij de keuze van de trainingsstap.</p>
+        <p>Waarom een aparte eindtest? Stel dat je twintig versies vergelijkt op dezelfde validatiemails. De winnaar kan toevallig goed scoren op de formuleringen in die specifieke set. Daarom meten we de gekozen versie ook op een andere set mails. Die eindtest is al eerder gebruikt in verkennende proeven.</p>
         <p>De training duurt minimaal één volledige ronde. Daarna stopt de training zodra de validatiescore vijf controles achter elkaar geen nieuw record heeft bereikt. De versie met de hoogste score gaat door naar de eindtest. Dat kan een eerdere versie zijn dan de laatste.</p>
       </section>
       <section id="resultaten" class="chapter">
@@ -157,17 +159,7 @@ Kies het juiste trefwoord uit de lijst.</code></pre></div>
           <tr><th scope="row">Totaal</th><td>1.000</td><td>1.000</td></tr></tbody></table>
         </div>
         <p>Vergelijk je de twee voorspellingen per mail, dan zie je iets wat de totalen verbergen. De classificatielaag herstelde 560 fouten, waaronder de mail over de korting op de magnetron. Tegelijk kwamen 16 mails die eerst goed gingen nu verkeerd terecht. Per saldo zijn dat <strong>544 minder verkeerd bezorgde mails</strong>, een daling van 75,5%.</p>
-        <figure class="customer-brief">
-          <blockquote>“Mijn reparatie in Limmen is afgerond, maar jullie oplossing houdt geen stand. Kan dezelfde vakman terug?”</blockquote>
-          <p>Fragment uit een van de 16 mails die eerst goed gingen. De standaardversie koos Nazorg. De classificatielaag koos Klantenservice. De klant vraagt om herstel van eerder werk, dus Nazorg had de mail moeten krijgen.</p>
-        </figure>
-        <p>De verschillen per afdeling zijn groot. Van de 176 mails voor Onderdelen kwamen er nu 167 goed aan, tegenover nul met het standaardmodel. Bij Inlichtingen ging het nog vaak mis. Daar kwamen slechts 26 van de 60 mails goed terecht. Voor een echte invoering zou de reparatiedienst juist die fouten met medewerkers moeten bekijken en het filter op echte klantmails moeten toetsen.</p>
-        <p><a href="methoden/reeks-basis.html">Nulmeting per afdeling</a> · <a href="methoden/reeks-classificatielaag.html">Classificatielaag per afdeling</a></p>
-      </section>
-      <section id="vergelijking" class="chapter">
-        <h2>Loont het om meer gewichten te trainen?</h2>
-        <p>We vergelijken acht manieren van finetunen met het standaardmodel. Elke methode krijgt dezelfde instructie en dezelfde mails. Per mail telt de eerste keuze uit de zeven afdelingen. Alle 1.000 eindtestmails tellen mee.</p>
-        <!-- reeks-duizend --><h3>Eindresultaten</h3><p>Elke balk toont hoeveel van de 1.000 eindtestmails meteen bij de juiste afdeling terechtkwamen. De trainingsduur is de gemeten tijd inclusief de validaties tijdens de training. De aparte eindtest telt niet mee.</p>
+        <!-- reeks-duizend --><h3 id="vergelijking">Eindresultaten</h3><p>Elke balk toont hoeveel van de 1.000 eindtestmails meteen bij de juiste afdeling terechtkwamen. De trainingsduur is de gemeten tijd inclusief de validaties tijdens de training. De aparte eindtest telt niet mee.</p>
 <div style="margin:1rem 0">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2em 1em">
             <a href="methoden/reeks-classificatielaag.html">Classificatielaag</a>
@@ -240,18 +232,10 @@ Kies het juiste trefwoord uit de lijst.</code></pre></div>
             </span>
           </div>
           <div aria-hidden="true" style="height:10px;background:#dfe8e1;border-radius:4px;margin-top:.35rem"><div style="height:100%;border-radius:4px;background:#b64022;width:27.9%"></div></div></div>
-<div style="margin:1rem 0">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2em 1em">
-            <a href="methoden/reeks-ia3.html">IA³</a>
-            <span style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.15em 1.3em;font-variant-numeric:tabular-nums">
-              <small>73 min 47 s</small>
-              <strong style="white-space:nowrap">279 · 27,9%</strong>
-            </span>
-          </div>
-          <div aria-hidden="true" style="height:10px;background:#dfe8e1;border-radius:4px;margin-top:.35rem"><div style="height:100%;border-radius:4px;background:#00675e;width:27.9%"></div></div></div>
-<p>Dit zijn resultaten op synthetische mails. Dezelfde eindtest is ook in verkennende proeven gebruikt. Een klein verschil tussen twee methoden kan op een andere set mails anders uitvallen.</p><!-- einde-reeks-duizend -->
-        <p>Met 78,8% kwam de training van de laatste vier blokken het dichtst in de buurt. Het hele model trainen duurde ruim 110 minuten en leverde 48,6% op. Voor deze taak en deze instellingen bleek de kortste training ook de beste.</p>
-        <p><a href="methoden/">Bekijk alle metingen per methode ↗</a></p>
+<p>Dit zijn resultaten op synthetische mails. Een klein verschil tussen twee methoden kan op een andere set mails anders uitvallen.</p><!-- einde-reeks-duizend -->
+        <p>De classificatielaag haalde in deze proef de hoogste score (82,3%) en kostte de minste trainingstijd. Met alleen de laatste vier blokken kwam het filter op 78,8%. Het hele model trainen duurde ruim 110 minuten en leverde 48,6% op.</p>
+        <p>Het leertempo en de precisie waarmee de gewichten zijn opgeslagen, verschilden per methode. We hebben die instellingen niet per methode geoptimaliseerd. De cijfers laten zien wat deze aanpakken in dit experiment opleverden. Met andere instellingen kan de volgorde veranderen.</p>
+        <p><a href="methoden/">Bekijk de meetresultaten en instellingen per methode ↗</a></p>
       </section>
       <section id="wanneer" class="chapter">
         <h2>Wanneer is finetuning zinvol?</h2>

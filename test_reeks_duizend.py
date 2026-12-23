@@ -10,7 +10,7 @@ import publiceer_reeks as site
 
 class Reeks(unittest.TestCase):
     def test_definities(self):
-        self.assertEqual(len(REEKS),9)
+        self.assertEqual(len(REEKS),8)
         self.assertEqual(tuple(REEKS)[-3:],('bitfit','qlora','volledig'))
         self.assertEqual(len(z.CODES),7)
         self.assertEqual(len(z.TERMS),7)
@@ -68,12 +68,13 @@ class Reeks(unittest.TestCase):
             r['eind']=dict(goed=100)
         with tempfile.TemporaryDirectory() as tmp, patch.object(site,'DOCS',Path(tmp)/'methoden'):
             p=Path(tmp)/'index.html'
-            p.write_text('      <section id="vergelijking" class="chapter">'+site.BEGIN+site.EINDE+'</section>')
+            p.write_text('      <section id="resultaten" class="chapter">'+site.BEGIN+site.EINDE+'</section>')
             site.blog(data)
             tekst=p.read_text()
             site.blog(data)
             self.assertEqual(tekst,p.read_text())
             self.assertIn('Eindresultaten',tekst)
+            self.assertEqual(tekst.count('id="vergelijking"'),1)
             self.assertEqual(tekst.count('href='),len(REEKS))
 
     def test_grafiek(self):
