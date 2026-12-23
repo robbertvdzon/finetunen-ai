@@ -380,3 +380,6 @@ figcaption {
   .filter::before { bottom: 100%; }
   .filter::after { top: 100%; }
 }
+
+.hero.artikelintro { padding-bottom: clamp(24px, 3vw, 40px); }
+.artikelintro .intro { margin-bottom: 0; }
