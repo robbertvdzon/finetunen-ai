@@ -18,6 +18,8 @@ class Blog(unittest.TestCase):
                   *(DOCS/f'methoden/reeks-{k}.html' for k in REEKS)]:
             html = p.read_text()
             self.assertEqual(html.count('<h1'), 1)
+            if p.name.startswith('reeks-'):
+                self.assertIn('href="../#praktijk"', html.split('<figure', 1)[0])
             for ref in re.findall(r'(?:href|src)="(.*?)"', html):
                 url = urlsplit(ref)
                 if url.scheme:

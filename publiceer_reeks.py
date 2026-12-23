@@ -158,7 +158,7 @@ def techniek(k):
 
 
 INTRO = {
-    'basis': 'Hoeveel lukt er met alleen de instructie en de oorspronkelijke Qwen? Het filter kiest bij iedere mail één van zeven afdelingen. Deze uitkomst is het startpunt voor alle vergelijkingen.',
+    'basis': 'Bij deze nulmeting krijgt Qwen alleen de instructie en de mail. Het resultaat laat zien hoeveel ruimte er is voor verbetering door extra training.',
     'classificatielaag': 'Qwen leest de mail één keer. In plaats van een volgend woord te voorspellen, leert een kleine extra laag rechtstreeks kiezen tussen de zeven afdelingen. Alle gewichten van Qwen zelf blijven vast.',
     'volledig-classificatielaag': 'Helpt het om eerst Qwen zelf te trainen en daarna pas de zeven afdelingsscores te leren? We laden de gewichten van stap 1.900 uit de volledige training. In de tweede fase staan die vast en leert alleen een nieuwe classificatielaag.',
     'lora': 'LoRA staat voor Low-Rank Adaptation. De oorspronkelijke matrices blijven vast. Naast elk van de zeven grote matrices in de laatste vier blokken leren twee kleine matrices samen een correctie.',
@@ -177,6 +177,7 @@ def detail(key,r):
     assert e
     doe='../'+link(key)
     tekst=f'''<header class="tutorial-title"><p class="eyebrow">Qwen2.5 0,5B Instruct · {pct(e['goed'])} goed op de eindtest</p><h1>{naam}</h1>
+    <p>De <a href="../#praktijk">fictieve reparatiedienst uit het artikel</a> heeft één mailbox voor zeven afdelingen. Een lokaal e-mailfilter bepaalt waar elke mail naartoe gaat. De score geeft aan welk percentage van de 1.000 testmails meteen bij de juiste afdeling terechtkomt.</p>
     <p>{INTRO[key]}</p><p><a href="{doe}">Zelf uitvoeren vanaf de commandline ↗</a></p></header>'''
     tekst+=techniek(key)
     rijen=[]
