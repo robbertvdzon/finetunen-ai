@@ -55,7 +55,7 @@ Werk de lokale pagina’s na elke meting bij met `.venv/bin/python publiceer_pro
 
 ## Alle methoden op 1.000 validatie- en 1.000 eindtestmails
 
-De [wachtrij met twaalf proeven](https://robbertvdzon.github.io/finetunen-ai/methoden/) begint met een nulmeting. Daarna volgen tien trainingen en een classificatielaag op de beste versie van het volledig gefinetunede model. Qwen2.5 0,5B Instruct krijgt de instructie uit het artikel. De trainingssoftware verwerkt dezelfde 20.000 mails in batches van acht. Stap 0 en elke volgende controle na 100 stappen gebruiken de volledige validatieset uit `docs/qwen/data/duizend`.
+De [wachtrij met twaalf proeven](https://robbertvdzon.github.io/finetunen-ai/methoden/) begint met een nulmeting. Na BitFit trainen we het hele model en vervolgens een classificatielaag op de beste versie daarvan. QLoRA, prompt tuning en prefix tuning sluiten de reeks af. Qwen2.5 0,5B Instruct krijgt de instructie uit het artikel. De trainingssoftware verwerkt dezelfde 20.000 mails in batches van acht. Stap 0 en elke volgende controle na 100 stappen gebruiken de volledige validatieset uit `docs/qwen/data/duizend`.
 
 Start vanuit de projectmap met de lokale MLX-omgeving en een pad naar de oorspronkelijke Qwen-gewichten. Op de Mac voorkomt `caffeinate` sluimeren door inactiviteit.
 

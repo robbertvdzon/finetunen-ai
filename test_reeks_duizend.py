@@ -11,7 +11,7 @@ import publiceer_reeks as site
 class Reeks(unittest.TestCase):
     def test_definities(self):
         self.assertEqual(len(REEKS),12)
-        self.assertEqual(tuple(REEKS)[-2:],('volledig',COMBI))
+        self.assertEqual(tuple(REEKS)[-6:],('bitfit','volledig',COMBI,'qlora','prompt-tuning','prefix-tuning'))
         self.assertEqual(len(z.CODES),7)
         self.assertEqual(len(z.TERMS),7)
         self.assertEqual(len(set(z.TERMS)),7)

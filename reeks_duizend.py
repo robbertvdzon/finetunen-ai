@@ -13,7 +13,7 @@ from prompt_duizend import VALIDATIE, VERDELING
 
 ROOT = Path(__file__).resolve().parent
 W = ROOT/'proef/reeks-duizend'
-REEKS = {
+PROEVEN = {
     'basis': ('Zonder finetuning', 0),
     'classificatielaag': ('Classificatielaag', 15),
     'laatste-lagen': ('Laatste vier blokken', 45),
@@ -28,6 +28,11 @@ REEKS = {
     'volledig-classificatielaag': ('Hele model + classificatielaag', 15),
 }
 COMBI = 'volledig-classificatielaag'
+# De oorspronkelijke volgorde in vast.json hoort bij de opgeslagen controlesommen.
+# De uitvoer en de tabel gebruiken de actuele wachtrij.
+REEKS = PROEVEN.copy()
+for key in ('qlora', 'prompt-tuning', 'prefix-tuning'):
+    REEKS[key] = REEKS.pop(key)
 INSTRUCTIE = 'D3'
 
 
@@ -51,7 +56,7 @@ def manifest(model):
                 tokenizer=vingerafdruk(model/'tokenizer.json'),
                 train=vingerafdruk(TRAIN), validatie=vingerafdruk(VALIDATIE),
                 eindtest=vingerafdruk(EIND), instructie=list(PROMPTS[INSTRUCTIE][1:]),
-                antwoorden=list(z.TERMS), afdelingen=list(z.NAMEN), volgorde=list(REEKS),
+                antwoorden=list(z.TERMS), afdelingen=list(z.NAMEN), volgorde=list(PROEVEN),
                 batch=8, interval=100, minimum=2500, maximum=50000, geduld=5, zaad=42)
 
 
