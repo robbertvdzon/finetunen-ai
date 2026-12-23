@@ -41,12 +41,16 @@ class Reeks(unittest.TestCase):
                 site.controleer(pad,'validatie',mails,{'validatie':'vast'})
 
     def test_ranglijst(self):
-        data={k:dict(naam=v[0],eind=None) for k,v in REEKS.items()}
+        data={k:dict(naam=v[0],eind=None,training=None if k=='basis' else dict(seconden=123)) for k,v in REEKS.items()}
         data['basis']['eind']=dict(goed=200)
         self.assertFalse(site.ranglijst(data))
         data['lora']['eind']=dict(goed=563)
         html=site.ranglijst(data)
         self.assertIn('56,3%',html)
+        self.assertIn('2 min 03 s',html)
+        self.assertIn('Geen training',html)
+        data['volledig']['training']['seconden']=3600
+        self.assertEqual(site.trainingstijd(COMBI,data),'62 min 03 s totaal, waarvan 2 min 03 s voor de classificatielaag')
         self.assertLess(html.index('reeks-lora.html'),html.index('reeks-basis.html'))
         self.assertNotIn('qlora',html)
         self.assertIn('Tussenstand',html)

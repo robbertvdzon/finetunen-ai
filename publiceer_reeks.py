@@ -160,7 +160,7 @@ def overzicht(actief,metingen):
     <div style="background:#e4ede8;padding:1em 1.2em;border-radius:8px"><strong>{klaar} van {len(REEKS)} klaar</strong> · {status}
     <div style="height:7px;background:#c6d9d2;margin-top:.7em;border-radius:6px"><div style="height:100%;background:#00675e;width:{100*klaar/len(REEKS):.2f}%;border-radius:6px"></div></div></div></header>
     <div class="table-frame results" role="region" aria-label="Wachtrij met 12 proeven" tabindex="0">
-    <table style="font-size:.84rem"><thead><tr><th scope="col">Methode</th><th scope="col">Voortgang</th><th scope="col">Geschat</th><th scope="col">Training</th><th scope="col">Beste stap</th><th scope="col">Validatie</th><th scope="col">Goed</th><th scope="col">Fout</th><th scope="col">Eindtest</th></tr></thead><tbody>''']
+    <table style="font-size:.84rem"><thead><tr><th scope="col">Methode</th><th scope="col">Voortgang</th><th scope="col">Geschat</th><th scope="col">Trainingsduur</th><th scope="col">Beste stap</th><th scope="col">Validatie</th><th scope="col">Goed</th><th scope="col">Fout</th><th scope="col">Eindtest</th></tr></thead><tbody>''']
     for k,r in metingen.items():
         e,t,b=r['eind'],r['training'],r['beste']
         voortgang=r['status']
@@ -176,10 +176,20 @@ def overzicht(actief,metingen):
     <p>Goed en fout gaan over de <strong>1.000 eindtestmails</strong>. De validatiekolom toont de beste score tot nu toe op 1.000 andere mails. Klik op een methode voor de trainingsgrafiek en de uitslag per afdeling.</p>
     <h3>Hoe kies ik de beste versie?</h3>
     <p>Per stap verwerkt de training acht mails. Ik meet vanaf stap 0 elke 100 stappen op de volledige validatieset. Na ten minste één ronde van 2.500 stappen stop ik zodra vijf controles achter elkaar geen verbetering hebben opgeleverd. Ik bewaar de eerste versie met de hoogste score en controleer die na het laden nogmaals. Pas daarna volgt de eindtest.</p>
-    <p>De tijden zijn per training. Voor de combinatie hergebruik ik de beste versie van het hele model. Alleen de extra training van de classificatielaag staat bij die laatste proef. De proeven draaien één voor één.</p>
+    <p>De kolom <strong>Trainingsduur</strong> toont de gemeten tijd van de volledige training, inclusief het laden van het model, het voorbereiden van de invoer en de validaties tijdens het trainen. De aparte eindtest en de wachttijd tellen niet mee. Bij de combinatie staat hier alleen de extra tijd voor de classificatielaag. In de ranglijst tel ik beide trainingen bij elkaar op.</p>
     <p>De mails zijn synthetisch. Dezelfde eindtest is ook in de eerdere LoRA-proef gebruikt. De scores laten zien hoe de methoden het op deze set doen. In een echte mailbox kan dat anders uitpakken.</p>
     <p><a href="../qwen/data/zeven/train.jsonl">20.000 trainingsmails</a> · <a href="../qwen/data/duizend/validatie.jsonl">1.000 validatiemails</a> · <a href="../qwen/data/duizend/eindtest.jsonl">1.000 eindtestmails</a></p></section>''')
     return '\n'.join(delen)
+
+
+def trainingstijd(key,metingen):
+    if key=='basis':
+        return 'Geen training'
+    seconden=metingen[key]['training']['seconden']
+    if key==COMBI:
+        volledig=metingen['volledig']['training']['seconden']
+        return f"{duur(volledig+seconden)} totaal, waarvan {duur(seconden)} voor de classificatielaag"
+    return duur(seconden)
 
 
 def ranglijst(metingen):
@@ -189,14 +199,17 @@ def ranglijst(metingen):
     if len(klaar)<2:
         return ''
     titel='Eindresultaten' if len(klaar)==len(REEKS) else 'Tussenstand van de eindtests'
-    delen=[f'<h3>{titel}</h3><p>Elke balk toont hoeveel van de 1.000 eindtestmails meteen bij de juiste afdeling terechtkwamen. Elke proef telt pas mee als de eindtest is afgerond.</p>']
+    delen=[f'<h3>{titel}</h3><p>Elke balk toont hoeveel van de 1.000 eindtestmails meteen bij de juiste afdeling terechtkwamen. De trainingsduur is de gemeten tijd inclusief de validaties tijdens de training. De aparte eindtest telt niet mee.</p>']
     for k,d in klaar:
         n=d['eind']['goed']
         kleur='#b64022' if k=='basis' else '#00675e'
         delen.append(f"""<div style="margin:1rem 0">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:.5em">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2em 1em">
             <a href="methoden/reeks-{k}.html">{d['naam']}</a>
-            <strong style="font-variant-numeric:tabular-nums;white-space:nowrap">{n} · {pct(n)}</strong>
+            <span style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.15em 1.3em;font-variant-numeric:tabular-nums">
+              <small>{trainingstijd(k,metingen)}</small>
+              <strong style="white-space:nowrap">{n} · {pct(n)}</strong>
+            </span>
           </div>
           <div aria-hidden="true" style="height:10px;background:#dfe8e1;border-radius:4px;margin-top:.35rem"><div style="height:100%;border-radius:4px;background:{kleur};width:{n/10:.1f}%"></div></div></div>""")
     delen.append('<p>Dit zijn resultaten op synthetische mails. We hebben de eindtest uit de eerdere LoRA-proef hergebruikt. Een klein verschil tussen twee methoden kan op een andere set mails anders uitvallen.</p>')

@@ -22,15 +22,15 @@
   <main id="inhoud" class="wrap story">
 <!-- reeks-duizend -->
 <section id="vergelijking" class="chapter">
-    <header class="tutorial-title"><p class="eyebrow">Meetresultaten · 23-12-2026 om 03.58 · Nederlandse tijd</p>
+    <header class="tutorial-title"><p class="eyebrow">Meetresultaten · 23-12-2026 om 04.03 · Nederlandse tijd</p>
     <h1>Welke manier van finetunen werkt het best?</h1>
     <p>Ik vergelijk tien manieren van finetunen, één combinatie en Qwen zonder finetuning. Elke proef gebruikt dezelfde instructie. Per mail telt de eerste keuze uit zeven afdelingen.</p>
-    <div style="background:#e4ede8;padding:1em 1.2em;border-radius:8px"><strong>1 van 12 klaar</strong> · Classificatielaag · Kenmerken · 4.000 / 20.000
+    <div style="background:#e4ede8;padding:1em 1.2em;border-radius:8px"><strong>1 van 12 klaar</strong> · Classificatielaag · Kenmerken · 12.000 / 20.000
     <div style="height:7px;background:#c6d9d2;margin-top:.7em;border-radius:6px"><div style="height:100%;background:#00675e;width:8.33%;border-radius:6px"></div></div></div></header>
     <div class="table-frame results" role="region" aria-label="Wachtrij met 12 proeven" tabindex="0">
-    <table style="font-size:.84rem"><thead><tr><th scope="col">Methode</th><th scope="col">Voortgang</th><th scope="col">Geschat</th><th scope="col">Training</th><th scope="col">Beste stap</th><th scope="col">Validatie</th><th scope="col">Goed</th><th scope="col">Fout</th><th scope="col">Eindtest</th></tr></thead><tbody>
+    <table style="font-size:.84rem"><thead><tr><th scope="col">Methode</th><th scope="col">Voortgang</th><th scope="col">Geschat</th><th scope="col">Trainingsduur</th><th scope="col">Beste stap</th><th scope="col">Validatie</th><th scope="col">Goed</th><th scope="col">Fout</th><th scope="col">Eindtest</th></tr></thead><tbody>
 <tr id="proef-basis"><th scope="row"><a href="reeks-basis.html">Zonder finetuning</a></th><td>Klaar</td><td>—</td><td>—</td><td>—</td><td>28,5%</td><td>279</td><td>721</td><td>27,9%</td></tr>
-<tr id="proef-classificatielaag" style="background:#edf3ed"><th scope="row"><a href="reeks-classificatielaag.html">Classificatielaag</a></th><td>Kenmerken · 4.000 / 20.000</td><td>15 min</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr id="proef-classificatielaag" style="background:#edf3ed"><th scope="row"><a href="reeks-classificatielaag.html">Classificatielaag</a></th><td>Kenmerken · 12.000 / 20.000</td><td>15 min</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
 <tr id="proef-laatste-lagen"><th scope="row"><a href="reeks-laatste-lagen.html">Laatste vier blokken</a></th><td>In wachtrij</td><td>45 min</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
 <tr id="proef-adapterlagen"><th scope="row"><a href="reeks-adapterlagen.html">Extra adapterlagen</a></th><td>In wachtrij</td><td>45 min</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
 <tr id="proef-lora"><th scope="row"><a href="reeks-lora.html">LoRA</a></th><td>In wachtrij</td><td>50 min</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
@@ -45,7 +45,7 @@
     <p>Goed en fout gaan over de <strong>1.000 eindtestmails</strong>. De validatiekolom toont de beste score tot nu toe op 1.000 andere mails. Klik op een methode voor de trainingsgrafiek en de uitslag per afdeling.</p>
     <h3>Hoe kies ik de beste versie?</h3>
     <p>Per stap verwerkt de training acht mails. Ik meet vanaf stap 0 elke 100 stappen op de volledige validatieset. Na ten minste één ronde van 2.500 stappen stop ik zodra vijf controles achter elkaar geen verbetering hebben opgeleverd. Ik bewaar de eerste versie met de hoogste score en controleer die na het laden nogmaals. Pas daarna volgt de eindtest.</p>
-    <p>De tijden zijn per training. Voor de combinatie hergebruik ik de beste versie van het hele model. Alleen de extra training van de classificatielaag staat bij die laatste proef. De proeven draaien één voor één.</p>
+    <p>De kolom <strong>Trainingsduur</strong> toont de gemeten tijd van de volledige training, inclusief het laden van het model, het voorbereiden van de invoer en de validaties tijdens het trainen. De aparte eindtest en de wachttijd tellen niet mee. Bij de combinatie staat hier alleen de extra tijd voor de classificatielaag. In de ranglijst tel ik beide trainingen bij elkaar op.</p>
     <p>De mails zijn synthetisch. Dezelfde eindtest is ook in de eerdere LoRA-proef gebruikt. De scores laten zien hoe de methoden het op deze set doen. In een echte mailbox kan dat anders uitpakken.</p>
     <p><a href="../qwen/data/zeven/train.jsonl">20.000 trainingsmails</a> · <a href="../qwen/data/duizend/validatie.jsonl">1.000 validatiemails</a> · <a href="../qwen/data/duizend/eindtest.jsonl">1.000 eindtestmails</a></p></section>
 <!-- einde-reeks-duizend -->
