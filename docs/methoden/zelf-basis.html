@@ -20,7 +20,7 @@
     </nav>
   </header>
   <main id="inhoud" class="wrap story">
-<header class="tutorial-title"><p class="eyebrow">Terminal · Mac met Apple Silicon</p>
+<header class="tutorial-title"><p class="eyebrow">Terminal · Mac met Apple Silicon · Geschatte duur ± 1 min 10 s</p>
     <h1>De nulmeting uitvoeren</h1><p>Probeer het oorspronkelijke model op één mail en meet daarna hoe vaak het de juiste afdeling kiest.</p>
     <p>De eerste keer? <a href="../methoden/installatie.html">Installeer MLX en download Qwen en de mails</a>. Als je <code>~/qwen-post</code> al hebt ingericht, kun je direct beginnen.</p>
     <p><a href="../methoden/reeks-basis.html">Uitleg en meetresultaten voor deze proef</a></p></header>
@@ -140,7 +140,7 @@ if args.actie != "train":
 PY
 echo "Opgeslagen in $PWD/basis.py"
 )</code></pre></div></section><section class="chapter"><h2>2. Probeer één mail</h2>
-        <p>Qwen leest het onderwerp en de tekst. Het programma kiest uit zeven antwoorden en toont de afdeling in Terminal. Probeer daarna ook een eigen mail.</p>
+        <p>Reken op enkele seconden voor het laden van Qwen en het beoordelen van de mail. Het programma kiest uit zeven antwoorden en toont de afdeling in Terminal. Probeer daarna ook een eigen mail.</p>
         <div class="command terminal"><pre tabindex="0"><code>(
 set -eu
 cd "$HOME/qwen-post"
@@ -149,13 +149,13 @@ cd "$HOME/qwen-post"
   "Kan mijn afspraak van dinsdag naar maandag?"
 )</code></pre></div></section>
         <section class="chapter"><h2>3. Voer de nulmeting uit</h2>
-        <p>Het script telt de juiste antwoorden voor de validatieset en de eindtest afzonderlijk. Het gebruikt geen trainingsmails.</p>
+        <p>Reken op ongeveer 1 min 10 s voor de twee metingen samen. Het script telt de juiste antwoorden voor de validatieset en de eindtest afzonderlijk. Het gebruikt geen trainingsmails.</p>
         <div class="command terminal"><pre tabindex="0"><code>(
 set -eu
 cd "$HOME/qwen-post"
 .venv/bin/python -u basis.py meet
 )</code></pre></div>
-        <p>In de proef waren 285 van de 1.000 validatiemails en 279 van de 1.000 eindtestmails goed ingedeeld.</p></section><section class="chapter"><h2>Een andere methode proberen</h2><ul class="keuzes"><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a></li><li><a href="../methoden/zelf-laatste-lagen.html">Laatste vier blokken</a></li><li><a href="../methoden/zelf-adapterlagen.html">Extra adapterlagen</a></li><li><a href="../methoden/zelf-lora.html">LoRA</a></li><li><a href="../methoden/zelf-bitfit.html">BitFit</a></li><li><a href="../methoden/zelf-qlora.html">QLoRA</a></li><li><a href="../methoden/zelf-volledig.html">Hele model</a></li></ul></section>
+        <p>In de proef waren 285 van de 1.000 validatiemails en 279 van de 1.000 eindtestmails goed ingedeeld.</p></section><section class="chapter"><h2>Een andere methode proberen</h2><ul class="keuzes"><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a> · 35 s kort / ± 15 min</li><li><a href="../methoden/zelf-laatste-lagen.html">Laatste vier blokken</a> · ± 47 min</li><li><a href="../methoden/zelf-adapterlagen.html">Extra adapterlagen</a> · ± 45 min</li><li><a href="../methoden/zelf-lora.html">LoRA</a> · ± 61 min</li><li><a href="../methoden/zelf-bitfit.html">BitFit</a> · ± 84 min</li><li><a href="../methoden/zelf-qlora.html">QLoRA</a> · ± 77 min</li><li><a href="../methoden/zelf-volledig.html">Hele model</a> · ± 113 min</li></ul></section>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
 <script src="../kopieer.js" defer></script>

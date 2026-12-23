@@ -5,7 +5,7 @@ from html import escape
 from xml.etree import ElementTree
 
 from collections import Counter
-from handleiding_reeks import INSTALLATIE, KOP, document, link, doe_het_zelf, installatiepagina
+from handleiding_reeks import INSTALLATIE, KOP, document, link, doe_het_zelf, installatiepagina, looptijden
 from reeks_duizend import W, ROOT, REEKS, TRAIN, VALIDATIE, EIND, vingerafdruk
 from zeven_pagina import LABELS, lees, regels, duur, getal, tabel
 
@@ -362,10 +362,11 @@ def blog(metingen):
 def publiceer():
     actief,metingen=stand()
     assert all(r["eind"] for r in metingen.values()), "Wacht tot alle metingen compleet zijn."
-    schrijf(ROOT/'docs'/INSTALLATIE, installatiepagina())
+    tijden = looptijden(metingen)
+    schrijf(ROOT/'docs'/INSTALLATIE, installatiepagina(tijden))
     for key,r in metingen.items():
         schrijf(DOCS/f'reeks-{key}.html',detail(key,r))
-        schrijf(DOCS.parent/link(key),doe_het_zelf(key,r))
+        schrijf(DOCS.parent/link(key),doe_het_zelf(key,r,tijden))
     schrijf(DOCS/'index.html',document('Meetresultaten',overzicht(actief,metingen),'methoden/index.html'))
     blog(metingen)
     print(actief)

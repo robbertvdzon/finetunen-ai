@@ -20,7 +20,7 @@
     </nav>
   </header>
   <main id="inhoud" class="wrap story">
-<header class="tutorial-title"><p class="eyebrow">Terminal · Mac met Apple Silicon</p>
+<header class="tutorial-title"><p class="eyebrow">Terminal · Mac met Apple Silicon · Geschatte duur ± 47 min</p>
     <h1>Laatste vier blokken zelf proberen</h1><p>Train met 20.000 mails en laat het script de beste versie kiezen op 1.000 validatiemails. Vergelijk die met Qwen op 1.000 eindtestmails.</p>
     <p>De eerste keer? <a href="../methoden/installatie.html">Installeer MLX en download Qwen en de mails</a>. Als je <code>~/qwen-post</code> al hebt ingericht, kun je direct beginnen.</p>
     <p><a href="../methoden/reeks-laatste-lagen.html">Uitleg en meetresultaten voor deze proef</a></p></header>
@@ -214,6 +214,7 @@ else:
 PY
 echo "Opgeslagen in $PWD/laatste-lagen.py"
 )</code></pre></div></section><section class="chapter"><h2>2. Train met alle 20.000 mails</h2>
+        <p>Op de laptop uit het artikel duurde de training <strong>45 min 38 s</strong>. Reken inclusief de vergelijking op ongeveer <strong>47 min</strong>.</p>
         <p>Het kan een paar minuten duren voor je de eerste score ziet. De voortgang verschijnt in Terminal. Het commando <code>caffeinate</code> houdt de Mac wakker zolang de training loopt.</p>
         <p>Na elke 100 stappen controleren we de score op 1.000 validatiemails. Na minimaal 2.500 stappen stopt de training zodra vijf controles achter elkaar geen verbetering opleveren. De bovengrens is 50.000 stappen.</p>
         <div class="command terminal"><pre tabindex="0"><code>(
@@ -224,7 +225,7 @@ caffeinate -i .venv/bin/python -u laatste-lagen.py train
 )</code></pre></div>
         <p>Het script laadt de beste versie en vergelijkt die met het basismodel op 1.000 eindtestmails. In het artikel gingen er <strong>279 zonder en 788 met training</strong> naar de juiste afdeling. Door afronding en verschillen tussen computers kan je resultaat afwijken.</p>
         <h3>Probeer een eigen mail met de volledige versie</h3>
-        <p>Vervang het onderwerp en de tekst tussen de aanhalingstekens. Het programma toont beide keuzes in Terminal.</p>
+        <p>Reken op enkele seconden per aanroep. Vervang het onderwerp en de tekst tussen de aanhalingstekens. Het programma toont beide keuzes in Terminal.</p>
         <div class="command terminal"><pre tabindex="0"><code>(
 set -eu
 cd "$HOME/qwen-post"
@@ -233,11 +234,11 @@ cd "$HOME/qwen-post"
   "Kan mijn afspraak van dinsdag naar maandag?"
 )</code></pre></div></section><section class="chapter"><h2>Je resultaten opnieuw gebruiken</h2>
         <p>In <code>~/qwen-post/laatste-lagen/</code> staan de gekozen gewichten in <code>beste.safetensors</code> en de validatiescore in <code>validatie.txt</code>. De originele modelmap <code>qwen/</code> blijft intact.</p>
-        <p>De opdracht <code>train</code> stopt als de resultaatmap al bestaat. Geef die map alleen een andere naam als je bewust opnieuw wilt trainen. Met <code>meet</code> kun je de vergelijking herhalen zonder training.</p><div class="command terminal"><pre tabindex="0"><code>(
+        <p>De opdracht <code>train</code> stopt als de resultaatmap al bestaat. Geef die map alleen een andere naam als je bewust opnieuw wilt trainen. Met <code>meet</code> kun je de vergelijking herhalen zonder training.</p><p>De vergelijking zonder opnieuw te trainen duurt naar schatting 1 min 50 s.</p><div class="command terminal"><pre tabindex="0"><code>(
 set -eu
 cd "$HOME/qwen-post"
 .venv/bin/python -u laatste-lagen.py meet
-)</code></pre></div></section><section class="chapter"><h2>Een andere methode proberen</h2><ul class="keuzes"><li><a href="../methoden/zelf-basis.html">Zonder finetuning</a></li><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a></li><li><a href="../methoden/zelf-adapterlagen.html">Extra adapterlagen</a></li><li><a href="../methoden/zelf-lora.html">LoRA</a></li><li><a href="../methoden/zelf-bitfit.html">BitFit</a></li><li><a href="../methoden/zelf-qlora.html">QLoRA</a></li><li><a href="../methoden/zelf-volledig.html">Hele model</a></li></ul></section>
+)</code></pre></div></section><section class="chapter"><h2>Een andere methode proberen</h2><ul class="keuzes"><li><a href="../methoden/zelf-basis.html">Zonder finetuning</a> · ± 1 min 10 s</li><li><a href="../zelf-aan-de-slag.html">Classificatielaag</a> · 35 s kort / ± 15 min</li><li><a href="../methoden/zelf-adapterlagen.html">Extra adapterlagen</a> · ± 45 min</li><li><a href="../methoden/zelf-lora.html">LoRA</a> · ± 61 min</li><li><a href="../methoden/zelf-bitfit.html">BitFit</a> · ± 84 min</li><li><a href="../methoden/zelf-qlora.html">QLoRA</a> · ± 77 min</li><li><a href="../methoden/zelf-volledig.html">Hele model</a> · ± 113 min</li></ul></section>
   </main>
   <footer class="wrap footer"><a href="./">Vergelijk alle methoden</a></footer>
 <script src="../kopieer.js" defer></script>
