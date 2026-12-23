@@ -264,7 +264,7 @@ def detail(key,r):
         tekst+=grafiek(curve,b)+tabel('Validatie per 100 stappen',['Stap','Goed','Fout','Correct','Verschil in aantal goed'],rijen)+'</section>'
     else:
         tekst+='<p>Op de 1.000 validatiemails koos Qwen 285 keer de juiste afdeling. Er is geen trainingscurve, want de nulmeting heeft geen trainingsstappen.</p>'
-    runtime = ('Probeer één mail of doe een nulmeting met 100 of 1.000 mails per set.' if key == 'basis' else
+    runtime = ('Probeer een eigen mail in het menu en kijk welke afdeling Qwen kiest.' if key == 'basis' else
                'Je kunt eerst een korte proef doen met 400 mails en 50 stappen.')
     tekst+=f'''<section class="chapter"><h2>Probeer het zelf</h2><p>{runtime} Na de <a href="installatie.html">eenmalige installatie</a> voer je alle stappen lokaal uit in Terminal.</p>
     <p><a class="text-link" href="{doe}">Naar de commando’s voor deze proef ↗</a></p></section>'''

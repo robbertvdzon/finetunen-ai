@@ -1,7 +1,7 @@
 """Maak de gedeelde installatiepagina en de MLX-handleidingen voor Terminal."""
 from html import escape
 from reeks_duizend import REEKS, W, ROOT
-from zeven_pagina import duur, lees
+from zeven_pagina import lees
 from exporteer_finetuning import pagina
 
 BRON = ROOT / 'handleiding'
@@ -39,11 +39,23 @@ def stuk(naam):
     return (BRON / (naam+'.py')).read_text().strip()
 
 
-def programma(k):
+def menutekst(k, tijd):
+    regels = [f"Qwen2.5 0,5B Instruct — {REEKS[k][0]}", "", "1. Probeer Qwen zonder finetuning"]
+    if k != 'basis':
+        regels += [f"2. Start korte training ({kortetijd(k)})",
+                   f"3. Start volledige training (± {tijd})",
+                   "4. Probeer Qwen met korte training",
+                   "5. Probeer Qwen met volledige training"]
+    return "\n".join(regels + ["0. Afsluiten"])
+
+
+def programma(k, tijd):
     vast = lees(W/'vast.json')
     systeem, prompt = vast['instructie']
     prompt = prompt.replace('[onderwerp]\n[mailtekst]', '{bericht}')
-    acties = ['mail', 'meet'] if k == 'basis' else ['mail', 'meet', 'train', 'zonder']
+    acties = ['mail', 'meet', 'basis-mail']
+    if k != 'basis':
+        acties += ['train', 'zonder', 'getrainde-mail']
     hulp = '100 mails per set' if k == 'basis' else '400 mails, 50 stappen'
     opties = f'parser.add_argument("--kort", action="store_true", help="{hulp}")'
     delen = [f'''import argparse
@@ -53,6 +65,9 @@ namen = {vast["afdelingen"]!r}
 woorden = {vast["antwoorden"]!r}
 systeem = """{systeem}"""
 vraag = """{prompt}"""
+
+keuzelijst = """{menutekst(k, tijd)}"""
+{stuk('menu')}
 
 parser = argparse.ArgumentParser()
 parser.add_argument("actie", choices={acties!r})
@@ -126,31 +141,23 @@ def document(titel, inhoud, pad):
 
 
 def looptijden(metingen):
-    # Het tijdverschil tussen de twee opgeslagen scores is één ronde van 1.000 mails.
-    ronde = {k: r['eind']['tijd'] - lees(W/k/'validatie.json')['tijd']
-             for k, r in metingen.items()}
-    tijden = {}
-    for k, r in metingen.items():
-        # meet: de validatie en eindtest, plus de nulmeting op de eindtest bij getrainde varianten.
-        meet = 2 * ronde[k] + (ronde['basis'] if k != 'basis' else 0)
-        totaal = meet + (r['training']['seconden'] if r['training'] else 0)
-        tijden[k] = (duur(round(totaal / 5) * 5) if k == 'basis' else f'{round(totaal / 60)} min',
-                     duur(round(meet / 5) * 5))
-    return tijden
+    return {k: str(round(r['training']['seconden'] / 60)) + ' min' if r['training'] else ''
+            for k, r in metingen.items()}
 
 
 def kortetijd(k):
     if k == KOP:
         return '35 s'
-    if k == 'basis':
-        return '± 10–20 s'
     return '± 2–4 min' if k in ('volledig', 'qlora') else '± 1–3 min'
 
 
 def keuzelijst(root, tijden, behalve=None):
-    regels = [f'<li><a href="{root}{link(k)}">{naam}</a> · '
-              f'kort {kortetijd(k)} · volledig ± {tijden[k][0]}</li>'
-              for k, (naam, _) in REEKS.items() if k != behalve]
+    regels = []
+    for k, (naam, _) in REEKS.items():
+        if k == behalve:
+            continue
+        tijd = 'één mail proberen' if k == 'basis' else f'kort {kortetijd(k)} · volledig ± {tijden[k]}'
+        regels.append(f'<li><a href="{root}{link(k)}">{naam}</a> · {tijd}</li>')
     return '<ul class="keuzes">' + ''.join(regels) + '</ul>'
 
 
@@ -182,35 +189,20 @@ def installatiepagina(tijden):
     {commando(proef)}</section>
     <section class="chapter"><h2>3. Kies een proef</h2>
     <p>Begin bijvoorbeeld met <a href="../zelf-aan-de-slag.html">de classificatielaag in 50 stappen</a>. Je ziet meteen hoe je dezelfde mail vóór en na het trainen laat beoordelen. Het volledige script staat op de pagina van elke proef.</p>
-    <p>Elke methode heeft een korte en een volledige proef. Met <code>--kort</code> gebruiken alle scripts dezelfde steekproef. De tijden zijn grove schattingen op basis van de volledige proeven, inclusief de vergelijking na het trainen. De korte proef met de classificatielaag duurde 35 seconden.</p>
+    <p>Kopieer bij de gekozen methode het script en start het menu. Kies 1 om een mail in te voeren. Met 2 start je de korte training, met 4 probeer je daarna dezelfde mail opnieuw. De tijden zijn schattingen voor de laptop uit het artikel. De 35 seconden voor de classificatielaag zijn gemeten inclusief de toenmalige eindtest.</p>
     {keuzelijst('../', tijden)}</section>'''
     return document(titel, html, INSTALLATIE)
 
 
-def maak_script(k):
+def maak_script(k, tijd):
     return f'''(
 set -eu
 cd "$HOME/qwen-post"
 cat > {k}.py <<'PY'
-{programma(k)}
+{programma(k, tijd)}
 PY
 echo "Opgeslagen in $PWD/{k}.py"
 )'''
-
-
-def uitvoeren(k, *acties, kort=False):
-    script = f'.venv/bin/python -u {k}.py' + (' --kort' if kort else '')
-    regels = ['(', 'set -eu', 'cd "$HOME/qwen-post"']
-    for actie in acties:
-        voor = 'caffeinate -i ' if actie == 'train' else ''
-        regels.append(f'{voor}{script} {actie}')
-    return commando('\n'.join([*regels, ')']))
-
-
-def mailvoorbeeld(k, kort=False):
-    return uitvoeren(k, '''mail \\
-  "Afspraak verzetten" \\
-  "Kan mijn afspraak van dinsdag naar maandag?"''', kort=kort)
 
 
 def genereren(k):
@@ -227,10 +219,10 @@ def genereren(k):
         )
         return f'''<section class="chapter"><h2>Waarom werkt <code>mlx_lm.generate</code> hier niet?</h2>
         <p>{reden}</p>
-        <p>Gebruik voor een eigen mail het commando met <code>{k}.py mail</code> hierboven. Het laadt je bewaarde gewichten en toont de keuze vóór en na training.</p></section>'''
+        <p>Gebruik daarom keuze 4 of 5 in het menu. Het script laadt dan ook de extra gewichten.</p></section>'''
 
     html = '''<section class="chapter"><h2>Een mail beoordelen met <code>mlx_lm.generate</code></h2>
-    <p>Je kunt Qwen ook rechtstreeks vanuit Terminal één antwoordtoken laten genereren. Het script uit de vorige stappen vergelijkt alleen de zeven toegestane antwoorden. Bij <code>mlx_lm.generate</code> kan Qwen uit zijn hele woordenschat kiezen. Gebruik voor de cijfers uit het artikel daarom de opdracht <code>meet</code>.</p>'''
+    <p>Je kunt Qwen ook rechtstreeks vanuit Terminal één antwoordtoken laten genereren. Het script uit de vorige stappen vergelijkt alleen de zeven toegestane antwoorden. Bij <code>mlx_lm.generate</code> kan Qwen uit zijn hele woordenschat kiezen. Het antwoord kan dus afwijken van de keuze in het menu.</p>'''
     model = './qwen'
     if k != 'basis':
         if k in ('lora', 'qlora'):
@@ -284,86 +276,36 @@ done
     return html + '</section>'
 
 
-def korte_proef(k, totaal):
-    kop = k == KOP
-    tijd = '35 s (gemeten)' if kop else kortetijd(k) + ' (geschat)'
-    uitleg = ('Voordat de training begint, leest Qwen de mails en vat het script elke mail samen in 1.792 getallen. Dat kost de meeste tijd. ' if kop else '')
-    start = ('de nieuw aangemaakte classificatielaag met willekeurige gewichten' if kop else 'de versie vóór de eerste aanpassing')
-
-    return f'''<section class="chapter"><h2>2. Probeer het in 50 stappen</h2>
-    <p>{uitleg}Met <code>--kort</code> nemen we een kleinere steekproef uit elk bestand. Bij herhaling krijg je dezelfde mails.</p>
-    <div class="table-frame results"><table>
-      <thead><tr><th scope="col">Wat vergelijken we?</th><th scope="col">Korte proef</th><th scope="col">Volledige proef</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Totale duur</th><td>{tijd}</td><td>± {totaal} (geschat)</td></tr>
-        <tr><th scope="row">Trainingsmails</th><td>400</td><td>20.000</td></tr>
-        <tr><th scope="row">Trainingsstappen</th><td>50</td><td>Minimaal 2.500</td></tr>
-        <tr><th scope="row">Validatie</th><td>100 mails per 10 stappen</td><td>1.000 mails per 100 stappen</td></tr>
-        <tr><th scope="row">Eindtest</th><td>100 mails</td><td>1.000 mails</td></tr>
-      </tbody>
-    </table></div>
-    <p>Bij elke stap past het programma de trainbare gewichten aan op basis van acht mails. Na 50 stappen zijn alle 400 mails één keer aan bod gekomen. We bewaren de eerste versie met de hoogste validatiescore.</p>
-    <p>De totale duur omvat beide commando’s op de laptop uit het artikel. Het commando <code>train</code> start de training. Daarna vergelijkt <code>meet</code> de beste versie met de oorspronkelijke Qwen op dezelfde 100 eindtestmails. De resultaten komen in <code>~/qwen-post/{k}-kort/</code>.</p>
-    {uitvoeren(k, 'train', 'meet', kort=True)}
-    <h3>Wat zie je in Terminal?</h3>
-    <p>Bij <code>Stap 0</code> zie je de validatiescore van {start}. Bij <code>Zonder training</code> zie je de score van Qwen met zijn eigen taaluitgang. Vergelijk die regel met <code>Met training</code>. Beide aantallen gaan over dezelfde 100 eindtestmails.</p>
-    <p>De kleine proef is bedoeld om de stappen te leren kennen. Het percentage kan flink verschillen van de uitkomst op de volledige dataset.</p></section>
-    <section class="chapter"><h2>3. Laat je eigen mail beoordelen</h2>
-    <p>Reken op enkele seconden per aanroep, inclusief het laden van Qwen. De eerste tekst is het onderwerp, de tweede is de mail. Vervang ze gerust. Het programma toont de afdeling die Qwen kiest en daarna de keuze van de getrainde versie. Voor deze mail is <code>planning</code> het gewenste antwoord.</p>
-    {mailvoorbeeld(k, kort=True)}
-    <p>Je kunt dit zo vaak herhalen als je wilt. Elke keer laadt het programma de bewaarde gewichten uit <code>~/qwen-post/{k}-kort/</code>. Er wordt niets opnieuw getraind.</p></section>'''
-
-
 def doe_het_zelf(k, r, tijden):
-    basis, kop = k == 'basis', k == KOP
-    totaal, meet = tijden[k]
-    root = '' if kop else '../'
-    titel = 'Zelf een classificatielaag trainen' if kop else ('De nulmeting uitvoeren' if basis else r['naam']+' zelf proberen')
-    if kop:
-        intro = ('Laat Qwen een mail lezen en train een extra laag die uit zeven afdelingen kiest. '
-                 'Qwen zelf blijft ongewijzigd. Begin met een korte proef van 50 stappen of ga na stap 1 '
-                 'meteen naar stap 4 voor de volledige training.')
-    elif basis:
-        intro = 'Probeer het oorspronkelijke model op één mail en meet daarna hoe vaak het de juiste afdeling kiest.'
-    else:
-        intro = 'Probeer het eerst met 400 mails of ga na stap 1 direct naar stap 4. Train daar met 20.000 mails en laat het script de beste versie kiezen op 1.000 validatiemails. Vergelijk die met Qwen op 1.000 eindtestmails.'
-    tijd = f'Korte proef {kortetijd(k)} · Volledig ± {totaal}'
-    html = f'''<header class="tutorial-title"><p class="eyebrow">Terminal · Mac met Apple Silicon · {tijd}</p>
+    basis = k == 'basis'
+    root = '' if k == KOP else '../'
+    tijd = tijden[k]
+    titel = 'Zelf een classificatielaag trainen' if k == KOP else ('Qwen zonder finetuning proberen' if basis else r['naam']+' zelf proberen')
+    intro = ('Typ een mail en kijk welke afdeling Qwen kiest.' if basis else
+             'Probeer dezelfde mail vóór en na het trainen. Je hebt hiervoor alleen het menu in Terminal nodig.')
+    start = f'''cd "$HOME/qwen-post" &&
+.venv/bin/python {k}.py'''
+    html = f'''<header class="tutorial-title"><p class="eyebrow">Terminal · Mac met Apple Silicon</p>
     <h1>{titel}</h1><p>{intro}</p>
-    <p>De eerste keer? <a href="{root}{INSTALLATIE}">Installeer MLX en download Qwen en de mails</a>. Als je <code>~/qwen-post</code> al hebt ingericht, kun je direct beginnen.</p>
+    <p>De eerste keer? <a href="{root}{INSTALLATIE}">Installeer MLX en download Qwen en de mails</a>. Staat alles al in <code>~/qwen-post</code>? Dan kun je meteen beginnen.</p>
     <p><a href="{root}methoden/reeks-{k}.html">Uitleg en meetresultaten voor deze proef</a></p></header>
     <section class="chapter"><h2>1. Sla het script op</h2>
-    <p>Plak dit hele blok in Terminal. Je schrijft hiermee <code>~/qwen-post/{k}.py</code>. Bestaat dat script al, dan vervang je het. Je opgeslagen resultaten blijven staan. Je hoeft de code maar één keer te kopiëren.</p>
-    {commando(maak_script(k))}</section>'''
-    if basis:
-        html += f'''<section class="chapter"><h2>2. Probeer één mail</h2>
-        <p>Reken op enkele seconden voor het laden van Qwen en het beoordelen van de mail. Het programma kiest uit zeven antwoorden en toont de afdeling in Terminal. Probeer daarna ook een eigen mail.</p>
-        {mailvoorbeeld(k)}</section>
-        <section class="chapter"><h2>3. Doe een korte nulmeting</h2>
-        <p>Met <code>--kort</code> gebruik je dezelfde 100 validatiemails en 100 eindtestmails als bij de korte trainingen. Reken op {kortetijd(k)}.</p>
-        {uitvoeren(k, 'meet', kort=True)}</section>
-        <section class="chapter"><h2>4. Voer de volledige nulmeting uit</h2>
-        <p>Reken op ongeveer {meet} voor de twee metingen samen. Het script telt de juiste antwoorden voor de validatieset en de eindtest afzonderlijk. Het gebruikt geen trainingsmails.</p>
-        {uitvoeren(k, 'meet')}
-        <p>In de proef waren 285 van de 1.000 validatiemails en 279 van de 1.000 eindtestmails goed ingedeeld.</p></section>'''
-    else:
-        html += korte_proef(k, totaal)
-        html += f'''<section class="chapter"><h2>4. Optioneel · Train met alle 20.000 mails</h2>
-        <p>Op de laptop uit het artikel duurde de training <strong>{duur(r["training"]["seconden"])}</strong>. Reken inclusief de vergelijking op ongeveer <strong>{totaal}</strong>.</p>
-        <p>Deze training begint opnieuw met de oorspronkelijke Qwen. Je korte proef blijft apart bewaard. De voortgang verschijnt in Terminal. Het commando <code>caffeinate</code> houdt de Mac wakker zolang de training loopt.</p>
-        <p>Na elke 100 stappen controleren we de score op 1.000 validatiemails. Na minimaal 2.500 stappen stopt de training zodra vijf controles achter elkaar geen verbetering opleveren. De bovengrens is 50.000 stappen.</p>
-        {uitvoeren(k, 'train', 'meet')}
-        <p>Het script laadt de beste versie en vergelijkt die met het basismodel op 1.000 eindtestmails. In het artikel gingen er <strong>279 zonder en {r["eind"]["goed"]} met training</strong> naar de juiste afdeling. Door afronding en verschillen tussen computers kan je resultaat afwijken.</p>
-        <h3>Probeer een eigen mail met de volledige versie</h3>
-        <p>Reken op enkele seconden per aanroep. Vervang het onderwerp en de tekst tussen de aanhalingstekens. Het programma toont beide keuzes in Terminal.</p>
-        {mailvoorbeeld(k)}</section>'''
-        kort = (' Bewaar in beide mappen ook <code>normalisatie.safetensors</code>. Dat bestand bevat de schaal per kenmerk.' if kop else '')
-        html += f'''<section class="chapter"><h2>Je resultaten opnieuw gebruiken</h2>
-        <p>In <code>~/qwen-post/{k}-kort/</code> of <code>~/qwen-post/{k}/</code> staan de gekozen gewichten in <code>beste.safetensors</code> en de validatiescore in <code>validatie.txt</code>.{kort} De originele modelmap <code>qwen/</code> blijft intact.</p>
-        <p>De opdracht <code>train</code> stopt als de resultaatmap al bestaat. Geef die map alleen een andere naam als je bewust opnieuw wilt trainen. Met <code>meet</code> kun je de vergelijking herhalen zonder training.</p>'''
-        html += '<h3>Korte proef</h3><p>Reken op ongeveer 10 tot 20 seconden.</p>' + uitvoeren(k, 'meet', kort=True) + '<h3>Volledige proef</h3>'
-        html += f'<p>De vergelijking zonder opnieuw te trainen duurt naar schatting {meet}.</p>'
-        html += uitvoeren(k, 'meet') + '</section>'
-    html += genereren(k)
+    <p>Kopieer het hele blok en plak het in Terminal. Dit maakt of vervangt <code>~/qwen-post/{k}.py</code>. Eerder getrainde gewichten blijven bewaard. Deze stap hoef je maar één keer te doen.</p>
+    {commando(maak_script(k, tijd))}</section>
+    <section class="chapter"><h2>2. Start het menu</h2>
+    {commando(start)}
+    <p>In Terminal verschijnt dit menu.</p>
+    <pre style="white-space:pre-wrap"><code>{escape(menutekst(k, tijd))}</code></pre>
+    <p>Kies <strong>1</strong> en druk op Enter. Typ bijvoorbeeld <em>Kan mijn afspraak van dinsdag naar maandag?</em> en druk opnieuw op Enter. Na enkele seconden zie je de gekozen afdeling. Daarna verschijnt het menu weer.</p>'''
+    if not basis:
+        html += f'''<p>Kies <strong>2</strong> voor de korte training. Zodra het menu terugkomt, kies je <strong>4</strong> en voer je dezelfde mail in. Voor de volledige training gebruik je <strong>3</strong> en daarna <strong>5</strong>.</p>
+        <p>Beide trainingen beginnen bij het oorspronkelijke model. De korte proef gebruikt 400 mails in 50 stappen, de volledige proef 20.000 mails in minstens 2.500 stappen. Tijdens het trainen zie je de validatiescore. Het menu voert geen eindtest uit.</p>'''
+    html += '''<p>Met <strong>0</strong> sluit je af. Om later verder te gaan hoef je alleen het menu opnieuw te starten.</p></section>
+    <section class="chapter"><h2>Hoe start het script Qwen?</h2>
+    <p>Na je keuze start het script een apart Python-proces. Met <code>load("qwen", return_config=True)</code> leest MLX LM het model en de tokenizer uit de lokale map <code>qwen</code>. Het script combineert je mail met de instructie van de reparatiedienst. Qwen hoeft dus niet op de achtergrond te draaien.</p>'''
+    if not basis:
+        extra = (' Het script laadt ook <code>normalisatie.safetensors</code> om de invoer voor de classificatielaag op dezelfde schaal te brengen als tijdens de training.' if k == KOP else '')
+        html += f'''<p>De training bewaart de versie met de hoogste validatiescore in <code>beste.safetensors</code>. Bij keuze 4 laadt het script die gewichten uit <code>{k}-kort/</code>, bij keuze 5 uit <code>{k}/</code>.{extra} Bij keuze 1 gebruikt het alleen de oorspronkelijke Qwen.</p>'''
+    html += '</section>' + genereren(k)
     html += f'<section class="chapter"><h2>Een andere methode proberen</h2>{keuzelijst(root, tijden, k)}</section>'
     return document(titel, html, link(k))

@@ -8,6 +8,9 @@ if args.actie == "train":
     print("Gekozen versie:", bestand)
 else:
     herstel()
+    if args.actie == "getrainde-mail":
+        afdeling(voorspel(mails))
+        raise SystemExit(0)
     if args.actie == "meet":
         valid = lees("validatie")
         goed = tel(valid, voorspel(valid))

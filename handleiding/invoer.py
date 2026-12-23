@@ -20,9 +20,10 @@ if args.actie != "mail" and args.onderwerp is not None:
 mapje = Path(methode + ("-kort" if kort else ""))
 bestand = mapje / "beste.safetensors"
 if args.actie == "train" and mapje.exists():
-    raise SystemExit(f"{mapje} bestaat al. Gebruik meet of geef de map eerst een andere naam.")
-if methode != "basis" and args.actie in ("meet", "mail") and not bestand.is_file():
-    raise SystemExit(f"{bestand} ontbreekt. Train eerst deze variant.")
+    raise SystemExit(f"{mapje} bestaat al. Je resultaten blijven bewaard. Geef de map een andere naam om opnieuw te trainen.")
+if methode != "basis" and args.actie in ("meet", "mail", "getrainde-mail") and not bestand.is_file():
+    keuze = 2 if kort else 3
+    raise SystemExit(f"Train eerst deze variant met keuze {keuze}.")
 mx.random.seed(42)
 np.random.seed(42)
 q, tok, config = load("qwen", return_config=True)
@@ -36,7 +37,8 @@ assert all(len(o) == 1 for o in opties)
 ids = mx.array([o[0] for o in opties])
 
 def tekst(r):
-    return sjabloon.replace("{bericht}", r["onderwerp"] + "\n" + r["mail"])
+    bericht = r["onderwerp"] + "\n" + r["mail"] if r["onderwerp"] else r["mail"]
+    return sjabloon.replace("{bericht}", bericht)
 
 def lees(naam):
     mails = [json.loads(s) for s in Path(naam + ".jsonl").read_text().splitlines()]
@@ -71,6 +73,15 @@ def toon(label, mails, keuzes):
     else:
         print(f"{label} {tel(mails, keuzes)} van {len(mails)} goed")
 
+def afdeling(keuzes):
+    print("Afdeling:", namen[keuzes[0]].replace("_", " ").capitalize())
+
+if args.actie in ("basis-mail", "getrainde-mail"):
+    mails = [{"onderwerp": "", "mail": sys.stdin.read()}]
+    if args.actie == "basis-mail":
+        afdeling(basis(q, mails))
+        raise SystemExit(0)
+
 # Eerst de ongewijzigde Qwen gebruiken, vóór we de getrainde gewichten laden.
 if args.actie == "mail":
     mails = [{"onderwerp": args.onderwerp, "mail": args.tekst}]
@@ -79,7 +90,7 @@ elif args.actie in ("meet", "zonder"):
         valid = lees("validatie")
         toon("Validatie:", valid, basis(q, valid))
     mails = lees("eindtest")
-if args.actie != "train":
+if args.actie not in ("train", "getrainde-mail"):
     toon("Zonder training:", mails, basis(q, mails))
     if methode == "basis" or args.actie == "zonder":
         raise SystemExit(0)

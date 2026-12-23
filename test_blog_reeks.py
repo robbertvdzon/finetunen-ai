@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import subprocess
 import unittest
+from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from handleiding_reeks import INSTALLATIE, KOP, REEKS, link
@@ -79,21 +80,34 @@ class Blog(unittest.TestCase):
                 self.assertIn(f"cat > {k}.py <<'PY'", script)
                 code = script.split("<<'PY'\n")[1].split('\nPY\n')[0]
                 compile(code, k, 'exec')
-                self.assertNotIn('caffeinate', script)
+                self.assertEqual(acties[0], f'cd "$HOME/qwen-post" &&\n.venv/bin/python {k}.py')
+                self.assertNotRegex('\n'.join(acties), r'curl|uv pip|hf download')
                 self.assertIn('--kort', script)
-                opdrachten = '\n'.join(acties)
-                self.assertNotRegex(opdrachten, r'curl|uv pip|hf download')
-                self.assertIn(f'{k}.py mail', opdrachten)
-                self.assertIn(f'{k}.py meet', opdrachten)
-                self.assertEqual(f'{k}.py train' in opdrachten, k != 'basis')
-                self.assertIn('--kort meet', opdrachten)
-                self.assertIn('400 if naam == "train" else 100', script)
                 if k != 'basis':
                     self.assertIn('interval = 10 if kort else 100' if k == KOP else 'steps_per_report=10 if kort else 100', script)
                     self.assertIn('stappen_per_ronde if kort else 50000' if k == KOP else 'iters=50 if kort else 50000', script)
-                    self.assertIn('--kort train', acties[0])
-                    self.assertIn('--kort meet', acties[0])
-                    self.assertIn('--kort mail', acties[1])
+
+    def test_menu(self):
+        for k in REEKS:
+            with self.subTest(methode=k):
+                script = self.blokken(link(k))[0]
+                code = script.split("<<'PY'\n")[1].split('\nPY\n')[0]
+                invoer = ['9', '1', '', '1', 'Mijn mail']
+                if k != 'basis':
+                    invoer += ['2', '3', '4', 'Kort', '5', 'Lang']
+                with patch('sys.argv', [k+'.py']), patch('builtins.print'), \
+                     patch('builtins.input', side_effect=invoer+['0']), \
+                     patch('subprocess.run') as start, self.assertRaises(SystemExit) as einde:
+                    exec(code, {'__file__': k+'.py'})
+                self.assertEqual(einde.exception.code, 0)
+                regels = [call.args[0] for call in start.call_args_list]
+                self.assertEqual(len(regels), 1 if k == 'basis' else 5)
+                self.assertEqual(regels[0][-1], 'basis-mail')
+                self.assertEqual(start.call_args_list[0].kwargs['input'], 'Mijn mail')
+                if k != 'basis':
+                    self.assertEqual([r[-1] for r in regels[1:]], ['train', 'train', 'getrainde-mail', 'getrainde-mail'])
+                    self.assertEqual(['--kort' in r for r in regels], [False, True, False, True, False])
+                    self.assertEqual([c.kwargs.get('input') for c in start.call_args_list[1:]], [None, None, 'Kort', 'Lang'])
 
     def test_generate(self):
         for k in REEKS:
