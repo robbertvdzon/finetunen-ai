@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import time
 from meet_prompts import W, DATA, bewaar, beoordeel, router, instructie, nummer, tijd, handmatig_cijfer
-from hermeet_finetuning import WERK, WERK_HERMETING, WACHTRIJ, EXTRA_PROEF
+from hermeet_finetuning import WERK, WACHTRIJ
 
 
 def checkpoint(model,m):
@@ -14,10 +14,7 @@ def checkpoint(model,m):
     if m=="basis":
         q,t,_=v.bouw(model,"basis")
         return q.eval(),t,None
-    extra=m==EXTRA_PROEF
-    args=SimpleNamespace(model=model,methode="classificatielaag" if extra else m,
-        basisgewichten=WERK/"volledig"/"beste.safetensors" if extra else None,
-        uitvoer=(WERK_HERMETING if extra else WERK)/m)
+    args=SimpleNamespace(model=model,methode=m,basisgewichten=None,uitvoer=WERK/m)
     q,t,_,_,kop=v.geladen(args)
     return q,t,kop
 

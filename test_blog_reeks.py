@@ -40,7 +40,8 @@ class Blog(unittest.TestCase):
         self.assertIn('823 · 82,3%', score)
         self.assertIn('279 · 27,9%', score)
         self.assertEqual(re.findall('href="methoden/reeks-(.*?).html"', score)[0], KOP)
-        self.assertEqual(score.count('href='), 10)
+        self.assertEqual(set(re.findall(r'href="methoden/reeks-(.*?)\.html"', score)), set(REEKS))
+        self.assertEqual(score.count('href='), len(REEKS))
 
     def test_kopieerblokken(self):
         for k in REEKS:

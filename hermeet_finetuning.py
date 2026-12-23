@@ -6,11 +6,10 @@ from pathlib import Path
 import subprocess
 import sys
 
-from vergelijk_finetuning import DATA, ROOT, VOLGORDE, WERK, meet, meet_server, python, wacht_op_pid
+from vergelijk_finetuning import ROOT, VOLGORDE, WERK, meet, meet_server, wacht_op_pid
 
 WERK_HERMETING = WERK / "hermeting"
-EXTRA_PROEF = "volledig-classificatielaag"
-WACHTRIJ = ("basis", *VOLGORDE, EXTRA_PROEF)
+WACHTRIJ = ("basis", *VOLGORDE)
 
 
 def lees_json(pad):
@@ -37,22 +36,6 @@ def hermeet(methode, model, pad, log):
             subprocess.run(["ollama", "stop", modelnaam], stdout=log, stderr=log, check=False)
 
 
-def train_kop_op_finetune(model, pad, log, statussen):
-    basisgewichten = WERK / "volledig" / "beste.safetensors"
-    if not (pad / "training.json").is_file():
-        statussen[EXTRA_PROEF] = {"status": "trainen"}
-        bewaar_voortgang(statussen)
-        subprocess.run(
-            python("vergelijk.py", "train", "classificatielaag", "--model", model, "--uitvoer", pad,
-                   "--basisgewichten", basisgewichten, "--trainmails", ROOT / "data" / "train-20000.jsonl",
-                   "--validatie", DATA / "validatie.jsonl"),
-            cwd=ROOT, stdout=log, stderr=log, check=True,
-        )
-    statussen[EXTRA_PROEF] = {"status": "eindtest"}
-    bewaar_voortgang(statussen)
-    meet_server("classificatielaag", model, pad, log, basisgewichten=basisgewichten, handmatig=True)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, required=True)
@@ -63,7 +46,7 @@ def main():
     bewaar_voortgang(statussen)
     wacht_op_pid(args.wacht_op_pid)
     origineel = lees_json(WERK / "voortgang.json")
-    nog_bezig = [m for m in WACHTRIJ[:-1] if origineel.get(m, {}).get("status") not in {"klaar", "mislukt"}]
+    nog_bezig = [m for m in WACHTRIJ if origineel.get(m, {}).get("status") not in {"klaar", "mislukt"}]
     if nog_bezig:
         raise SystemExit(f"De oorspronkelijke wachtrij is nog niet afgerond: {', '.join(nog_bezig)}")
     for methode in WACHTRIJ:
@@ -77,10 +60,7 @@ def main():
         bewaar_voortgang(statussen)
         try:
             with (pad / "proef.log").open("a", encoding="utf-8") as log:
-                if methode == EXTRA_PROEF:
-                    train_kop_op_finetune(args.model.resolve(), pad, log, statussen)
-                else:
-                    hermeet(methode, args.model.resolve(), pad, log)
+                hermeet(methode, args.model.resolve(), pad, log)
             statussen[methode] = {"status": "klaar"}
         except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as fout:
             statussen[methode] = {"status": "mislukt", "fout": str(fout)}

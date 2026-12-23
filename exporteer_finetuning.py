@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 from textwrap import dedent
 
-from hermeet_finetuning import EXTRA_PROEF, WACHTRIJ, WERK_HERMETING
+from hermeet_finetuning import WACHTRIJ, WERK_HERMETING
 from promptwachtrij import promptwachtrij
 import plan_inlichtingen as plan
 from visualiseer_finetuning import methode_uitleg, route, overzicht
@@ -349,8 +349,7 @@ def hermeting():
     uitkomsten = ("goed_specialist", "goed_klantenservice", "terecht_handmatig",
                   "verkeerde_specialist", "verkeerde_klantenservice", "onnodig_handmatig")
     for methode in WACHTRIJ:
-        extra = methode == EXTRA_PROEF
-        naam = "Volledig gefinetunede Qwen + classificatielaag" if extra else METHODEN[methode][0]
+        naam = METHODEN[methode][0]
         pad = WERK_HERMETING / methode
         meting = jsonbestand(pad / "meting.json")
         training = jsonbestand(pad / "training.json")
@@ -375,42 +374,7 @@ def hermeting():
                 f'Gemeten via {escape(meting["runtime"])}. Validatie en eindtest duurden samen {gegevens[-1]}.</p>'
                 f'{SCORE_UITLEG}<table><tbody>{details}</tbody></table></section>'
             )
-        if extra:
-            uitleg = (
-                '<p>We laden de gewichten van <a href="volledig.html">de volledig gefinetunede Qwen</a> en zetten ze vast. '
-                'Daarop trainen we een nieuwe classificatielaag met dezelfde 20.000 trainingsmails en kiezen we '
-                'het checkpoint op dezelfde 250 validatiemails als bij <a href="classificatielaag.html">de oorspronkelijke classificatielaag</a>. '
-                'De drempel en eindscore komen uit de grotere meetsets.</p>'
-            )
-            uitleg += methode_uitleg("classificatielaag", pad / "beste.safetensors")
-            if training:
-                beste = jsonbestand(pad / "beste.json")
-                grafiek_kop = grafiek(lees_curve(methode, WERK_HERMETING), beste, training)
-                uitleg += f'<section class="chapter"><h2>Validatie van de classificatielaag</h2>{grafiek_kop}</section>'
-            uitleg += (
-                '<section class="chapter"><h2>Zelf proberen</h2><p>Begin met de opdrachten van '
-                '<a href="voorbereiden.html">de voorbereidingspagina</a> en bewaar het checkpoint van '
-                '<a href="volledig.html">volledig finetunen</a>. Laat de lokale REST-server draaien terwijl je de laatste '
-                'commando’s in een tweede terminal uitvoert.</p>'
-                + code(r'''
-                python vergelijk.py train classificatielaag --model basis \
-                  --basisgewichten resultaat/volledig/beste.safetensors \
-                  --trainmails train-20000.jsonl --validatie validatie.jsonl \
-                  --uitvoer resultaat/volledig-classificatielaag
-                python serve-finetune.py classificatielaag --model basis \
-                  --basisgewichten resultaat/volledig/beste.safetensors \
-                  --uitvoer resultaat/volledig-classificatielaag
-                ''')
-                + code(r'''
-                site=https://robbertvdzon.github.io/finetunen-ai/qwen
-                curl -fLO "$site/data/validatie-1000.jsonl"
-                curl -fLO "$site/data/eindtest-1000.jsonl"
-                python meet-finetune.py meten volledig-classificatielaag --via lokaal --handmatig \
-                  --validatie validatie-1000.jsonl --eindtest eindtest-1000.jsonl
-                ''') + '</section>'
-            )
-        else:
-            uitleg = f'<p>Deze hermeting gebruikt de opgeslagen modelversie van <a href="{methode}.html">de oorspronkelijke proef</a>.</p>'
+        uitleg = f'<p>Deze hermeting gebruikt de opgeslagen modelversie van <a href="{methode}.html">de oorspronkelijke proef</a>.</p>'
         uitleg += '<p>Een voorspelling onder de drempel gaat naar Handmatig uitzoeken.</p>'
         inhoud = (f'<header class="tutorial-title"><h1>{escape(naam)}</h1>'
                   f'<p>Hermeting op 1.000 validatiemails en 1.000 eindtestmails · {escape(status)}</p></header>'

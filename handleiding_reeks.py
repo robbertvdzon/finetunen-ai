@@ -2,20 +2,18 @@
 from html import escape
 from textwrap import indent
 from pathlib import Path
-from reeks_duizend import REEKS, COMBI, W, ROOT
+from reeks_duizend import REEKS, W, ROOT
 from zeven_pagina import lees
 from exporteer_finetuning import pagina
 
 BRON = ROOT / 'handleiding'
 KOP = 'classificatielaag'
-LOKAAL = {KOP, COMBI, 'adapterlagen'}
+LOKAAL = {KOP, 'adapterlagen'}
 VOORBEELD = 'Even checken'
 MAIL = 'Waarom is de afgesproken korting niet op de rekening voor de magnetron verwerkt?\nHet modelnummer is van de sticker afgesleten.'
 INSTELLING = {
     'basis': '',
     KOP: 'q.freeze()',
-    COMBI: '''q.load_weights("volledig/beste.safetensors")
-q.freeze()''',
     'volledig': '''mx.set_cache_limit(256 * 1024**2)
 q.unfreeze()
 leertempo = 2e-5''',
@@ -71,7 +69,7 @@ if sys.argv[1] == "meet":
         mails = lees(setnaam)
         print(setnaam, tel(mails, basis(q, mails)), "goed van", len(mails))''')
     else:
-        delen += [INSTELLING[k], stuk('selectie'), stuk('kop' if k.endswith(KOP) else 'taal'), stuk('draai')]
+        delen += [INSTELLING[k], stuk('selectie'), stuk('kop' if k==KOP else 'taal'), stuk('draai')]
         if k in LOKAAL:
             delen.append('elif sys.argv[1] == "serve":\n'+indent(stuk('server'),'    '))
     return '\n\n'.join(delen)
@@ -212,7 +210,7 @@ def document(titel, inhoud, pad):
 def doe_het_zelf(k, r):
     naam=r['naam']
     basis=k=='basis'
-    kop=k.endswith(KOP)
+    kop=k==KOP
     root='' if k==KOP else '../'
     titel='Zelf een classificatielaag trainen' if k==KOP else ('De nulmeting uitvoeren' if basis else naam+' zelf proberen')
     keuze=''.join(f'<li><a href="{root}{link(m)}">{n}</a></li>' for m,(n,_) in REEKS.items() if m!=k)
@@ -224,13 +222,9 @@ def doe_het_zelf(k, r):
     runtime+=' De vergelijking met en zonder training draait daarom via één lokale MLX-server. Wil je beide versies rechtstreeks in Ollama gebruiken? Volg dan de <a href="'+root+'methoden/zelf-laatste-lagen.html">handleiding voor de laatste vier blokken</a>.'
     if k not in LOKAAL:
         runtime='De meting draait in MLX. Daarna zet je '+('het model' if basis else 'beide versies')+' om naar GGUF en stuur je met <code>curl</code> een mail naar Ollama.'
-    vooraf=''
-    if k==COMBI:
-        vooraf='<aside class="kanttekening"><strong>Eerst het hele model</strong><p>Doorloop eerst stap 1 en 2 van <a href="zelf-volledig.html">het hele model finetunen</a>. Laat <code>volledig/beste.safetensors</code> staan. Dit recept begint bij die gewichten en traint alleen een extra classificatielaag. De nulmeting gebruikt de oorspronkelijke Qwen.</p></aside>'
     html=f'''<header class="tutorial-title"><p class="eyebrow">Terminal · Mac met Apple Silicon</p>
     <h1>{titel}</h1><p>{intro}</p><p>{runtime}</p>
     <p><a href="{root}methoden/reeks-{k}.html">Uitleg en meetresultaten voor deze proef</a></p></header>
-{vooraf}
     <section class="chapter"><h2>1. Zet je werkmap klaar</h2>
     <p>Gebruik een Mac met een M-chip, een recente versie van macOS en enkele GB vrije schijfruimte. Je hebt <a href="https://ollama.com/download/mac">Ollama</a> pas nodig bij de Ollama-stap. Sluit zware modellen tijdens de training.</p>
     <p>Plak elk blok in Terminal en wacht tot het klaar is. Bash en zsh werken allebei. Gebruik de eerste keer een lege map <code>~/qwen-post</code>. Dit blok installeert zo nodig <a href="https://docs.astral.sh/uv/">uv</a>, maakt een Python 3.12-omgeving en haalt MLX, de originele Qwen-gewichten en de drie databestanden op. Van deze site komen alleen de mails met hun labels. Alle code staat hieronder.</p>

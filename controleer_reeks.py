@@ -14,7 +14,7 @@ def git(*args):
 def controleer():
     rev=git('rev-parse','HEAD').decode().strip()
     assert git('ls-remote','origin','refs/heads/main').decode().split()[0]==rev
-    bestanden=['methoden/index.html', 'index.html', *(f'methoden/reeks-{key}.html' for key in REEKS)]
+    bestanden=['methoden/index.html', 'methoden/archief.html', 'index.html', *(f'methoden/reeks-{key}.html' for key in REEKS)]
     bestanden.extend(link(k) for k in REEKS)
     bestanden.extend(['kopieer.js','qwen/artikel.css','assets/qwen-route-zeven.svg'])
     for pad in bestanden:

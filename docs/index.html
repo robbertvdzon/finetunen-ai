@@ -57,23 +57,23 @@
         <ul class="use-cases">
           <li><strong>De bestaande gewichten.</strong> Train <a href="methoden/reeks-volledig.html">het hele model</a> of alleen <a href="methoden/reeks-laatste-lagen.html">de laatste vier blokken</a>. Bij <a href="methoden/reeks-bitfit.html">BitFit</a> verander je alleen de vaste getallen die bij bepaalde berekeningen worden opgeteld.</li>
           <li><strong>Een correctie onderweg.</strong> <a href="methoden/reeks-ia3.html">IA³</a> leert tussenwaarden te versterken of af te zwakken. <a href="methoden/reeks-lora.html">LoRA</a> zet twee kleine matrices naast een bestaande matrix. <a href="methoden/reeks-qlora.html">QLoRA</a> doet dat met een compacter opgeslagen basis. Je kunt ook <a href="methoden/reeks-adapterlagen.html">na een heel blok een correctie leren</a>.</li>
-          <li><strong>Een eigen uitgang.</strong> Zijn de mogelijke antwoorden vooraf bekend? Dan kun je een <a href="methoden/reeks-classificatielaag.html">classificatielaag</a> leren kiezen tussen die antwoorden. Dat kan op de originele Qwen en ook <a href="methoden/reeks-volledig-classificatielaag.html">nadat je het hele model hebt getraind</a>.</li>
+          <li><strong>Een eigen uitgang.</strong> Zijn de mogelijke antwoorden vooraf bekend? Dan kun je een <a href="methoden/reeks-classificatielaag.html">classificatielaag</a> leren kiezen tussen die antwoorden.</li>
         </ul>
         <p>In deze proef leverde een aanpassing aan het einde van de berekening de meeste winst op. Kijk in de afbeelding eens naar de twee uitgangen onderaan. Wat zou er gebeuren als je de taaluitgang overslaat?</p>
         <figure class="formula-figure">
           <div class="matrix-afbeelding" role="region" aria-label="Qwen en de plaatsen waar je kunt trainen" tabindex="0">
-            <img src="assets/qwen-route-zeven.svg" width="1120" height="1160" loading="lazy"
+            <img src="assets/qwen-route-zeven.svg?v=2" width="1180" height="1390" loading="lazy"
                  alt="Links de invoer, 24 blokken en de uitvoer. Bij volledig finetunen veranderen gewichten in het hele model. LoRA voegt correcties toe in blokken 21 tot en met 24. De classificatielaag zit na blok 24.">
           </div>
-          <figcaption>Links volg je een mail door Qwen. Rechts zie je waar de verschillende methoden iets veranderen. <a href="assets/qwen-route-zeven.svg">Bekijk de plaat op groot formaat</a></figcaption>
+          <figcaption>Links volg je een mail door Qwen. Rechts zie je waar de verschillende methoden iets veranderen. <a href="assets/qwen-route-zeven.svg?v=2">Bekijk de plaat op groot formaat</a></figcaption>
         </figure>
       </section>
 
       <section id="praktijk" class="chapter">
         <h2>Use case: binnenkomende e-mail doorsturen naar de juiste afdeling van een reparatiedienst</h2>
-        <p>Bij een fictieve reparatiedienst komt alle e-mail binnen in één mailbox. Een lokaal filter gebruikt <strong>Qwen2.5 0,5B Instruct</strong> om elke mail automatisch door te sturen naar een van de zeven afdelingen.</p>
-        <p>In een steekproef van 1.000 berichten belanden er 721 bij de verkeerde afdeling. Medewerkers moeten die berichten opnieuw lezen, uitzoeken wie de vraag kan beantwoorden en de mail doorsturen. Dat kost tijd en klanten wachten langer op antwoord.</p>
-        <p>De reparatiedienst beschikt ook over duizenden afgehandelde mails waarvan de juiste bestemming bekend is. Een betere instructie of een groter model zou kunnen helpen. Voor dit experiment houden we de instructie en de modelgrootte gelijk. <strong>Hoeveel minder mails komen bij de verkeerde afdeling terecht als we het filter trainen met die voorbeelden?</strong></p>
+        <p>Om te testen wat finetuning in de praktijk oplevert, heb ik een fictieve reparatiedienst bedacht. Alle e-mail komt daar binnen in één mailbox. Een lokaal filter gebruikt <strong>Qwen2.5 0,5B Instruct</strong> om elke mail automatisch door te sturen naar een van de zeven afdelingen.</p>
+        <p>Regelmatig komt een mail bij de verkeerde afdeling terecht. Een medewerker moet dan uitzoeken voor wie de mail bestemd is en hem alsnog doorsturen. Dat kost tijd en dus geld.</p>
+        <p><strong>Hoeveel vaker komt een mail na finetuning meteen bij de juiste afdeling terecht?</strong></p>
         <p>Het bedrijf en de mails zijn verzonnen. De metingen zijn echt. Het voorbeeld hieronder komt uit de eindtest.</p>
         <figure class="inbox">
           <div class="postroute">
@@ -96,7 +96,6 @@
               <li><strong>service</strong>meerdere verzoeken waarvoor verschillende afdelingen nodig zijn</li>
             </ul>
           </div>
-          <figcaption>Het ontbrekende modelnummer is achtergrondinformatie. De vraag gaat over een korting op een factuur. Het standaardmodel koos hier Nazorg.</figcaption>
         </figure>
         <h3 id="modelkeuze">De instructie van de reparatiedienst</h3>
         <p>In het systeembericht staat welke rol Qwen heeft.</p>
@@ -167,7 +166,7 @@ Kies het juiste trefwoord uit de lijst.</code></pre></div>
       </section>
       <section id="vergelijking" class="chapter">
         <h2>Loont het om meer gewichten te trainen?</h2>
-        <p>De proef omvat acht afzonderlijke trainingsmethoden, één combinatie en het standaardmodel. Elke methode krijgt dezelfde instructie en dezelfde mails. Per mail telt de eerste keuze uit de zeven afdelingen. Alle 1.000 eindtestmails tellen mee.</p>
+        <p>We vergelijken acht manieren van finetunen met het standaardmodel. Elke methode krijgt dezelfde instructie en dezelfde mails. Per mail telt de eerste keuze uit de zeven afdelingen. Alle 1.000 eindtestmails tellen mee.</p>
         <!-- reeks-duizend --><h3>Eindresultaten</h3><p>Elke balk toont hoeveel van de 1.000 eindtestmails meteen bij de juiste afdeling terechtkwamen. De trainingsduur is de gemeten tijd inclusief de validaties tijdens de training. De aparte eindtest telt niet mee.</p>
 <div style="margin:1rem 0">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2em 1em">
@@ -225,15 +224,6 @@ Kies het juiste trefwoord uit de lijst.</code></pre></div>
           <div aria-hidden="true" style="height:10px;background:#dfe8e1;border-radius:4px;margin-top:.35rem"><div style="height:100%;border-radius:4px;background:#00675e;width:58.7%"></div></div></div>
 <div style="margin:1rem 0">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2em 1em">
-            <a href="methoden/reeks-volledig-classificatielaag.html">Hele model + classificatielaag</a>
-            <span style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.15em 1.3em;font-variant-numeric:tabular-nums">
-              <small>126 min 43 s totaal, waarvan 15 min 55 s voor de classificatielaag</small>
-              <strong style="white-space:nowrap">555 · 55,5%</strong>
-            </span>
-          </div>
-          <div aria-hidden="true" style="height:10px;background:#dfe8e1;border-radius:4px;margin-top:.35rem"><div style="height:100%;border-radius:4px;background:#00675e;width:55.5%"></div></div></div>
-<div style="margin:1rem 0">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2em 1em">
             <a href="methoden/reeks-volledig.html">Hele model</a>
             <span style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.15em 1.3em;font-variant-numeric:tabular-nums">
               <small>110 min 48 s</small>
@@ -260,7 +250,7 @@ Kies het juiste trefwoord uit de lijst.</code></pre></div>
           </div>
           <div aria-hidden="true" style="height:10px;background:#dfe8e1;border-radius:4px;margin-top:.35rem"><div style="height:100%;border-radius:4px;background:#00675e;width:27.9%"></div></div></div>
 <p>Dit zijn resultaten op synthetische mails. Dezelfde eindtest is ook in verkennende proeven gebruikt. Een klein verschil tussen twee methoden kan op een andere set mails anders uitvallen.</p><!-- einde-reeks-duizend -->
-        <p>Met 78,8% kwam de training van de laatste vier blokken het dichtst in de buurt. Het hele model trainen duurde ruim 110 minuten en leverde 48,6% op. Zelfs met een extra classificatielaag kwam die versie op 55,5%. Voor deze taak en deze instellingen bleek de kortste training ook de beste.</p>
+        <p>Met 78,8% kwam de training van de laatste vier blokken het dichtst in de buurt. Het hele model trainen duurde ruim 110 minuten en leverde 48,6% op. Voor deze taak en deze instellingen bleek de kortste training ook de beste.</p>
         <p><a href="methoden/">Bekijk alle metingen per methode ↗</a></p>
       </section>
       <section id="wanneer" class="chapter">

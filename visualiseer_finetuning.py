@@ -52,9 +52,6 @@ PLAATS = {
     "classificatielaag": (None, {}, "Een eigen uitgang na blok 24",
                           "We gebruiken de getallen waarmee Qwen de tekst heeft verwerkt. Een nieuwe laag geeft daaruit "
                           "elke afdeling een score. Wint Planning, dan hebben we het antwoord al. Qwen hoeft geen letter C te schrijven."),
-    "volledig-classificatielaag": (None, {}, "Twee trainingen achter elkaar",
-                                   "Eerst trainen we heel Qwen op het voorspellen van de goede letter. Daarna zetten we "
-                                   "die versie vast. Alleen de nieuwe uitgang leert nog. Die kiest meteen een afdeling. De kleuren tonen de tweede training."),
 }
 
 
@@ -67,7 +64,7 @@ def route(methode, *, zeven=False):
     uitkomst = "‘planning’ → Planning" if zeven else "‘C’ → Planning"
     verwijzing = ('<a href="testplan-inlichtingen.html">Prompt en afdelingstabel</a>' if zeven else
                    '<a href="../assets/qwen-route.svg">De onderzochte methoden in één plaat</a>')
-    direct = methode.endswith("classificatielaag")
+    direct = methode == "classificatielaag"
     invoer = {"prompt-tuning": "8 rijen + tekst", "volledig": "Opzoektabel"}.get(methode, "Instructie + mail")
     balkjes = "".join(
         '<span class="leert"></span>' if vanaf and i >= vanaf else '<span></span>'

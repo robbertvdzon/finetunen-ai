@@ -13,7 +13,7 @@ from prompt_duizend import VALIDATIE, VERDELING
 
 ROOT = Path(__file__).resolve().parent
 W = ROOT/'proef/reeks-duizend'
-PROEVEN = {
+REEKS = {
     'basis': ('Zonder finetuning', 0),
     'classificatielaag': ('Classificatielaag', 15),
     'laatste-lagen': ('Laatste vier blokken', 45),
@@ -22,18 +22,8 @@ PROEVEN = {
     'ia3': ('IA³', 60),
     'bitfit': ('BitFit', 60),
     'qlora': ('QLoRA', 75),
-    'prompt-tuning': ('Prompt tuning', 75),
-    'prefix-tuning': ('Prefix tuning', 75),
     'volledig': ('Hele model', 100),
-    'volledig-classificatielaag': ('Hele model + classificatielaag', 15),
 }
-COMBI = 'volledig-classificatielaag'
-# De oorspronkelijke volgorde in vast.json hoort bij de opgeslagen controlesommen.
-# De uitvoer en de tabel gebruiken de actuele wachtrij.
-REEKS = {k: PROEVEN[k] for k in (
-    'basis', 'classificatielaag', 'laatste-lagen', 'adapterlagen', 'lora',
-    'ia3', 'bitfit', 'qlora', 'volledig', COMBI,
-)}
 INSTRUCTIE = 'D3'
 
 
@@ -57,8 +47,15 @@ def manifest(model):
                 tokenizer=vingerafdruk(model/'tokenizer.json'),
                 train=vingerafdruk(TRAIN), validatie=vingerafdruk(VALIDATIE),
                 eindtest=vingerafdruk(EIND), instructie=list(PROMPTS[INSTRUCTIE][1:]),
-                antwoorden=list(z.TERMS), afdelingen=list(z.NAMEN), volgorde=list(PROEVEN),
+                antwoorden=list(z.TERMS), afdelingen=list(z.NAMEN), volgorde=list(REEKS),
                 batch=8, interval=100, minimum=2500, maximum=50000, geduld=5, zaad=42)
+
+
+def controleer_manifest(opgeslagen, verwacht):
+    # Oudere reeksen bevatten ook geschrapte proeven. Laat het originele bestand
+    # intact voor de controlesommen van de eerder gemeten resultaten.
+    volgorde = [k for k in opgeslagen['volgorde'] if k in REEKS]
+    assert dict(opgeslagen, volgorde=volgorde) == verwacht
 
 
 def fase(key, naam, **extra):
@@ -76,15 +73,12 @@ def voer_uit(model,key,actie):
     import vergelijk as v
     import numpy as np
     config=z.laad(W/'vast.json')
-    assert config == manifest(model)
+    controleer_manifest(config, manifest(model))
+    assert key in REEKS
     assert (v.BATCH,v.STAPGROOTTE,v.GEDULD,v.ZAAD)==(8,100,5,42)
-    assert set(REEKS)-{'basis',COMBI} <= set(v.METHODEN)
+    assert set(REEKS)-{'basis'} <= set(v.METHODEN)
     pad=W/key
-    methode='classificatielaag' if key==COMBI else key
-    gewichten=W/'volledig/beste.safetensors' if key==COMBI else None
-    if gewichten:
-        assert vingerafdruk(gewichten)==z.laad(W/'volledig/selectie.json')['gewichten']
-    args=SimpleNamespace(model=model,methode=methode,basisgewichten=gewichten,uitvoer=pad,
+    args=SimpleNamespace(model=model,methode=key,basisgewichten=None,uitvoer=pad,
                          validatie=VALIDATIE,trainmails=TRAIN,max_stappen=config['maximum'])
     v.AFDELINGEN=z.CODES
     v.CODES=z.router.CODES
@@ -136,7 +130,7 @@ def voer_uit(model,key,actie):
             from functools import partial
             mx.set_cache_limit(256*1024**2)
             v.TrainingArgs=partial(v.TrainingArgs,grad_checkpoint=True)
-        if methode=='classificatielaag':
+        if key=='classificatielaag':
             origineel=v.kenmerken
             def kenmerken(q,inputs):
                 if len(inputs)!=20000:
@@ -169,8 +163,6 @@ def voer_uit(model,key,actie):
                   stap=0 if key=='basis' else beste['stap'],instellingen=vingerafdruk(W/'vast.json'))
     if kop is not None:
         selectie['normalisatie']=vingerafdruk(pad/'normalisatie.safetensors')
-    if gewichten:
-        selectie['basisgewichten']=vingerafdruk(gewichten)
     for soort,bron in [('validatie',VALIDATIE),('eindtest',EIND)]:
         fase(key,'Validatie' if soort=='validatie' else 'Eindtest')
         mails=z.lees(bron)
@@ -200,14 +192,12 @@ def serie(model):
         controleer_sets()
         vast=manifest(model)
         if (W/'vast.json').exists():
-            assert z.laad(W/'vast.json')==vast
+            controleer_manifest(z.laad(W/'vast.json'), vast)
         else:
             z.schrijf(W/'vast.json',vast)
         for key in REEKS:
             pad=W/key
             if (pad/'eindtest.json').exists():
-                continue
-            if key==COMBI and not (W/'volledig/selectie.json').exists():
                 continue
             for poging in range(2):
                 try:

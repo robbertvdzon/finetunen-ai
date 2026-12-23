@@ -5,7 +5,7 @@ from html import escape
 
 from collections import Counter
 from handleiding_reeks import document, link, doe_het_zelf, LOKAAL
-from reeks_duizend import W, ROOT, REEKS, COMBI, TRAIN, VALIDATIE, EIND, vingerafdruk
+from reeks_duizend import W, ROOT, REEKS, TRAIN, VALIDATIE, EIND, vingerafdruk
 from zeven_pagina import LABELS, lees, regels, duur, getal, tabel
 
 DOCS=ROOT/'docs/methoden'
@@ -64,8 +64,6 @@ def stand():
             selectie=lees(pad/'selectie.json')
             assert selectie['methode']==key and selectie['instellingen']==vingerafdruk(W/'vast.json')
             assert selectie['stap']==(0 if key=='basis' else beste['stap'])
-            if key==COMBI:
-                assert selectie['basisgewichten']==lees(W/'volledig/selectie.json')['gewichten']
             assert key=='basis' or (training and v['goed']==beste['goed'])
         if e:
             assert v and lees(pad/'selectie.json')['validatie']==v['goed']
@@ -83,8 +81,6 @@ def stand():
                 status=f"Kenmerken · {aantal(actief['mails'])} / 20.000"
             elif status=='Training' and curve:
                 status='Stap '+aantal(curve[-1]['stap'])
-        elif key==COMBI and not (W/'volledig/selectie.json').exists():
-            status='Na hele model'
         score=v['goed'] if v else beste['goed'] if beste else None
         metingen[key]=dict(naam=naam,minuten=minuten,status=status,curve=curve,beste=beste,
                            score=score,training=training,eind=e)
@@ -117,8 +113,7 @@ def techniek(k):
     from handleiding_reeks import KOP
     plek=route(k,zeven=True).replace('testplan-inlichtingen.html','../#modelkeuze')
     plek=plek.replace('op het voorspellen van de goede letter','op het voorspellen van het juiste antwoordwoord')
-    m=KOP if k==COMBI else k
-    if m==KOP:
+    if k==KOP:
         kop='Hoe krijgt elke afdeling een score?'
         alinea=[
             'Na blok 24 heeft elke positie in de invoer 896 waarden. Neem het gemiddelde per kolom over alle echte posities, inclusief de instructie. Plak de laatste rij daarachter. Die laatste positie heeft alle voorgaande tokens kunnen meenemen. Het resultaat is steeds een rij van 1.792 getallen.',
@@ -138,7 +133,7 @@ def techniek(k):
         ]
         tekst='''<figure class="formula-figure"><div class="matrix-afbeelding" tabindex="0"><img src="../assets/qwen-lora-gewichten.svg" width="1100" height="1000" alt="Dezelfde invoer gaat naar W en A. B zet acht tussenwaarden om in een correctie die bij de uitvoer van W wordt opgeteld."></div><figcaption>Rekenvoorbeeld uit een afzonderlijke LoRA-training. De uitsnede hieronder komt uit de versie van deze meting.</figcaption></figure>'''
     else:
-        kop,alinea,blokken,beschrijving=LES[m]
+        kop,alinea,blokken,beschrijving=LES[k]
         if k=='basis':
             alinea=(*alinea[:-1], 'Samen zijn dat 168 grote matrices. Na blok 24 berekent Qwen met de gedeelde invoertabel een score per mogelijk volgend token. De applicatie leest de zeven scores voor de afgesproken antwoorden en neemt de hoogste. Er zit geen extra beslisregel tussen.')
             blokken=(*blokken[:-1],('vast','Zeven mogelijke antwoorden','Elk antwoord inclusief de spatie ervoor past in één token.',(('planning','geld','…'),)))
@@ -148,9 +143,9 @@ def techniek(k):
     if k!='basis':
         bijschrift=('IA³ begon met alle factoren op 1. De geselecteerde versie is stap 0.' if k=='ia3' else
                      'Echte gewichten uit de versie die de hoogste validatiescore haalde, afgerond op vijf decimalen.')
-        tekst+=gewichtsuitsnede(m,W/k/'beste.safetensors',bijschrift)
-    if m in BRONNEN:
-        label,url=BRONNEN[m]
+        tekst+=gewichtsuitsnede(k,W/k/'beste.safetensors',bijschrift)
+    if k in BRONNEN:
+        label,url=BRONNEN[k]
         tekst+=f'<p><a href="{url}">{label}</a></p>'
     elif k=='basis':
         tekst+='<p><a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/main/config.json">Modelconfiguratie van Qwen</a></p>'
@@ -160,7 +155,6 @@ def techniek(k):
 INTRO = {
     'basis': 'Bij deze nulmeting krijgt Qwen alleen de instructie en de mail. Het resultaat laat zien hoeveel ruimte er is voor verbetering door extra training.',
     'classificatielaag': 'Qwen leest de mail één keer. In plaats van een volgend woord te voorspellen, leert een kleine extra laag rechtstreeks kiezen tussen de zeven afdelingen. Alle gewichten van Qwen zelf blijven vast.',
-    'volledig-classificatielaag': 'Helpt het om eerst Qwen zelf te trainen en daarna pas de zeven afdelingsscores te leren? We laden de gewichten van stap 1.900 uit de volledige training. In de tweede fase staan die vast en leert alleen een nieuwe classificatielaag.',
     'lora': 'LoRA staat voor Low-Rank Adaptation. De oorspronkelijke matrices blijven vast. Naast elk van de zeven grote matrices in de laatste vier blokken leren twee kleine matrices samen een correctie.',
     'qlora': 'Dezelfde correcties als bij LoRA, met een verschil in de opslag van Qwen. De vaste matrices gebruiken hier vier bits per gewicht, plus gedeelde schaalgegevens. De adapter kan nog steeds kleine veranderingen leren.',
     'laatste-lagen': 'De eerste twintig blokken verwerken de mail zoals altijd. Alleen in blok 21 tot en met 24 mag de training de bestaande berekeningen bijstellen. De vorm van het model blijft gelijk.',
@@ -193,8 +187,6 @@ def detail(key,r):
         uitleg='Het standaardmodel koos voor vier afdelingen geen enkele mail correct.'
     if key=='ia3':
         uitleg='Geen getrainde versie versloeg stap 0 op de validatieset. Daardoor gaat de ongewijzigde versie naar de eindtest en is de score gelijk aan de nulmeting.'
-    if key==COMBI:
-        uitleg='Dat zijn 69 goede keuzes meer dan met alleen het volledig getrainde model, maar 268 minder dan met dezelfde laag op de originele Qwen.'
     if key=='volledig':
         uitleg+=' De validatiescore lag 17,2 procentpunt hoger dan de eindscore. De meting laat zien dat de gekozen versie op de tweede set minder goed presteert. De oorzaak is hiermee nog niet vastgesteld.'
     tekst+=f'''<section class="chapter"><h2>{e['goed']} van de 1.000 goed</h2>
@@ -206,10 +198,8 @@ def detail(key,r):
         b,t=r['beste'],r['training']
         stap=curve[-1]['stap']
         tijd=duur(t['seconden'])
-        if key==COMBI:
-            tijd=trainingstijd(key,{'volledig':{'training':lees(W/'volledig/training.json')},key:r})
         tekst+=f'''<section class="chapter"><h2>Validatie tijdens de training</h2>
-        <p>{'Deze grafiek toont alleen de tweede fase. ' if key==COMBI else ''}De beste versie scoorde {pct(b['goed'])} bij stap {aantal(b['stap'])}. De training liep door tot stap {aantal(stap)}. Dat komt overeen met {getal(stap/2500)} rondes van 20.000 mails. De trainingsduur was {tijd}.</p>
+        <p>De beste versie scoorde {pct(b['goed'])} bij stap {aantal(b['stap'])}. De training liep door tot stap {aantal(stap)}. Dat komt overeen met {getal(stap/2500)} rondes van 20.000 mails. De trainingsduur was {tijd}.</p>
         <p>Elke 100 stappen tellen we de juiste keuzes op 1.000 aparte validatiemails. Bij een gelijke stand blijft de eerste versie bewaard. Na minimaal één ronde stopt de training zodra vijf controles op rij geen verbetering opleveren.</p>'''
         rijen=[[aantal(p['stap']),str(p['goed']),str(1000-p['goed']),pct(p['goed']),
                 f"{p['goed']-curve[i-1]['goed']:+d}" if i else '—'] for i,p in enumerate(curve)]
@@ -223,24 +213,24 @@ def detail(key,r):
 
 
 def overzicht(actief,metingen):
-    assert len(metingen)==10 and all(r['eind'] for r in metingen.values())
+    assert metingen.keys()==REEKS.keys() and all(r['eind'] for r in metingen.values())
     rijen=[]
     for k,r in sorted(metingen.items(),key=lambda item:-item[1]['eind']['goed']):
         e,t,b=r['eind'],r['training'],r['beste']
-        tijd=duur(t['seconden']+(metingen['volledig']['training']['seconden'] if k==COMBI else 0)) if t else '—'
+        tijd=duur(t['seconden']) if t else '—'
         waarden=[tijd,aantal(b['stap']) if b else '—',aantal(t['uitgevoerde_stappen']) if t else '—',
                  pct(r['score']),str(e['goed']),str(e['fout']),pct(e['goed'])]
         cellen=''.join(f'<td>{escape(v)}</td>' for v in waarden)
         rijen.append(f'<tr id="proef-{k}"><th scope="row"><a href="reeks-{k}.html">{r["naam"]}</a></th>{cellen}</tr>')
-    return f'''<header class="tutorial-title"><p class="eyebrow">Qwen2.5 0,5B Instruct · 10 metingen</p>
+    return f'''<header class="tutorial-title"><p class="eyebrow">Qwen2.5 0,5B Instruct · {len(metingen)} metingen</p>
     <h1>Welke manier van finetunen werkt het best?</h1>
     <p>De classificatielaag gaf 823 van de 1.000 mails de juiste bestemming. Dat zijn er 544 meer dan bij de nulmeting. Ook de training duurde het kortst. Van de varianten die rechtstreeks in Ollama draaien, scoorden de laatste vier blokken het best.</p></header>
     <section class="chapter" id="vergelijking"><h2>De eindstand</h2>
     <p>Elke methode heeft een eigen pagina met uitleg, resultaten per afdeling en de commando’s om de proef zelf uit te voeren.</p>
-    <div class="table-frame results metingen" role="region" aria-label="Tien eindmetingen" tabindex="0">
+    <div class="table-frame results metingen" role="region" aria-label="{len(metingen)} eindmetingen" tabindex="0">
     <table><thead><tr>{''.join('<th scope="col">'+s+'</th>' for s in ['Methode','Trainingsduur','Beste stap','Stappen','Validatie','Goed','Fout','Eindtest'])}</tr></thead><tbody>
     {''.join(rijen)}</tbody></table></div>
-    <p>De trainingsduur omvat het laden, voorbereiden, trainen en valideren van de geslaagde run. De eindtest en afgebroken pogingen tellen niet mee. De combinatie kostte 110 min 48 s voor het hele model en 15 min 55 s extra voor de classificatielaag. De stappen in die rij gaan over de tweede fase.</p>
+    <p>De trainingsduur omvat het laden, voorbereiden, trainen en valideren van de geslaagde run. De eindtest en afgebroken pogingen tellen niet mee.</p>
     <h3>Hoe lees je de tabel?</h3>
     <p>Het filter kiest altijd één van zeven afdelingen. De eerste keuze telt. Goed en fout gaan over dezelfde 1.000 eindtestmails. De kolom Validatie toont de beste score op 1.000 andere mails. Zo won bij IA³ stap 0. De training leverde geen versie op die het oorspronkelijke model op de validatieset versloeg.</p>
     <p>Een trainingsstap verwerkt acht mails. Vanaf stap 0 volgt om de 100 stappen een controle. De eerste versie met de hoogste score blijft bewaard. Na minstens 2.500 stappen stopt de training zodra vijf controles achter elkaar geen verbetering hebben opgeleverd. Pas na het opnieuw laden en controleren van de gekozen versie volgt de eindtest.</p>
@@ -253,9 +243,6 @@ def trainingstijd(key,metingen):
     if key=='basis':
         return 'Geen training'
     seconden=metingen[key]['training']['seconden']
-    if key==COMBI:
-        volledig=metingen['volledig']['training']['seconden']
-        return f"{duur(volledig+seconden)} totaal, waarvan {duur(seconden)} voor de classificatielaag"
     return duur(seconden)
 
 
@@ -303,7 +290,7 @@ def blog(metingen):
 
 def publiceer():
     actief,metingen=stand()
-    assert all(r["eind"] for r in metingen.values()), "Wacht tot de tien metingen compleet zijn."
+    assert all(r["eind"] for r in metingen.values()), "Wacht tot alle metingen compleet zijn."
     for key,r in metingen.items():
         schrijf(DOCS/f'reeks-{key}.html',detail(key,r))
         schrijf(DOCS.parent/link(key),doe_het_zelf(key,r))

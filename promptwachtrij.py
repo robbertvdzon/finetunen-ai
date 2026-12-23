@@ -30,7 +30,7 @@ def fasen(namen):
          {"vorm-"+k:v for k,v in FORMATEN.items()}),
         ("3. Wat doet de nieuwe instructie met de opgeslagen modellen?",
          "We kiezen de beste nieuwe instructie op validatie en behouden waar nodig de geleerde lettercodes. Een classificatielaag kiest direct een afdeling. We vergelijken alle methoden met hun eerdere validatie, zonder opnieuw te trainen.",
-         {"model-"+m: namen[m][0] if m in namen else "Volledig + classificatielaag" for m in WACHTRIJ}),
+         {"model-"+m: namen[m][0] for m in WACHTRIJ}),
     ]
 
 
@@ -38,7 +38,7 @@ def promptwachtrij(namen):
     pad = WERK_PROMPTS / "voortgang.json"
     voortgang = json.loads(pad.read_text()) if pad.exists() else {}
     html = ['<section class="chapter" id="promptproeven"><h2>Vervolgproeven met Nederlandse prompts</h2>',
-            '<p>Deze wachtrij volgt op de combinatieproef. We voeren één proef tegelijk uit. KS staat voor Klantenservice. Automatisch goed telt correcte specialist en correcte KS samen. Ongeldig is een aparte controle op het antwoordformaat.</p>']
+            '<p>We voeren één proef tegelijk uit. KS staat voor Klantenservice. Automatisch goed telt correcte specialist en correcte KS samen. Ongeldig is een aparte controle op het antwoordformaat.</p>']
     velden = ("drempel", "cijfer", "automatisch_goed", "goed_specialist", "goed_klantenservice",
               "terecht_handmatig", "verkeerde_specialist", "verkeerde_klantenservice", "onnodig_handmatig",
               "ongeldig", "training", "meetduur")
