@@ -10,8 +10,8 @@ import publiceer_reeks as site
 
 class Reeks(unittest.TestCase):
     def test_definities(self):
-        self.assertEqual(len(REEKS),12)
-        self.assertEqual(tuple(REEKS)[-6:],('bitfit','volledig',COMBI,'qlora','prompt-tuning','prefix-tuning'))
+        self.assertEqual(len(REEKS),10)
+        self.assertEqual(tuple(REEKS)[-4:],('bitfit','qlora','volledig',COMBI))
         self.assertEqual(len(z.CODES),7)
         self.assertEqual(len(z.TERMS),7)
         self.assertEqual(len(set(z.TERMS)),7)
@@ -64,7 +64,7 @@ class Reeks(unittest.TestCase):
             site.blog(data)
             self.assertEqual(tekst,p.read_text())
             self.assertIn('Eindresultaten',tekst)
-            self.assertEqual(tekst.count('href='),12)
+            self.assertEqual(tekst.count('href='),10)
 
     def test_grafiek(self):
         curve=[dict(stap=0,goed=258),dict(stap=100,goed=700),dict(stap=200,goed=600)]

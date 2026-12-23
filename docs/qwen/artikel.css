@@ -393,3 +393,63 @@ figcaption {
 
 .hero.artikelintro { padding-bottom: clamp(24px, 3vw, 40px); }
 .artikelintro .intro { margin-bottom: 0; }
+
+/* De zeven scores en de terminalvoorbeelden. */
+.kop-voorbeeld {
+  margin: 2rem 0;
+  padding: clamp(14px, 2.4vw, 32px);
+  border: 1px solid var(--line);
+  background: #fffdf8;
+  border-radius: 14px;
+}
+.kop-schema { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 36px; align-items:center; }
+.kop-schema > div {
+  padding:1rem;
+  font-size:.88rem;
+  position:relative;
+  border-radius:10px;
+  line-height:1.55;
+}
+.kop-schema .leeslaag { background:#e9f2f8; color:#18476a; }
+.kop-matrix { background:#e3f1e9; color:#06574c; }
+.kop-uit { background:#f6f2e7; }
+.kop-schema > div + div:before {
+  content:"→"; color:var(--teal); position:absolute; left:-36px; width:36px;
+  text-align:center; top:calc(50% - 1em); font-size:1.35rem;
+}
+.kop-schema strong {display:block; font-size:1.1rem; margin:.25rem 0 1rem}
+.kop-schema span {display:flex; align-items:center; justify-content:space-between; padding:.32em; gap:.45rem; border-bottom:1px solid #163d351c}
+.kop-schema b {font:600 .85rem var(--mono)}
+.kop-schema small {font-size:.77rem; text-transform:uppercase; letter-spacing:.08em; font-weight:750}
+.kop-schema em {display:block; font-style:normal; margin:.85rem 0 0}
+.winnaar {color:white; background:var(--teal); border-radius:5px}
+.matrix-strook {
+  height:119px;
+  background:repeating-linear-gradient(90deg, transparent 0 calc(10% - 3px),#e3f1e9 calc(10% - 3px) 10%),
+    repeating-linear-gradient(#e3f1e9 0 3px,transparent 3px 17px),
+    linear-gradient(#84bca9 0 85px,#00675e 85px 102px,#84bca9 102px);
+}
+.keuzes { columns:2; padding-left:1.2em; }
+.keuzes li {margin-bottom:.55em; break-inside:avoid}
+.story h1,.story h2,.story p,.keuzes a { overflow-wrap:anywhere; }
+.story p code { overflow-wrap:anywhere; }
+.terminal { margin:1.35rem 0; padding:0; overflow:hidden; }
+.terminal button {display:block;margin:.65rem .75rem .45rem auto; border:1px solid #87bdb2; background:transparent; color:#edfff8; font:600 .8rem system-ui; padding:.4rem .8rem; border-radius:6px}
+.terminal button:hover {background:#20504d}
+.terminal pre {max-height: min(60vh, 32rem); padding:1rem 1.25rem 1.25rem; overflow:auto; font: .83rem/1.6 var(--mono); white-space:pre; tab-size:4; border-top:1px solid #ffffff24}
+.terminal code {white-space:pre; overflow-wrap:normal; font:inherit}
+.story .matrix-stap:only-child { overflow-x:auto; }
+.story .matrix-route:has(> :only-child) {grid-template-columns:minmax(0,480px)}
+.matrix-stap:only-child td {white-space:nowrap; min-width:0}
+.metingen td { white-space:nowrap; font-variant-numeric:tabular-nums }
+.metingen tr:first-child {background:#edf3ed}
+.metingen td:last-child {color:var(--teal);font-weight:bold}
+.metingen th[scope="row"] {min-width:170px}
+.metingen :is(th,td) {padding:.72rem .6rem}
+.stappen {margin:.8rem 0 1.5rem; font-size:.9rem}
+.stappen td,.stappen th {padding-block:.38rem}
+@media (max-width:900px) {
+  .kop-schema { grid-template-columns:1fr; gap:32px }
+  .kop-schema > div + div:before { content:"↓"; top:-36px; left:calc(50% - 18px); }
+  .keuzes {columns:1}
+}

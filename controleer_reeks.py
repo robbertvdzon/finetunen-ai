@@ -4,6 +4,7 @@ import subprocess
 import time
 from urllib.request import urlopen
 from reeks_duizend import REEKS,ROOT
+from handleiding_reeks import link
 
 
 def git(*args):
@@ -14,6 +15,8 @@ def controleer():
     rev=git('rev-parse','HEAD').decode().strip()
     assert git('ls-remote','origin','refs/heads/main').decode().split()[0]==rev
     bestanden=['methoden/index.html', 'index.html', *(f'methoden/reeks-{key}.html' for key in REEKS)]
+    bestanden.extend(link(k) for k in REEKS)
+    bestanden.extend(['kopieer.js','qwen/artikel.css','assets/qwen-route-zeven.svg'])
     for pad in bestanden:
         inhoud=git('show',rev+':docs/'+pad)
         assert inhoud==(ROOT/'docs'/pad).read_bytes()
@@ -28,7 +31,7 @@ def controleer():
             time.sleep(4)
         else:
             raise RuntimeError(f'Publicatie van {pad} nog niet bevestigd')
-    print('Live',rev,len(bestanden),'pagina’s')
+    print('Live',rev,len(bestanden),'bestanden')
 
 
 if __name__=='__main__':

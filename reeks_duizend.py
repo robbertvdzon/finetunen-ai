@@ -30,9 +30,10 @@ PROEVEN = {
 COMBI = 'volledig-classificatielaag'
 # De oorspronkelijke volgorde in vast.json hoort bij de opgeslagen controlesommen.
 # De uitvoer en de tabel gebruiken de actuele wachtrij.
-REEKS = PROEVEN.copy()
-for key in ('qlora', 'prompt-tuning', 'prefix-tuning'):
-    REEKS[key] = REEKS.pop(key)
+REEKS = {k: PROEVEN[k] for k in (
+    'basis', 'classificatielaag', 'laatste-lagen', 'adapterlagen', 'lora',
+    'ia3', 'bitfit', 'qlora', 'volledig', COMBI,
+)}
 INSTRUCTIE = 'D3'
 
 
@@ -77,7 +78,7 @@ def voer_uit(model,key,actie):
     config=z.laad(W/'vast.json')
     assert config == manifest(model)
     assert (v.BATCH,v.STAPGROOTTE,v.GEDULD,v.ZAAD)==(8,100,5,42)
-    assert set(REEKS)-{'basis',COMBI}==set(v.METHODEN)
+    assert set(REEKS)-{'basis',COMBI} <= set(v.METHODEN)
     pad=W/key
     methode='classificatielaag' if key==COMBI else key
     gewichten=W/'volledig/beste.safetensors' if key==COMBI else None
@@ -131,6 +132,10 @@ def voer_uit(model,key,actie):
 
     v.Checkpoints=EersteKeuze
     if actie=='train':
+        if key=='volledig':
+            from functools import partial
+            mx.set_cache_limit(256*1024**2)
+            v.TrainingArgs=partial(v.TrainingArgs,grad_checkpoint=True)
         if methode=='classificatielaag':
             origineel=v.kenmerken
             def kenmerken(q,inputs):

@@ -1,4 +1,12 @@
-# Reparatiedienst AI
+# Een lokaal model finetunen
+
+[Artikel](https://robbertvdzon.github.io/finetunen-ai/) · [Zelf trainen](https://robbertvdzon.github.io/finetunen-ai/zelf-aan-de-slag.html) · [Tien metingen](https://robbertvdzon.github.io/finetunen-ai/methoden/)
+
+De blog vergelijkt Qwen2.5 0,5B Instruct met acht trainingsmethoden en één combinatie voor zeven afdelingen. Gebruik voor de blog [20.000 trainingsmails](docs/qwen/data/zeven/train.jsonl), [1.000 validatiemails](docs/qwen/data/duizend/validatie.jsonl) en [1.000 eindtestmails](docs/qwen/data/duizend/eindtest.jsonl). De classificatielaag haalde 823 van de 1.000 goed. De handleidingen tonen alle code. De instructies voor de publicatie staan onderaan in [ZEVEN.md](ZEVEN.md).
+
+## Archief van de verkennende proeven
+
+De oudere proeven hieronder hebben eigen meetsets en andere uitkomsten.
 
 Synthetische Nederlandstalige e-mails voor een fictieve reparatiedienst voor huishoudelijke apparaten. Alle berichten komen binnen in één algemene mailbox. Het model krijgt uitsluitend het onderwerp en de mailtekst en kiest één afdeling.
 
@@ -51,7 +59,7 @@ Eén mail per regel. In een cel staan de oorspronkelijke regeleinden als `\n`. W
 
 [train-20000.jsonl](data/train-20000.jsonl) bevat de 4.200 eerder gebruikte Qwen-trainingsmails en 15.800 nieuwe synthetische voorbeelden. Maak de set opnieuw met `python3 maak_train20k.py`. De generator controleert de verdeling en de scheiding met validatie en eindtest.
 
-De [methodepagina's](https://robbertvdzon.github.io/finetunen-ai/methoden/) bevatten de CLI- en REST-stappen. `vergelijk_finetuning.py` voert de proeven na elkaar uit. De lokale meetbestanden staan onder `proef/finetune-vergelijking/`. Draai `python3 exporteer_finetuning.py` om de HTML-pagina's en de grafieken daaruit bij te werken.
+`vergelijk_finetuning.py` voert de proeven na elkaar uit. De lokale meetbestanden staan onder `proef/finetune-vergelijking/`. De oude exporteur schrijft ook naar de huidige resultatenpagina. Gebruik voor de blog alleen `publiceer_reeks.py`.
 
 ## De lokale proef uitvoeren
 
