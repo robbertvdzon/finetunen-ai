@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://robbertvdzon.github.io/finetunen-ai/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="qwen/artikel.css?v=compact">
+  <link rel="stylesheet" href="qwen/artikel.css?v=postroute">
   <title>Een lokaal model finetunen · Qwen en Ollama</title>
 </head>
 <body>
@@ -34,7 +34,7 @@
     </section>
     <article class="wrap story">
       <aside class="kanttekening" aria-labelledby="nog-even-dit">
-        <h2 id="nog-even-dit">Nog even dit</h2>
+        <h2 id="nog-even-dit">Eerst even dit</h2>
         <p>Laten we eerlijk zijn. Ik heb dit artikel niet helemaal zelf geschreven. Samen met het OpenAI Astra model, heb ik aan heel wat versies geschaafd. Soms omdat ik de uitleg zelf nog niet begreep, soms omdat de uitkomst me verbaasde. Het is zo een eerlijk verslag geworden van mijn zoektocht en mijn experimenten met finetuning. Alle cijfers komen uit tests die ik op mijn eigen laptop heb uitgevoerd.</p>
         <p>Op de subpagina’s gaan we dieper in op de techniek. Als ik de berekeningen stap voor stap probeer te volgen, merk ik dat ik de wiskundige basis mis om precies te begrijpen hoe taalmodellen en de verschillende manieren van finetunen werken. Daarom heb ik Astra gevraagd per methode in grote lijnen uit te leggen wat er tijdens het trainen verandert en waar dat in Qwen gebeurt.</p>
       </aside>
@@ -80,16 +80,27 @@
         <p>Van duizenden afgehandelde mails weet de reparatiedienst al welke afdeling ze had moeten krijgen. <strong>Hoeveel minder mails komen bij de verkeerde afdeling terecht als we Qwen finetunen met die voorbeelden?</strong></p>
         <figure class="inbox">
           <div class="postroute">
-            <div class="voorbeeldbrief"><strong>Aan · info@reparatiedienst.example</strong><blockquote>Ik heb de reparatie van mijn droger al betaald. Waarom krijg ik nu een herinnering?</blockquote></div>
-            <div class="filter"><strong>Qwen</strong><span>Beoordeelt de hele mail</span></div>
-            <ul aria-label="Zeven afdelingen">
-              <li>Inlichtingen</li><li>Nieuwe reparaties</li><li>Planning</li><li>Nazorg</li>
-              <li>Onderdelen</li><li class="gekozen">Facturatie</li><li>Klantenservice</li>
+            <div class="mailpad">
+              <div class="voorbeeldbrief">
+                <strong><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="2" width="20" height="14" rx="3"/><path d="m2 4 9 6 9-6"/></svg> Nieuwe mail</strong>
+                <small>Aan info@reparatiedienst.example</small>
+                <b>Betalingsherinnering</b>
+                <blockquote>Ik heb de reparatie van mijn droger al betaald. Waarom krijg ik nu een herinnering?</blockquote>
+              </div>
+              <div class="filter"><strong>Qwen</strong>Beoordeelt het onderwerp en de hele mail</div>
+            </div>
+            <ul aria-label="Zeven mogelijke bestemmingen">
+              <li><strong>informatie</strong>algemene vraag over diensten, prijzen of voorwaarden</li>
+              <li><strong>storing</strong>eerste reparatie of monteursbezoek aanvragen</li>
+              <li><strong>planning</strong>bestaande afspraak afstemmen, wijzigen of annuleren</li>
+              <li><strong>controle</strong>probleem na een eerdere reparatie</li>
+              <li><strong>bestellen</strong>los onderdeel zoeken, kopen, volgen of ruilen</li>
+              <li class="gekozen"><strong>geld <span>✓ Gekozen</span></strong>bestaande factuur, betaling of terugbetaling</li>
+              <li><strong>service</strong>meerdere verzoeken waarvoor verschillende afdelingen nodig zijn</li>
             </ul>
           </div>
-          <figcaption>De klant vraagt waarom hij na betaling nog een herinnering krijgt. Die vraag hoort bij Facturatie.</figcaption>
+          <figcaption>De reparatie is al betaald. De vraag gaat over de betalingsherinnering. Daarom past ‘geld’ hier het best.</figcaption>
         </figure>
-        <p>Bij één vraag kan de klant rechtstreeks bij de juiste afdeling terecht. ‘Wat kost een huisbezoek?’ gaat bijvoorbeeld naar Inlichtingen. Vraagt dezelfde klant in die mail ook om een monteur in te plannen, dan zijn er twee afdelingen nodig. De afspraak bij dit bedrijf is dat Klantenservice zo’n mail oppakt en beide verzoeken coördineert.</p>
         <h3 id="modelkeuze">De instructie van de reparatiedienst</h3>
         <p>In het systeembericht staat welke rol Qwen heeft.</p>
         <div class="command"><pre><code>Je verdeelt de binnenkomende e-mail van een reparatiedienst. Kies de afdeling die het verzoek van de klant moet afhandelen.</code></pre></div>
@@ -107,7 +118,7 @@ Klantmail:
 [mailtekst]
 
 Kies het juiste trefwoord uit de lijst.</code></pre></div>
-        <p>De applicatie laat het antwoord beginnen met <code>Trefwoord:</code>. Qwen verwerkt de volledige mail en geeft elk van de zeven mogelijke antwoorden een score. Het filter kiest de afdeling met de hoogste score. Het antwoord is één woord. Dat woord hoeft nergens in de mail te staan.</p>
+        <p>Qwen verwerkt de volledige mail en geeft elk van de zeven mogelijke antwoorden een score. Het filter kiest de afdeling met de hoogste score. Het antwoord is één woord. Dat woord hoeft nergens in de mail te staan.</p>
       </section>
       <section id="training" class="chapter">
         <h2>Qwen finetunen met LoRA</h2>

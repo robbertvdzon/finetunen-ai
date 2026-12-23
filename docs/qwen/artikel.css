@@ -355,30 +355,40 @@ figcaption {
 .inbox { margin: 2rem 0; }
 .postroute {
   display: grid;
-  grid-template-columns: 1.65fr 1fr 1.3fr;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
   align-items: center;
   gap: 4rem;
   padding: clamp(1rem, 3vw, 2.1rem);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fffcf6;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #edf2eb, #fffcf6 65%);
 }
-.voorbeeldbrief strong { display: block; color: var(--teal); font-size: .85rem; margin-bottom: .7rem; }
-.voorbeeldbrief blockquote { font: 1.25rem/1.45 Georgia, serif; }
-.filter { display: grid; position: relative; text-align: center; padding: 1.3rem .6rem; border-radius: 10px; background: #e6eff6; color: #18476a; }
-.filter strong { font-size: 1.3rem; }
-.filter span { font-size: .85rem; }
-.filter::before, .filter::after { position: absolute; top: 50%; width: 4rem; transform: translateY(-50%); content: "→"; font-size: 2rem; color: var(--teal); }
-.filter::before { right: 100%; }
-.filter::after { left: 100%; }
-.postroute ul { padding: 0; margin: 0; list-style: none; font-size: .93rem; }
-.postroute li { padding: .3rem .8rem; border-bottom: 1px solid var(--line); }
-.postroute .gekozen { border-radius: 5px; background: var(--teal); color: white; font-weight: 700; }
-@media (max-width: 860px) {
+.voorbeeldbrief {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 5px 16px #163d3510;
+  overflow-wrap: anywhere;
+}
+.voorbeeldbrief strong { display: flex; align-items: center; gap: .6rem; color: var(--teal); }
+.voorbeeldbrief small { display: block; color: #46635f; border-bottom: 1px solid var(--line); padding: .4rem 0 .85rem; margin-bottom: .85rem; }
+.voorbeeldbrief blockquote { margin: .45rem 0 0; font: 1.16rem/1.45 Georgia, serif; }
+.mailpad .filter { position: relative; margin-top: 3rem; text-align: center; padding: 1rem; border-radius: 10px; background: #e0ecf5; color: #18476a; font-size: .9rem; }
+.mailpad .filter strong { display: block; font-size: 1.3rem; }
+.mailpad .filter::before, .mailpad .filter::after { position: absolute; color: var(--teal); font-size: 2rem; line-height: 3rem; }
+.mailpad .filter::before { content: "↓"; bottom: 100%; left: 0; width: 100%; }
+.mailpad .filter::after { content: "→"; left: 100%; top: calc(50% - 1.5rem); width: 4rem; }
+.postroute ul { padding: 0; margin: 0; list-style: none; font-size: .88rem; line-height: 1.4; }
+.postroute li { padding: .55rem .9rem; border-bottom: 1px solid var(--line); margin: 0; }
+.postroute li:last-child { border: none; }
+.postroute li strong { display: flex; justify-content: space-between; align-items: center; color: var(--teal); font-size: 1rem; }
+.postroute .gekozen { border-radius: 8px; background: var(--teal); color: white; }
+.postroute .gekozen strong { color: inherit; }
+.postroute .gekozen span { font-size: .8rem; }
+@media (max-width: 760px) {
   .postroute { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
-  .filter::before, .filter::after { content: "↓"; top: auto; right: auto; left: 50%; height: 3rem; line-height: 3rem; transform: translateX(-50%); }
-  .filter::before { bottom: 100%; }
-  .filter::after { top: 100%; }
+  .mailpad .filter::after { content: "↓"; top: 100%; left: 0; width: 100%; }
 }
 
 .hero.artikelintro { padding-bottom: clamp(24px, 3vw, 40px); }
